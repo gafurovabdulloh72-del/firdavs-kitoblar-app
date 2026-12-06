@@ -50,7 +50,8 @@
   /* Demo hisoblar — birinçi oçilişda yaratiladi */
   var DEMO = [
     { email: "bepul@firdavs.uz", parol: "Firdavs2026", ism: "Bepul foydalanuvçi", tarif: "bepul" },
-    { email: "pullik@firdavs.uz", parol: "Firdavs2026", ism: "Pullik foydalanuvçi", tarif: "pullik", oy: 12 }
+    { email: "pullik@firdavs.uz", parol: "Firdavs2026", ism: "Pullik foydalanuvçi", tarif: "pullik", oy: 12 },
+    { email: "+998901234567", parol: "Firdavs2026", ism: "Telefon bilan", tarif: "bepul" }
   ];
 
   /* Xavfsizlik siyosati */
@@ -58,6 +59,7 @@
     parolMin: 8,          /* eng qisqa parol */
     sessiyaKun: 30,       /* sessiya necha kun yaşaydi */
     urinishMax: 5,        /* ketma-ket neça xato uriniş */
+    harfShart: true,      /* parolda harf bölişi şart; false qilsangiz faqat raqam ham ötadi */
     qulfSoniya: [30, 60, 300, 900],  /* her qulflaşda uzayib boradi */
     pbkdf2: 150000        /* parol hash takrorlari */
   };
@@ -123,15 +125,48 @@
     p = String(p || "");
     if (p.length < SIYOSAT.parolMin) return "Parol kamida " + SIYOSAT.parolMin + " ta belgidan iborat bölsin.";
     if (p.length > 200) return "Parol juda uzun.";
-    if (!/[^\d\s]/.test(p)) return "Parolda kamida bitta harf bölsin.";
+    if (SIYOSAT.harfShart && !/[^\d\s]/.test(p))
+      return "Parolda kamida bitta harf bölsin. Masalan: Dars" + p.slice(0, 4);
     if (!/\d/.test(p)) return "Parolda kamida bitta raqam bölsin.";
     if (/^(.)\1+$/.test(p)) return "Parol juda oddiy — belgilar takrorlanmasin.";
     if (ODDIY.indexOf(p.toLowerCase()) >= 0) return "Bu parol keng tarqalgan. Boşqasini tanlang.";
     return null;
   }
+  /* ---- Kiriş nomi: pochta yoki telefon raqam ----
+     Raqam har xil yozilişi mumkin — hammasi +998901234567 körinişiga keltiriladi,
+     şunda «90 123 45 67» ham, «+998 90 123-45-67» ham bitta hisobga tuşadi. */
+  function telNorm(v) {
+    var s = String(v || "").trim();
+    if (!/^[+\d][\d\s()\-.]*$/.test(s)) return null;    /* faqat raqam va ajratgiçlar */
+    var d = s.replace(/\D/g, "");
+    if (!d) return null;
+    if (s.charAt(0) !== "+") {
+      if (d.length === 9) d = "998" + d;                              /* 901234567 */
+      else if (d.length === 10 && d.charAt(0) === "0") d = "998" + d.slice(1); /* 0901234567 */
+    }
+    if (d.length < 9 || d.length > 15) return null;
+    return "+" + d;
+  }
+  function telKorinish(t) {
+    var d = String(t || "").replace(/\D/g, "");
+    if (d.length === 12 && d.slice(0, 3) === "998")
+      return "+998 " + d.slice(3, 5) + " " + d.slice(5, 8) + " " + d.slice(8, 10) + " " + d.slice(10);
+    return t;
+  }
+  function telMi(v) { return String(v || "").indexOf("@") < 0 && !!telNorm(v); }
+
+  /* kiriş nomini bitta körinişga keltiradi — saqlaşda şu kalit işlatiladi */
+  function kalit(v) {
+    var s = String(v || "").trim();
+    return telNorm(s) || s.toLowerCase();
+  }
   function emailTekshir(e) {
     e = String(e || "").trim();
-    if (!e) return "Pochta manzilini yozing.";
+    if (!e) return "Pochta yoki telefon raqamini yozing.";
+    if (e.indexOf("@") < 0 && /\d/.test(e)) {
+      if (!telNorm(e)) return "Telefon raqami töğri emas. Masalan: +998 90 123 45 67";
+      return null;
+    }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)) return "Pochta manzili töğri emas.";
     if (e.length > 180) return "Pochta manzili juda uzun.";
     return null;
@@ -176,7 +211,8 @@
     var t = h.tarif, tugadi = false;
     if (t === "pullik" && h.muddat && Date.now() > Date.parse(h.muddat)) { t = "bepul"; tugadi = true; }
     return {
-      email: s.email, ism: h.ism, tarif: t, saqlangan: h.tarif,
+      email: s.email, korinish: telMi(s.email) ? telKorinish(s.email) : s.email,
+      tel: telMi(s.email), ism: h.ism, tarif: t, saqlangan: h.tarif,
       muddat: h.muddat || null, tugadi: tugadi, yaratildi: h.yaratildi || null,
       sessiyaTugaydi: s.exp, zaif: !!h.zaif
     };
@@ -187,7 +223,7 @@
 
   /* ---- SERVER: haqiqiy variantda bu POST /api/kirish bölishi kerak ---- */
   function kirish(email, parol) {
-    email = String(email || "").trim().toLowerCase();
+    email = kalit(email);
     var q = qulf(email);
     if (q) return Promise.resolve({ xato: "qulf", soniya: q });
     var h = hisoblar()[email];
@@ -206,14 +242,15 @@
 
   /* ---- SERVER: POST /api/royxat ---- */
   function royxat(ism, email, parol) {
-    email = String(email || "").trim().toLowerCase();
-    ism = String(ism || "").trim();
     var e = emailTekshir(email); if (e) return Promise.resolve({ xato: e });
+    email = kalit(email);
+    ism = String(ism || "").trim();
     if (ism.length < 2) return Promise.resolve({ xato: "Ismingizni yozing." });
     if (ism.length > 80) return Promise.resolve({ xato: "Ism juda uzun." });
     var pe = parolTekshir(parol); if (pe) return Promise.resolve({ xato: pe });
     var all = hisoblar();
-    if (all[email]) return Promise.resolve({ xato: "Bu pochta bilan hisob allaqaçon bor. Kiring." });
+    if (all[email]) return Promise.resolve({
+      xato: (telMi(email) ? "Bu raqam" : "Bu pochta") + " bilan hisob allaqaçon bor. Kiring." });
     var salt = b64(rnd(16));
     return hash(parol, salt).then(function (hh) {
       all[email] = {
@@ -386,6 +423,7 @@
     kirgan: kirgan, foydalanuvchi: foydalanuvchi, tarif: tarif, qoidalar: qoidalar,
     kirish: kirish, royxat: royxat, chiqish: chiqish, ochir: ochir,
     parolAlmash: parolAlmash, parolTekshir: parolTekshir, emailTekshir: emailTekshir,
+    telNorm: telNorm, telKorinish: telKorinish, telMi: telMi, kalit: kalit,
     tolov: tolov, qulf: qulf,
     darsOchiq: darsOchiq, kitobOchiq: kitobOchiq, imkon: imkon, chegara: chegara, sabab: sabab,
     xavfsizMi: !!C,

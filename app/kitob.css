@@ -102,56 +102,74 @@ body { padding-left: 16px; padding-right: 16px; }
 .lead { margin: 24px 0 10px; }
 .lead .n, .numlist .n { font-variant-numeric: tabular-nums; }
 
-/* ============ 6. Normativ yorlig'i (chap ustunchada) ============ */
-.dars-head, .topic, .tamrin { padding-left: 82px; }
-@media (min-width: 600px) { .topic, .tamrin { padding-right: 82px; } }
+/* ============ 6. Normativ yorlig'i ============
+   Oldin u chap ustunchada, 72px ga siqilgan 4 qatorli ustun edi:
+   sarlavhadan baland chiqib, tagidagi matnga tegib turardi, telefonda esa
+   yozuvlari butunlay yo'qolardi. Endi hamma joyda bitta ko'rinish —
+   matn tagidagi yotiq tasma. Chap ustuncha kerak emas.
+   ============================================================ */
+.dars-head, .topic, .tamrin, .lead, .part { padding-left: 0 !important; }
+.nrm-row { height: auto !important; margin: 12px 0 2px !important; }
+
 .nrm {
-  border-left: 0 !important; padding: 5px 8px 6px !important;
-  border-radius: 11px; background: var(--kb-a9);
-  box-shadow: inset 0 0 0 1px var(--kb-a18);
-  max-width: 72px;
+  position: static !important; transform: none !important;
+  display: flex !important; flex-direction: row; align-items: center;
+  gap: 9px; width: max-content; max-width: 100%;
+  margin: 10px auto 0 0 !important;   /* her doim matn tagida, çap çetda */
+  padding: 5px 12px 5px 11px !important;
+  border: 1px solid var(--kb-brd) !important; border-radius: 999px;
+  background: var(--kb-a9); box-shadow: none !important;
+  direction: ltr; text-align: left; vertical-align: middle;
 }
-.nrm .k, .nrm .mk { white-space: nowrap; }
-.nrm .k {
-  font-size: 0.43rem !important; letter-spacing: 0.05em !important;
-  font-weight: 700; opacity: 0.8; margin-bottom: 2px;
+.nrm .k, .nrm .mk {
+  display: inline-block !important; white-space: nowrap; margin: 0 !important;
+  font-size: .61rem !important; font-weight: 700; letter-spacing: .08em !important;
+  text-transform: uppercase; opacity: .6;
 }
-.nrm .t { font-size: 0.86rem !important; font-weight: 700; gap: 3px !important; }
-.dars-head .nrm .t { font-size: 0.95rem !important; }
-.nrm svg { width: 10px !important; height: 10px !important; opacity: 0.75; }
+.nrm .t {
+  display: inline-flex !important; align-items: center; gap: 5px !important;
+  font-size: .95rem !important; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.nrm svg { width: 13px !important; height: 13px !important; opacity: .55; }
 .nrm .my {
-  width: 100% !important; margin-top: 4px !important; padding: 1px 3px !important;
-  border: 0 !important; border-radius: 6px; background: var(--kb-a9);
-  font-size: 0.7rem !important; text-align: center;
-  transition: background 0.18s, box-shadow 0.18s;
+  width: 4.1em !important; margin: 0 !important; padding: 3px 7px !important;
+  border: 0 !important; border-radius: 8px; background: var(--kb-surf);
+  font-size: .86rem !important; text-align: center; font-variant-numeric: tabular-nums;
+  transition: background .18s, box-shadow .18s;
 }
-.nrm .my:focus { background: var(--paper); box-shadow: 0 0 0 2px var(--kb-acc); }
-.nrm .mk { font-size: 0.42rem !important; letter-spacing: 0.1em; opacity: 0.65; margin-top: 1px; }
-/* tor ekranda yorliqlar olib tashlanadi — yorliqchalar bir-biriga tegmasin */
-@media (max-width: 599px) {
-  .dars-head, .topic, .tamrin { padding-left: 58px; }
-  .nrm { max-width: 50px; padding: 4px 6px 5px !important; border-radius: 9px; }
-  .nrm .k, .nrm .mk { display: none !important; }
-  .nrm .t { font-size: 0.78rem !important; }
-  .dars-head .nrm .t { font-size: 0.86rem !important; }
-  .nrm .my { font-size: 0.66rem !important; margin-top: 3px !important; }
+.nrm .my:focus { background: var(--paper); box-shadow: 0 0 0 2px var(--kb-acc); outline: 0; }
+
+/* Sarlavha flex edi; flex qatorida tasma sarlavha bilan yonma-yon qolib,
+   ustma-ust tuşardi. Blokga aylantiramiz — .aud baribir absolyut turadi. */
+.dars-head { display: block !important; }
+.dars-head > .lt { display: block; }
+
+.nrm-row > .nrm { margin-top: 0 !important; }
+
+/* mavzu çizig'i tasmadan oldin tursin (aks holda tasma tagida qolib ketadi) */
+@supports selector(:has(*)) {
+  .topic:has(> .nrm), .tamrin:has(> .nrm) { display: flex; flex-direction: column; align-items: stretch; }
+  .topic:has(> .nrm)::before, .tamrin:has(> .nrm)::before { order: 0; }
+  .topic:has(> .nrm) > .lt, .tamrin:has(> .nrm) > .lt { order: 1; }
+  .topic:has(> .nrm)::after, .tamrin:has(> .nrm)::after { order: 2; }
+  .topic:has(> .nrm) > .nrm, .tamrin:has(> .nrm) > .nrm { order: 3; }
 }
 
-/* mustaqil normativ yorlig'i — chap ustunçada emas, blok ustida yotiq tugmaça
-   (aks holda u keyingi kartaning birinçi qatoriga tegib ketadi) */
-.nrm-row { height: auto !important; margin: 14px 0 4px !important; }
-.nrm-row .nrm {
-  position: static !important; transform: none !important;
-  display: inline-flex !important; flex-direction: row; align-items: center;
-  gap: 8px; width: max-content; max-width: none;
-}
-.nrm-row .nrm .k { margin-bottom: 0 !important; }
-.nrm-row .nrm .my { width: 3.8em !important; margin-top: 0 !important; }
-.nrm-row .nrm .mk { margin-top: 0 !important; }
-/* yorliqçasi borlarida yozuvlar ustma-ust tuşmasin */
+/* tasma bor joyda ö'yniş tugmaçasi öşa qatorga tuşsin (markazda emas) */
 @supports selector(:has(*)) {
-  .lead:has(> .nrm), .part:has(> .nrm) { padding-left: 82px; }
-  @media (max-width: 599px) { .lead:has(> .nrm), .part:has(> .nrm) { padding-left: 58px; } }
+  :has(> .nrm) > .aud { top: auto; bottom: 9px; transform: none; }
+  @media (max-width: 599px) { :has(> .nrm) > .aud { bottom: 8px; } }
+}
+
+/* ö'yniş tugmaçasi dars raqami bilan ustma-ust tuşmasin */
+.has-au { padding-right: 74px; }
+.items > div.nv.has-au { padding-right: 74px; padding-left: 0 !important; }
+@media (max-width: 599px) {
+  .has-au, .items > div.nv.has-au { padding-right: 62px; }
+  .nrm { gap: 7px; padding: 4px 10px 4px 9px !important; }
+  .nrm .k, .nrm .mk { font-size: .57rem !important; }
+  .nrm .t { font-size: .88rem !important; }
+  .nrm .my { font-size: .8rem !important; width: 3.9em !important; }
 }
 
 /* ============ 7. Gap qatorlari (matn + rasm) ============ */
@@ -299,8 +317,9 @@ h2[id], h3[id], h4[id],
 
 /* ============================================================
    15 — QOIDA · dars sarlavhasi
+   (faqat div.dars-head — Madinada u <h2>, uni 4-bölim bezaydi)
    ============================================================ */
-.dars-head {
+div.dars-head {
   border-top: 0 !important;
   background: var(--kb-surf);
   border: 1px solid var(--kb-brd);
@@ -309,7 +328,7 @@ h2[id], h3[id], h4[id],
   padding: 16px 18px 15px !important;
   margin: 4px 0 26px !important;
 }
-.dars-head .dars-no {
+div.dars-head .dars-no {
   display: inline-flex; align-items: center;
   font: 600 .74rem/1 Inter, system-ui, sans-serif;
   letter-spacing: .07em; text-transform: uppercase;
@@ -317,13 +336,13 @@ h2[id], h3[id], h4[id],
   background: var(--kb-a9);
   border-radius: 999px; padding: 6px 12px; margin-bottom: 11px;
 }
-.dars-head .dh-row {
+div.dars-head .dh-row {
   display: flex; flex-wrap: wrap; align-items: baseline;
   justify-content: space-between; gap: 6px 16px;
 }
-.dars-head .dh-row h2 { margin: 0 !important; line-height: 1.22; }
-.dars-head .dars-title-ar { font-size: 1.22rem; line-height: 1.8; opacity: .92; }
-.dars-head .dars-goal {
+div.dars-head .dh-row h2 { margin: 0 !important; line-height: 1.22; }
+div.dars-head .dars-title-ar { font-size: 1.22rem; line-height: 1.8; opacity: .92; }
+div.dars-head .dars-goal {
   margin: 12px 0 0 !important; padding-top: 11px;
   border-top: 1px dashed var(--kb-brd);
   font-size: .92rem; line-height: 1.62;

@@ -646,7 +646,7 @@ a{color:inherit;text-decoration:none}
     } else {
       var i = (u.ism || u.email).trim().split(/\s+/).map(bosh).slice(0, 2).join("");
       h += '<div class="me"><span class="av' + (u.tarif === "pullik" ? " pro" : "") + '">' + esc(i) + "</span>" +
-        '<span class="mx"><b>' + esc(u.ism) + "</b><span>" + esc(u.email) + "</span>" +
+        '<span class="mx"><b>' + esc(u.ism) + "</b><span>" + esc(u.korinish || u.email) + "</span>" +
         '<span class="tag ' + (u.tarif === "pullik" ? "p" : "b") + '">' +
         (u.tarif === "pullik" ? "Pullik" : "Bepul") + "</span></span></div>";
       if (u.tugadi) h += '<div class="msg e" style="margin-bottom:12px">Pullik muddat tugagan (' +
@@ -681,12 +681,12 @@ a{color:inherit;text-decoration:none}
   function renderKirish() {
     var h = '<button class="back" type="button" data-yol="hisob">' + ic.orqa + "Hisob</button>";
     h += '<div class="dh"><div class="r"><b>Kiriş</b></div>' +
-      '<span class="s">Pochta va parol bilan</span></div>';
+      '<span class="s">Pochta yoki telefon raqam bilan</span></div>';
     h += '<div id="xab"></div>';
     h += '<form class="form" id="frmKir" novalidate>' +
-      '<div class="fld"><label for="i-e">Pochta</label>' +
-      '<input id="i-e" type="email" inputmode="email" autocomplete="username" ' +
-      'autocapitalize="off" spellcheck="false" placeholder="pochta@misol.uz"></div>' +
+      '<div class="fld"><label for="i-e">Pochta yoki telefon</label>' +
+      '<input id="i-e" type="text" autocomplete="username" ' +
+      'autocapitalize="off" spellcheck="false" placeholder="+998 90 123 45 67"></div>' +
       '<div class="fld"><label for="i-p">Parol</label><div class="pw">' +
       '<input id="i-p" type="password" autocomplete="current-password" placeholder="Parolingiz">' +
       '<button type="button" data-kor="i-p">Körsat</button></div></div>' +
@@ -697,7 +697,9 @@ a{color:inherit;text-decoration:none}
       '<button type="button" data-demo="bepul@firdavs.uz"><b>Bepul tarif</b>' +
       "bepul@firdavs.uz · Firdavs2026</button>" +
       '<button type="button" data-demo="pullik@firdavs.uz"><b>Pullik tarif</b>' +
-      "pullik@firdavs.uz · Firdavs2026</button></div>";
+      "pullik@firdavs.uz · Firdavs2026</button>" +
+      '<button type="button" data-demo="+998 90 123 45 67"><b>Telefon bilan</b>' +
+      "+998 90 123 45 67 · Firdavs2026</button></div>";
     return h;
   }
 
@@ -710,18 +712,19 @@ a{color:inherit;text-decoration:none}
     h += '<form class="form" id="frmRoy" novalidate>' +
       '<div class="fld"><label for="r-i">Ismingiz</label>' +
       '<input id="r-i" type="text" autocomplete="name" placeholder="Masalan: Abdulloh"></div>' +
-      '<div class="fld"><label for="r-e">Pochta</label>' +
-      '<input id="r-e" type="email" inputmode="email" autocomplete="username" ' +
-      'autocapitalize="off" spellcheck="false" placeholder="pochta@misol.uz"></div>' +
+      '<div class="fld"><label for="r-e">Pochta yoki telefon</label>' +
+      '<input id="r-e" type="text" autocomplete="username" ' +
+      'autocapitalize="off" spellcheck="false" placeholder="+998 90 123 45 67">' +
+      '<span class="hint">Telefon raqam bilan ham, pochta bilan ham kiriş mumkin.</span></div>' +
       '<div class="fld"><label for="r-p">Parol</label><div class="pw">' +
       '<input id="r-p" type="password" autocomplete="new-password" placeholder="Yangi parol">' +
       '<button type="button" data-kor="r-p">Körsat</button></div>' +
       '<span class="hint">Kamida ' + F.SIYOSAT.parolMin +
       " ta belgi, içida harf ham, raqam ham bölsin.</span></div>" +
       '<button class="btn" type="submit" id="royBtn">Hisob yaratiş</button></form>';
-    h += '<p class="hint" style="margin-top:14px;text-align:center;font-size:.82rem;color:var(--mut);line-height:1.5">' +
-      "Hisob yaratgan bilan <button class=\"lnk\" style=\"display:inline;padding:0;font-size:.82rem\" " +
-      'data-yol="xavfsizlik" type="button">maxfiylik siyosati</button>ga rozilik bildirasiz.</p>';
+    h += '<p style="margin-top:16px;text-align:center;font-size:.82rem;color:var(--mut);line-height:1.6">' +
+      'Hisob yaratgan bilan <a href="#xavfsizlik" style="color:var(--brand);font-weight:600">' +
+      "maxfiylik siyosati</a>ga rozilik bildirasiz.</p>";
     return h;
   }
 
