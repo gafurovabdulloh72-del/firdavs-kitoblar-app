@@ -8,6 +8,9 @@ const MANIFEST = "./__manifest__.json";  // keshdagi yo'l → xesh ro'yxati (ser
 const AUDIO = "firdavs-audio";
 const AUDIO_MAN = "./__oflayn__.json";   // audio keshidagi yo'l (oldida ./ yo'q) → xesh
 
+// precache röyxatidagi yöllar — faqat şular keşga qöşiladi
+const KESHLASA = new Set(FILES.map(([f]) => f.replace(/^\.\//, "")).concat(["", "index.html"]));
+
 const json = (o) => new Response(JSON.stringify(o), { headers: { "Content-Type": "application/json" } });
 
 self.addEventListener("install", (e) => {
@@ -71,13 +74,22 @@ self.addEventListener("message", (e) => {
 async function cacheFirst(req) {
   const cached = await caches.match(req, { ignoreSearch: true, cacheName: CACHE });
   if (cached) return cached;
-  const res = await fetch(req);
+  let res;
+  try { res = await fetch(req); }
+  catch (err) {
+    if (req.mode === "navigate") {
+      const bosh = await caches.match("./", { ignoreSearch: true, cacheName: CACHE });
+      if (bosh) return bosh;
+    }
+    throw err;
+  }
   if (res.redirected) {
     let u; try { u = new URL(res.url); } catch (err) { return new Response("", { status: 502 }); }
     if (u.origin !== location.origin) return new Response("", { status: 502 });
     return Response.redirect(res.url, 302);
   }
-  if (res.ok) (await caches.open(CACHE)).put(req, res.clone());
+  if (res.ok && KESHLASA.has(new URL(req.url).pathname.replace(/^\//, "")))
+    (await caches.open(CACHE)).put(req, res.clone());
   return res;
 }
 
@@ -87,7 +99,7 @@ async function networkFirst(req) {
   try {
     const res = await Promise.race([
       fetch(req),
-      new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 4000))
+      new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 2500))
     ]);
     if (res.redirected) {
       let u; try { u = new URL(res.url); } catch (err) { return new Response("", { status: 502 }); }
@@ -97,7 +109,14 @@ async function networkFirst(req) {
     if (res.ok) (await caches.open(CACHE)).put(req, res.clone());
     return res;
   } catch (err) {
-    return (await cached) || Response.error();
+    const c = await cached;
+    if (c) return c;
+    /* navigatsiya bölsa — brauzerning böş xato sahifasi örniga ilovaning özi */
+    if (req.mode === "navigate") {
+      const bosh = await caches.match("./", { ignoreSearch: true, cacheName: CACHE });
+      if (bosh) return bosh;
+    }
+    return Response.error();
   }
 }
 
@@ -132,11 +151,14 @@ self.addEventListener("fetch", (e) => {
   if (url.origin !== location.origin || e.request.method !== "GET") return;
   if (e.request.cache === "no-store") return;   // version.json kabi «doim jonli» so'rovlar keshlanmaydi
   if (/\/audio\/.+\.mp3$/.test(url.pathname)) { e.respondWith(audio(e.request)); return; }
-  // ro'yxatlar (kitoblar, audio indeksi): avval tarmoq — yangi kitob/audio darrov ko'rinsin, oflayn bo'lsa kesh
-  if (/\/(app\/(books|narx|video)\.json|audio\/[^/]+\/index\.json)$/.test(url.pathname)) { e.respondWith(networkFirst(e.request)); return; }
-  // ilovaning o'z kodi: avval tarmoq. index.html doim yangi kelgani uchun uning
-  // yonidagi js/css ham yangi bo'lishi shart — aks holda eski hisob.js yangi
-  // sahifaga tushib, ilova o'chib qolardi. Oflaynda kesh ishlayveradi.
-  if (/\/app\/[^/]+\.(js|css)$|\/(index|normativ)\.html$/.test(url.pathname)) { e.respondWith(networkFirst(e.request)); return; }
-  e.respondWith(e.request.mode === "navigate" ? networkFirst(e.request) : cacheFirst(e.request));
+  // ma'lumot ro'yxatlari: avval tarmoq — yangi kitob/narx/video darrov ko'rinsin, oflaynda kesh
+  if (/\/app\/(books|narx|video|lugat|savol|atama)\.json$|\/audio\/[^/]+\/index\.json$/.test(url.pathname)) {
+    e.respondWith(networkFirst(e.request)); return;
+  }
+  // Ilovaning KODI (html + js + css) — hammasi keshdan, bitta avloddan.
+  // Sababi: avval index.html tarmoqdan (yangi), app/hisob.js esa keshdan (eski)
+  // kelib, ilova bo'm-bo'sh ochilardi. Endi ular faqat xizmatchi yangilanganda
+  // BIRGA almashadi; yangi nusxa haqida foydalanuvchiga toast aytadi.
+  // Bu oflayn tezlikni ham qaytaradi: sekin tarmoqda 6-8 s kutish yo'q.
+  e.respondWith(cacheFirst(e.request));
 });

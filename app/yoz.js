@@ -27,11 +27,12 @@
     var d = String(v || "").replace(/\D/g, "");
     if (!d) return "";
     d = d.replace(/^0+/, "") || "0";      /* özimiz qöygan nollar qayta öqilmasin */
-    d = d.slice(0, 4);                     /* oxirgisini emas, birinçi 4 raqamni olamiz */
+    d = d.slice(-4);                       /* öngdan töladi: oxirgi 4 raqam */
     while (d.length < 3) d = "0" + d;
-    var mm = d.slice(0, d.length - 2), ss = d.slice(-2);
-    if (+ss > 59) ss = "59";               /* soniya 59 dan oşmasin */
-    return mm + ":" + ss;
+    /* DIQQAT: soniyani bu yerda çeklamaymiz. 730 yozilganda oraliq holat 0:73
+       böladi — çeklasak "59" bölib qolib, keyingi raqam yöqolardi. Çegara
+       maydonçadan çiqqanda tekis() da qöyiladi. */
+    return d.slice(0, d.length - 2) + ":" + d.slice(-2);
   }
   /*  Sana: 0612 → 06.12 · 061226 → 06.12.26 (har ikki raqamdan keyin nuqta) */
   function sana(v) {
@@ -42,14 +43,30 @@
   /*  Soniya 59 dan oşmasin (maydonçadan çiqqanda toğrilanadi) */
   function tekis(v) {
     var m = /^(\d+):(\d\d)$/.exec(v);
-    if (m && +m[2] > 59) return m[1] + ":59";
-    return v;
+    if (!m) return v;
+    var mm = +m[1], ss = +m[2];
+    if (ss > 59) ss = 59;
+    if (mm > 599) mm = 599;
+    return mm + ":" + (ss < 10 ? "0" : "") + ss;
   }
 
   /*  Oddiy son: faqat raqam  */
   function son(v) { return String(v || "").replace(/\D/g, ""); }
 
   var NIQOB = { vaqt: vaqt, sana: sana, son: son };
+
+  /* Qiymatni almaştiriş. el.value = y brauzerning "orqaga qaytariş" (Ctrl+Z)
+     tarixini öçirib taşlaydi, şuning uçun imkoni bölsa insertText bilan yozamiz. */
+  function qoy(el, y) {
+    if (el.value === y) return;
+    var ok = false;
+    try {
+      el.setSelectionRange(0, el.value.length);
+      ok = document.execCommand && document.execCommand("insertText", false, y);
+    } catch (e) { ok = false; }
+    if (!ok) el.value = y;
+    try { el.setSelectionRange(y.length, y.length); } catch (e) {}
+  }
 
   /*  Maydonçani raqamli qilib belgilaş: telefonda raqamli klaviatura çiqadi  */
   function raqamli(el, tur) {
@@ -67,12 +84,16 @@
     var tur = el.getAttribute("data-niqob");
     var f = tur && NIQOB[tur];
     if (!f) return;
-    var y = f(el.value);
-    if (y !== el.value) {
-      el.value = y;
-      try { el.setSelectionRange(y.length, y.length); } catch (e) {}
-    }
+    qoy(el, f(el.value));
   }
+
+  /* Niqob öngdan töladi — maydonçaga kirganda butun qiymat tanlanadi,
+     şunda örtasiga yozib 12:30 → 91:23 kabi ma'nosiz natija çiqmaydi. */
+  document.addEventListener("focus", function (e) {
+    var el = e.target;
+    if (el && el.tagName === "INPUT" && el.hasAttribute("data-niqob") && el.value)
+      setTimeout(function () { try { el.setSelectionRange(0, el.value.length); } catch (x) {} }, 0);
+  }, true);
 
   /* Kitobning öz «input» tinglovçisidan oldin işlaş uçun — capture */
   document.addEventListener("input", function (e) {
@@ -88,6 +109,13 @@
         el.value = y;
         el.dispatchEvent(new Event("input", { bubbles: true }));   /* saqlansin */
       }
+    }
+    /* .nv-my va .my ham xuddi şunday: kitobning öz kalitlari bilan işlaydi */
+    if (el && el.tagName === "INPUT" && el.classList &&
+        (el.classList.contains("my") || el.classList.contains("nv-my")) &&
+        !el.hasAttribute("data-niqob")) {
+      var z = tekis(el.value);
+      if (z !== el.value) { el.value = z; el.dispatchEvent(new Event("input", { bubbles: true })); }
     }
   }, true);
 

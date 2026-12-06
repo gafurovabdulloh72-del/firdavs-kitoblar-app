@@ -188,7 +188,15 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(fn, 50); });
     else setTimeout(fn, 300);
   }
-  afterFonts(function () { applyLead(); restore(); if (prog) prog.style.width = pageProgress() + "%"; });
+  afterFonts(function () {
+    applyLead(); restore();
+    if (prog) prog.style.width = pageProgress() + "%";
+    trackRead();          /* "X/Y bölim öqildi" darhol körinsin */
+    /* leadEls ni böş paytda oldindan hisoblaymiz: "qator oraliği" ni
+       birinçi özgartiriş 0.4-0.5 s muzlatib qöyardi (18 000 tugun). */
+    var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 1200); };
+    idle(function () { if (!leadEls) { var L = lead; lead = 1.0001; applyLead(); lead = L; applyLead(); } });
+  });
 
   /* ================= 4. Pastki panel ================= */
   var hasAudio = !!document.querySelector(".au[data-dur]");
@@ -281,17 +289,47 @@
   dim.hidden = true; sheet.hidden = true;
   document.body.appendChild(dim); document.body.appendChild(sheet);
   var closeTimer;
-  function openSheet(html, after) {
+  sheet.setAttribute("role", "dialog");
+  sheet.setAttribute("aria-modal", "true");
+  sheet.setAttribute("tabindex", "-1");
+  dim.setAttribute("aria-hidden", "true");
+  var oldFocus = null;
+  function fokuslanadigan() {
+    return [].slice.call(sheet.querySelectorAll(
+      'a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])'
+    )).filter(function (x) { return x.offsetParent !== null || x === document.activeElement; });
+  }
+  function openSheet(html, after, nom) {
     clearTimeout(closeTimer);
+    oldFocus = document.activeElement;
     sheet.innerHTML = html;
+    sheet.setAttribute("aria-label", nom || "Varaq");
     dim.hidden = false; sheet.hidden = false;
+    var w = document.querySelector(".wrap");
+    if (w) w.setAttribute("aria-hidden", "true");
     requestAnimationFrame(function () { dim.classList.add("in"); sheet.classList.add("in"); });
     if (after) after();
+    /* fokus varaqqa köçsin — ortdagi 294 ta havolada qolib ketmasin */
+    var f = fokuslanadigan();
+    try { (f[0] || sheet).focus(); } catch (e) {}
   }
   function closeSheet() {
     dim.classList.remove("in"); sheet.classList.remove("in");
+    var w = document.querySelector(".wrap");
+    if (w) w.removeAttribute("aria-hidden");
     closeTimer = setTimeout(function () { dim.hidden = true; sheet.hidden = true; }, 280);
+    if (oldFocus && oldFocus.focus) { try { oldFocus.focus(); } catch (e) {} }
+    oldFocus = null;
   }
+  /* Tab varaq içida aylanadi */
+  sheet.addEventListener("keydown", function (e) {
+    if (e.key !== "Tab" || sheet.hidden) return;
+    var f = fokuslanadigan();
+    if (!f.length) return;
+    var bir = f[0], oxir = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === bir) { e.preventDefault(); oxir.focus(); }
+    else if (!e.shiftKey && document.activeElement === oxir) { e.preventDefault(); bir.focus(); }
+  });
   dim.addEventListener("click", closeSheet);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !sheet.hidden) closeSheet(); });
   sheet.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".fk-x")) closeSheet(); });
@@ -317,7 +355,11 @@
   /* ---- mundarija ---- */
   bar.querySelector(".fk-toc").addEventListener("click", function () {
     var c = current(), sub = readMap.n ? readMap.done + "/" + readMap.n + " bölim öqildi · " + (readMap.pct || 0) + "%" : "";
-    var h = head("Mundarija", sub) + '<div class="fk-body" data-fk>';
+    var h = head("Mundarija", sub) +
+      '<input class="fk-q" type="search" inputmode="search" data-fk ' +
+      'placeholder="B\u00f6lim qidiri\u015f\u2026" aria-label="B\u00f6lim qidiri\u015f">' +
+      '<p class="fk-qn" data-fk role="status" aria-live="polite"></p>' +
+      '<div class="fk-body" data-fk>';
     if (!toc.length) h += '<p class="fk-empty" data-fk>Bu kitobda bölimlar röyxati yöq.</p>';
     for (var i = 0; i < toc.length; i++) {
       var x = toc[i], p = Math.min(100, readMap.d[x.id] || 0), now = c && c.id === x.id;
@@ -335,7 +377,19 @@
       var now = sheet.querySelector("a.now"); if (now) now.scrollIntoView({ block: "center" });
       var links = sheet.querySelectorAll("a.fk-ti");
       for (var j = 0; j < links.length; j++) links[j].addEventListener("click", closeSheet);
-    });
+      var q = sheet.querySelector(".fk-q"), qn = sheet.querySelector(".fk-qn");
+      if (!q) return;
+      q.addEventListener("input", function () {
+        var t = q.value.trim().toLowerCase(), k = 0;
+        for (var i2 = 0; i2 < links.length; i2++) {
+          var a = links[i2];
+          var bor = !t || a.textContent.toLowerCase().indexOf(t) >= 0;
+          a.hidden = !bor;
+          if (bor) k++;
+        }
+        if (qn) qn.textContent = t ? (k ? k + " ta bölim topildi" : "Hiç narsa topilmadi") : "";
+      });
+    }, "Mundarija");
   });
 
   /* ---- köriniş ---- */
@@ -360,7 +414,7 @@
       '<div class="fk-prev" data-fk>هٰذا بَيْتٌ. ذٰلِكَ مَسْجِدٌ.</div>' +
       '<button class="fk-reset" type="button" data-fk>Standart holatga qaytariş</button>' +
       "</div></div>";
-    openSheet(h);
+    openSheet(h, null, "Köriniş sozlamalari");
   }
   /* sozlamalar tugmalari — bitta marta ulanadi (varaq içi har safar qayta çiziladi) */
   sheet.addEventListener("click", function (e) {
@@ -372,7 +426,8 @@
       list = sheet.querySelectorAll("[data-theme]");
       for (i = 0; i < list.length; i++) list[i].classList.toggle("on", list[i].getAttribute("data-theme") === theme);
     } else if (b.hasAttribute("data-z")) {
-      zoom = Math.min(1.6, Math.max(0.8, Math.round((zoom + (+b.getAttribute("data-z")) * 0.1) * 100) / 100));
+      /* 1.6 da bosma uçun yozilgan bloklar ekrandan taşqariga çiqib kesilardi */
+      zoom = Math.min(1.35, Math.max(0.8, Math.round((zoom + (+b.getAttribute("data-z")) * 0.1) * 100) / 100));
       set(K.zoom, zoom); applyZoom();
       var zv = sheet.querySelector("#fk-zv"); if (zv) zv.textContent = Math.round(zoom * 100) + "%";
     } else if (b.hasAttribute("data-lead")) {
@@ -476,7 +531,14 @@
     function list() {
       if (LIST) return LIST;
       LIST = allAu().map(function (b, i) {
+        /* dars içidagi içki <section> mundarijada yöq — yuqoriga çiqib
+           mundarijada bor bölimni topamiz, aks holda her audio öziga
+           alohida guruh bölib qolardi. */
         var sec = b.closest ? b.closest("section[id]") : null;
+        while (sec && !tocById[sec.id]) {
+          sec = sec.parentElement && sec.parentElement.closest
+              ? sec.parentElement.closest("section[id]") : null;
+        }
         var item = sec && tocById[sec.id];
         return {
           i: i, btn: b, ar: arOf(b),
@@ -640,7 +702,9 @@
             var L = allAu(), i = L.indexOf(cur), nx = i >= 0 ? L[i + 1] : null;
             if (nx) { setTimeout(function () { A.pending = nx; nx.click(); hol(nx); }, 0); return; }
           }
-          saveAt(true); hide();
+          /* pleyer yaşirinmasin: bitta parçani qayta tinglaş uçun
+             matndan tugmani yana izlaş kerak bölardi. */
+          saveAt(true); paint();
         });
         return a;
       };
@@ -736,7 +800,7 @@
       openSheet(h, function () {
         var now = sheet.querySelector(".fk-at.now");
         if (now) now.scrollIntoView({ block: "center" });
-      });
+      }, "Audio röyxati");
     }
     sheet.addEventListener("click", function (e) {
       var g = e.target.closest ? e.target.closest("[data-go]") : null;

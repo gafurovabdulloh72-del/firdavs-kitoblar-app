@@ -169,6 +169,7 @@ if (!only) {
   const jami = Object.values(MUNDARIJA).reduce((s, k) => s + k.boblar.length, 0);
   console.log("app/mundarija.json  " + Object.keys(MUNDARIJA).length + " kitob, " + jami + " bob");
   require("./video.js")(MUNDARIJA);
+  require("./lugat.js")(false);
 }
 
 // 5. Kitob audiolari — o'rnatishda yuklanmaydi; o'quvchi kitob bo'yicha «Oflayn saqlash» ni bosadi (app/oflayn.js).
@@ -193,7 +194,9 @@ fs.writeFileSync(path.join(ROOT, "app", "oflayn.json"), JSON.stringify(oflayn));
 console.log("app/oflayn.json  " + Object.entries(oflayn).map(([s, o]) => s + " " + o.files.length + " (" + (o.bytes / 1048576).toFixed(1) + " MB)").join(", "));
 
 // 6. Service worker: o'rnatishda keshlanadigan fayllar (audio .mp3 dan tashqari hammasi) + versiya
-const list = ["./", "./manifest.webmanifest", "./normativ.html"];
+/* "./index.html" ham kerak: kitob sahifalaridagi "../index.html#…" havolalari
+   oflaynda ishlashi uchun — "./" ga mos kelmaydi. */
+const list = ["./", "./index.html", "./manifest.webmanifest", "./normativ.html"];
 const walk = (dir, pre) => {
   if (!fs.existsSync(dir)) return;
   for (const f of fs.readdirSync(dir)) {
@@ -211,7 +214,7 @@ for (const f of list) {
   const p = f === "./" ? path.join(ROOT, "index.html") : path.join(ROOT, f);
   if (!fs.existsSync(p) || !fs.statSync(p).isFile()) continue;
   const buf = fs.readFileSync(p);
-  if (f !== "./") h.update(buf);
+  if (f !== "./" && f !== "./index.html") h.update(buf);
   files.push([f, sha(buf).slice(0, 12)]);
 }
 const ver = h.digest("hex").slice(0, 10);

@@ -1,24 +1,28 @@
 /* Firdavs kitoblari — oflayn xizmatchi. tools/build.js hosil qiladi, qo'lda tahrirlanmaydi. */
-const VERSION = "862bc6e5f3";
-const BUILT = "2026-12-06T16:20:00.540Z";
+const VERSION = "bc87ca6ff0";
+const BUILT = "2026-12-06T16:29:05.748Z";
 const CACHE = "firdavs-" + VERSION;
 const FILES = [
- ["./","1c27b1604343"],
- ["./manifest.webmanifest","014ab731d98d"],
+ ["./","8c7c651ae00e"],
+ ["./index.html","8c7c651ae00e"],
+ ["./manifest.webmanifest","c3f8b1b7ba0c"],
  ["./normativ.html","c2221ee3069f"],
+ ["./app/atama.json","dfef074d450d"],
  ["./app/books.json","e6c4e6da6fd9"],
  ["./app/hisob.js","7b910a238730"],
- ["./app/kitob.css","98ab466fe706"],
+ ["./app/kitob.css","c1a25a0d8d67"],
+ ["./app/lugat.json","57a34df879bd"],
  ["./app/mundarija.json","d5d24e0cc531"],
  ["./app/narx.json","abbe5f34b74b"],
  ["./app/oflayn.js","424f3af2dfc3"],
  ["./app/oflayn.json","e126333ecc1b"],
- ["./app/oquv.js","b450cd3293ae"],
- ["./app/reader.css","5d09eb5857ac"],
- ["./app/reader.js","9aa7cee272cc"],
+ ["./app/oquv.js","b0eaf693edf5"],
+ ["./app/reader.css","1f4072954abb"],
+ ["./app/reader.js","5b4b6a705776"],
+ ["./app/savol.json","3628eb1afad7"],
  ["./app/ui.js","a6073d4ddc22"],
  ["./app/video.json","f8228745e8d4"],
- ["./app/yoz.js","22183ddeb037"],
+ ["./app/yoz.js","ef404f2d8664"],
  ["./fonts/Inter-OFL.txt","cdd01b7e68db"],
  ["./fonts/amiri-J7aRnpd8CGxBHpUgtLMA7w.woff2","b53ce82485a1"],
  ["./fonts/amiri-J7aRnpd8CGxBHpUrtLMA7w.woff2","2dfffa914688"],
@@ -52,6 +56,8 @@ const FILES = [
  ["./fonts/scheherazadenew-4UaerFhTvxVnHDvUkUiHg8jprP4DM79DLlEI-Q.woff2","35c3462af426"],
  ["./fonts/scheherazadenew-4UaerFhTvxVnHDvUkUiHg8jprP4DM79DLlQI-bKn.woff2","f5d688e9ff3c"],
  ["./icons/belgi.png","4e744bbe674b"],
+ ["./icons/icon-180.png","f9ecb087e186"],
+ ["./icons/icon-192-maskable.png","0a2d7499181c"],
  ["./icons/icon-192.png","9b2a0b5eccd0"],
  ["./icons/icon-512-maskable.png","452fa6f185fb"],
  ["./icons/icon-512.png","58a0b80b63b9"],
@@ -88,6 +94,9 @@ const MANIFEST = "./__manifest__.json";  // keshdagi yo'l → xesh ro'yxati (ser
 // Kitob audiolari alohida keshda: o'quvchi kitob bo'yicha saqlaydi (app/oflayn.js), ilova yangilanganda o'chmaydi.
 const AUDIO = "firdavs-audio";
 const AUDIO_MAN = "./__oflayn__.json";   // audio keshidagi yo'l (oldida ./ yo'q) → xesh
+
+// precache röyxatidagi yöllar — faqat şular keşga qöşiladi
+const KESHLASA = new Set(FILES.map(([f]) => f.replace(/^\.\//, "")).concat(["", "index.html"]));
 
 const json = (o) => new Response(JSON.stringify(o), { headers: { "Content-Type": "application/json" } });
 
@@ -152,13 +161,22 @@ self.addEventListener("message", (e) => {
 async function cacheFirst(req) {
   const cached = await caches.match(req, { ignoreSearch: true, cacheName: CACHE });
   if (cached) return cached;
-  const res = await fetch(req);
+  let res;
+  try { res = await fetch(req); }
+  catch (err) {
+    if (req.mode === "navigate") {
+      const bosh = await caches.match("./", { ignoreSearch: true, cacheName: CACHE });
+      if (bosh) return bosh;
+    }
+    throw err;
+  }
   if (res.redirected) {
     let u; try { u = new URL(res.url); } catch (err) { return new Response("", { status: 502 }); }
     if (u.origin !== location.origin) return new Response("", { status: 502 });
     return Response.redirect(res.url, 302);
   }
-  if (res.ok) (await caches.open(CACHE)).put(req, res.clone());
+  if (res.ok && KESHLASA.has(new URL(req.url).pathname.replace(/^\//, "")))
+    (await caches.open(CACHE)).put(req, res.clone());
   return res;
 }
 
@@ -168,7 +186,7 @@ async function networkFirst(req) {
   try {
     const res = await Promise.race([
       fetch(req),
-      new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 4000))
+      new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 2500))
     ]);
     if (res.redirected) {
       let u; try { u = new URL(res.url); } catch (err) { return new Response("", { status: 502 }); }
@@ -178,7 +196,14 @@ async function networkFirst(req) {
     if (res.ok) (await caches.open(CACHE)).put(req, res.clone());
     return res;
   } catch (err) {
-    return (await cached) || Response.error();
+    const c = await cached;
+    if (c) return c;
+    /* navigatsiya bölsa — brauzerning böş xato sahifasi örniga ilovaning özi */
+    if (req.mode === "navigate") {
+      const bosh = await caches.match("./", { ignoreSearch: true, cacheName: CACHE });
+      if (bosh) return bosh;
+    }
+    return Response.error();
   }
 }
 
@@ -213,11 +238,14 @@ self.addEventListener("fetch", (e) => {
   if (url.origin !== location.origin || e.request.method !== "GET") return;
   if (e.request.cache === "no-store") return;   // version.json kabi «doim jonli» so'rovlar keshlanmaydi
   if (/\/audio\/.+\.mp3$/.test(url.pathname)) { e.respondWith(audio(e.request)); return; }
-  // ro'yxatlar (kitoblar, audio indeksi): avval tarmoq — yangi kitob/audio darrov ko'rinsin, oflayn bo'lsa kesh
-  if (/\/(app\/(books|narx|video)\.json|audio\/[^/]+\/index\.json)$/.test(url.pathname)) { e.respondWith(networkFirst(e.request)); return; }
-  // ilovaning o'z kodi: avval tarmoq. index.html doim yangi kelgani uchun uning
-  // yonidagi js/css ham yangi bo'lishi shart — aks holda eski hisob.js yangi
-  // sahifaga tushib, ilova o'chib qolardi. Oflaynda kesh ishlayveradi.
-  if (/\/app\/[^/]+\.(js|css)$|\/(index|normativ)\.html$/.test(url.pathname)) { e.respondWith(networkFirst(e.request)); return; }
-  e.respondWith(e.request.mode === "navigate" ? networkFirst(e.request) : cacheFirst(e.request));
+  // ma'lumot ro'yxatlari: avval tarmoq — yangi kitob/narx/video darrov ko'rinsin, oflaynda kesh
+  if (/\/app\/(books|narx|video|lugat|savol|atama)\.json$|\/audio\/[^/]+\/index\.json$/.test(url.pathname)) {
+    e.respondWith(networkFirst(e.request)); return;
+  }
+  // Ilovaning KODI (html + js + css) — hammasi keshdan, bitta avloddan.
+  // Sababi: avval index.html tarmoqdan (yangi), app/hisob.js esa keshdan (eski)
+  // kelib, ilova bo'm-bo'sh ochilardi. Endi ular faqat xizmatchi yangilanganda
+  // BIRGA almashadi; yangi nusxa haqida foydalanuvchiga toast aytadi.
+  // Bu oflayn tezlikni ham qaytaradi: sekin tarmoqda 6-8 s kutish yo'q.
+  e.respondWith(cacheFirst(e.request));
 });

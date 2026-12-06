@@ -701,3 +701,73 @@ div.dars-head .dars-goal {
   border-radius: 0;
 }
 .rj-in.rj-son:focus { background-image: none; background-color: var(--kb-a9); box-shadow: inset 0 -2px 0 var(--kb-acc); }
+
+/* ===========================================================
+   27. SAHIFA KENGLIGI VA LANGAR — tekşiruvda topilgan kamçiliklar
+   Bosma (A4) uçun yozilgan bloklar telefonda kesilib qolardi;
+   "overflow-x: clip" ularni butunlay yöq qilardi. src ga tegilmaydi.
+   =========================================================== */
+
+/* ---- 27.1 langar ikki marta hisoblanardi: sarlavha ostida 66px böş joy ---- */
+html { scroll-padding-top: 0 !important; }   /* --kb-anc özi topbar+topnav ni hisoblaydi */
+
+/* ---- 27.2 mundarijadan sakraş 1.6 soniya "uçib" turardi ---- */
+html { scroll-behavior: auto !important; }
+
+/* ---- 27.3 topnav ekrandan 4px keng edi ---- */
+.topnav { margin-inline: 0 !important; max-width: 100% !important; }
+.tn-in { padding-inline: 4px; }
+
+@media (max-width: 760px) {
+  /* ---- 27.4 inşo·imlo katakçasi 681px (A4) — öng ustun yöqolardi ---- */
+  .qsec, .ins-fq-m, .ins-osadi, .ins-reja { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .ins-katak { margin-inline: 0 !important; }
+  /* ---- 27.5 arabça RTL matn çap çetdan çiqib ketardi ---- */
+  .ustoz-satr, .irb-kat, .ex-grid, .words, .mini { overflow-x: auto; overscroll-behavior-x: contain; }
+  .un, .ux, .p.ux, .un.uzun, .sz, .k-k, .k-b, .k-y, .k-q {
+    max-width: 100%; overflow-wrap: anywhere;
+  }
+  .ex-grid .t-ex { min-width: 0; }
+  /* har qanday bölim siqilişga tayyor bölsin */
+  .wrap, section, .row { min-width: 0; }
+}
+
+/* ---- 27.6 RTL jadval noto'g'ri tomondan oçilardi (eng muhim ustun yaşirin) ---- */
+.table-scroll { direction: rtl; }
+.table-scroll > * { direction: rtl; }
+.table-scroll > .grid-table { direction: rtl; }
+
+/* ---- 27.7 "Savollar" jadvalida javob ustuni kesilardi, suriş yöq edi ---- */
+@media (max-width: 520px) {
+  table.qt { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table.qt > thead, table.qt > tbody { display: table; width: max-content; min-width: 100%; }
+  /* ikkinçi № ustuni faqat bosma uçun — telefonda 50px behuda ketardi */
+  table.qt th:nth-child(2), table.qt td:nth-child(2) { display: none; }
+}
+
+/* ---- 27.8 kiçik telefonda "MEN" (öz vaqtim) maydonçasi ekrandan taşqarida qolardi ---- */
+@media (max-width: 440px) {
+  .nv-grid { grid-template-columns: 1fr !important; }
+  .nv-card { min-width: 0 !important; }
+}
+
+/* ---- 27.9 lug'at tarjimasi her söz alohida qatorda va çapdan çiqib ketardi ---- */
+@media (max-width: 500px) {
+  .lg-item { grid-template-columns: 1.8em minmax(0,1fr) !important; row-gap: 2px; }
+  .lg-item .lg-ar { grid-column: 1 / -1; text-align: end; }
+  .lg-item .lg-dot { display: none; }
+  .lg-uz { min-width: 0; grid-column: 2; }
+}
+
+/* ---- 27.10 yozuv çizigi körinmas edi (yarim piksel) ---- */
+.rj-in, .rj-in.rj-son {
+  background-image: linear-gradient(to right,
+    color-mix(in srgb, currentColor 32%, transparent) 0 2px, transparent 2px 5px);
+  background-size: 5px 1px;
+  background-position: left calc(100% - 4px);
+  background-repeat: repeat-x;
+}
+.rj-in:focus { background-image: none; }
+
+/* ---- 27.11 audio röyxatidagi 45 ta yopişqoq sarlavha ustma-ust yugurardi ---- */
+.fk-agrp { position: static !important; }

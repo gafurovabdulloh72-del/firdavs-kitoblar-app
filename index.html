@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Firdavs">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="fonts/fonts.css">
 <script>try{var d=document.documentElement,t=localStorage.getItem("firdavs:theme"),z=localStorage.getItem("firdavs:katta");
@@ -940,16 +941,23 @@ main:focus{outline:none}
      brauzer kengaytmasi) butun ilova öçib qolardi. Endi öçmaydi:
      kitoblar, darslar va qidiruv işlayveradi, faqat hisob bölimi
      vaqtinça yopiladi. Bir marta özini tiklaşga ham urinib köradi. */
+  /* MUHIM: keş ÖÇIRILMAYDI. Keşni öçirsak oflaynda ilova butunlay yöq böladi
+     (9 MB kitob ketadi va qaytmaydi). Eski xizmatçini çetlatiş uçun uni
+     unregister qilib sahifani yangilaş yetarli — yangi xizmatçi hamma faylni
+     özi qaytadan yozadi. Oflaynda esa umuman urinmaymiz. */
+  var TIK="firdavs:tikladi";
   function tiklash(sabab){
-    try{ if(sessionStorage.getItem("firdavs:tikladi")) return false;
-         sessionStorage.setItem("firdavs:tikladi",sabab||"1"); }catch(e){ return false; }
+    if(navigator.onLine===false) return false;          /* oflaynda hiç qaçon */
+    var b=null;
+    try{ b=JSON.parse(localStorage.getItem(TIK)||"null"); }catch(e){}
+    /* bitta nusxa uçun kunda bir marta: cheksiz halqa va qayta-qayta 9 MB bölmasin */
+    if(b && b.v===(SWVER||"?") && Date.now()-(b.t||0) < 864e5) return false;
+    try{ localStorage.setItem(TIK, JSON.stringify({v:SWVER||"?",t:Date.now(),s:sabab||"1"})); }
+    catch(e){ return false; }
     var ish=[];
     try{ if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)
            ish.push(navigator.serviceWorker.getRegistrations().then(function(rs){
              return Promise.all(rs.map(function(r){return r.unregister()})); })); }catch(e){}
-    try{ if(window.caches) ish.push(caches.keys().then(function(ks){
-           return Promise.all(ks.filter(function(k){return k.indexOf("audio")<0})
-                               .map(function(k){return caches.delete(k)})); })); }catch(e){}
     Promise.all(ish).catch(function(){}).then(function(){ location.reload(); });
     return true;
   }
@@ -979,8 +987,10 @@ main:focus{outline:none}
      butun ilovani öçirgandi. */
   var KERAK = ["foydalanuvchi","onChange","tayyor","narxlar","mahsulot",
                "sotibOlganlar","olinganmi","sotibOl","videoOchiq","videoOchiqJuz","adminmi"];
+  var SWVER=null;   /* faol xizmatçi versiyasi — activeVersion() töldiradi */
   function apiButunmi(o){
     if(!o) return false;
+    if(!window.FUI || typeof FUI.tasdiq!=="function" || typeof FUI.xabar!=="function") return false;
     if(!o.SIYOSAT || typeof o.SIYOSAT!=="object" ||
        !o.SIYOSAT.qulfSoniya || !o.SIYOSAT.urinishMax || !o.SIYOSAT.sessiyaKun) return false;
     for(var i=0;i<KERAK.length;i++) if(typeof o[KERAK[i]]!=="function") return false;

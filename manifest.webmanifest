@@ -1,32 +1,40 @@
 {
+  "id": "/",
   "name": "Firdavs kitoblari",
   "short_name": "Firdavs",
   "description": "Madina kitobi, Qoida şarhlari va öquvçi daftarlari — oflayn kutubxona",
   "lang": "uz",
+  "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
   "orientation": "any",
+  "categories": ["education", "books", "productivity"],
   "background_color": "#FAF7F2",
-  "theme_color": "#E85600",
+  "theme_color": "#F7F5F1",
   "icons": [
-    {
-      "src": "icons/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/icon-512-maskable.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-192-maskable.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Davom etiş", "short_name": "Davom", "url": "./#darslar",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Kitoblar", "short_name": "Kitoblar", "url": "./#kitoblar",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Söz takrori", "short_name": "Sözlar", "url": "./#soz",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Video darslar", "short_name": "Video", "url": "./#video",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ],
+  "screenshots": [
+    { "src": "icons/ekran-darslar.png", "sizes": "414x896", "type": "image/png",
+      "form_factor": "narrow", "label": "88 ta dars bitta röyxatda" },
+    { "src": "icons/ekran-kitoblar.png", "sizes": "414x896", "type": "image/png",
+      "form_factor": "narrow", "label": "12 ta kitob, oflayn saqlaş bilan" },
+    { "src": "icons/ekran-stol.png", "sizes": "1280x800", "type": "image/png",
+      "form_factor": "wide", "label": "Stol kompyuterida" }
   ]
 }

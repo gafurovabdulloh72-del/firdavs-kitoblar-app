@@ -308,3 +308,32 @@ html { scroll-padding-top: calc(var(--fk-top) + env(safe-area-inset-top, 0px) + 
   .fk-sheet.in { transform: translateX(-50%); }
   .fk-play { left: 50%; right: auto; margin-inline-start: -260px; width: 520px; }
 }
+
+/* ---- mundarijada qidiruv (ro'yxat uzun: 32-39 bo'lim) ---- */
+.fk-q{
+  display:block;margin:0 16px 6px;width:calc(100% - 32px);box-sizing:border-box;
+  padding:10px 13px;border:1px solid var(--fk-line);border-radius:11px;
+  background:var(--fk-card);color:var(--fk-ink);font:inherit;font-size:.95rem;
+  -webkit-appearance:none;
+}
+.fk-q:focus{outline:2px solid var(--fk-acc,#C24500);outline-offset:1px;border-color:transparent}
+.fk-qn{margin:0 16px 4px;font-size:.82rem;color:var(--fk-mut)}
+.fk-qn:empty{display:none}
+/* fokus halqasi: o'quvchi panelida umuman yo'q edi */
+.fk-bar :where(button,a):focus-visible,
+.fk-sheet :where(button,a,input):focus-visible,
+.fk-player :where(button,a,input):focus-visible{
+  outline:3px solid var(--fk-acc,#C24500);outline-offset:2px;border-radius:8px;
+}
+/* 44px dan kichik bo'lmasin */
+.fk-aud,.fk-xat{min-width:44px;min-height:44px}
+/* 320px: pleyer sarlavhasi o'qib bo'lmas edi */
+@media (max-width:360px){
+  .fk-p1{flex-wrap:wrap}
+  .fk-t{order:-1;flex:1 0 100%;margin-bottom:4px}
+  .fk-sk,.fk-nx{width:34px;height:34px}
+}
+@media print{
+  .fk-bar,.fk-sheet,.fk-dim,.fk-player,.fk-nowplay{display:none!important}
+  body::after{display:none!important}
+}

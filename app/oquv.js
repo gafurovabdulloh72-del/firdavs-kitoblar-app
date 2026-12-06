@@ -14,7 +14,11 @@
     kun:  "firdavs:kunlar",   /* {"2026-12-06": {d:2, s:840}} — dars soni, soniya */
     maqsad:"firdavs:maqsad",  /* kunlik maqsad: daqiqa */
     soz:  "firdavs:sozlar",   /* yodlanadigan sözlar */
-    sozlam:"firdavs:sozlama"  /* umumiy sozlamalar */
+    sozlam:"firdavs:sozlama", /* umumiy sozlamalar */
+    qadam:"firdavs:qadam",    /* dars qadamlari: {"1-3":{matn:1,qoida:1,daftar:0,video:0}} */
+    sinov:"firdavs:sinov",    /* özini sinaş natijasi: {"1-3":{t:9,j:12,at:…}} */
+    qiyin:"firdavs:qiyin",    /* qiyin söz belgisi: ["daftar-1|12", …] */
+    imlo: "firdavs:imlo"      /* imlo maşqlari: {"d3-7":{xato:2,at:…}} */
   };
 
   function oq(k, zax) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : zax; } catch (e) { return zax; } }
@@ -200,20 +204,28 @@
   /* ---------- zaxira nusxa ---------- */
   var ZAXIRA = ["firdavs:theme", "firdavs:katta", "firdavs:zoom", "firdavs:lead", "firdavs:rate",
     K.xat, K.izoh, K.bajar, K.kun, K.maqsad, K.soz, K.sozlam,
+    K.qadam, K.sinov, K.qiyin, K.imlo,
     "firdavs:kor", "firdavs:hisoblar", "firdavs:sessiya", "firdavs:narx", "firdavs:videolar",
     "madina-nrm", "daftar-nv"];
-  function hamma() {
-    var chiq = { nusxa: 1, sana: new Date().toISOString(), malumot: {} };
+  /* hisob va parol izi — ulaşmaslik kerak bölgan maydonlar */
+  var MAXFIY = ["firdavs:hisoblar", "firdavs:sessiya"];
+  /* hisobsiz — faqat öqiş holati (ulaşiş xavfsiz).
+     töliq — hisoblar va parol izi ham kiradi (faylni ulaşmaslik kerak). */
+  function hamma(toliq) {
+    var chiq = { nusxa: 1, turi: toliq ? "toliq" : "hisobsiz",
+                 sana: new Date().toISOString(), malumot: {} };
     try {
       for (var i = 0; i < localStorage.length; i++) {
         var k = localStorage.key(i);
         if (!k) continue;
-        if (ZAXIRA.indexOf(k) >= 0 || /^firdavs:(pos|read|aud|rj|vpos):/.test(k) ||
-            k === "madina-nrm" || k === "daftar-nv") {
+        if (!toliq && MAXFIY.indexOf(k) >= 0) continue;
+        if (ZAXIRA.indexOf(k) >= 0 || /^firdavs:(pos|read|aud|rj|vpos|nrm):/.test(k) ||
+            /^madina-nrm/.test(k) || /^daftar-nv/.test(k)) {
           chiq.malumot[k] = localStorage.getItem(k);
         }
       }
     } catch (e) {}
+    chiq.n = Object.keys(chiq.malumot).length;
     return chiq;
   }
   function tikla(paket, qoshib) {
@@ -234,7 +246,9 @@
       oqish: /^firdavs:(pos|read):/, xat: new RegExp("^" + K.xat + "$"),
       izoh: new RegExp("^" + K.izoh + "$"), bajar: new RegExp("^" + K.bajar + "$"),
       kun: new RegExp("^" + K.kun + "$"), soz: new RegExp("^" + K.soz + "$"),
-      daftar: /^firdavs:rj:|^madina-nrm$|^daftar-nv$/, video: /^firdavs:(kor|vpos:)/
+      daftar: /^firdavs:rj:|^madina-nrm|^daftar-nv|^firdavs:nrm:/, video: /^firdavs:(kor|vpos:)/,
+      qadam: new RegExp("^" + K.qadam + "$"), sinov: new RegExp("^" + K.sinov + "$"),
+      qiyin: new RegExp("^" + K.qiyin + "$"), imlo: new RegExp("^" + K.imlo + "$")
     };
     var n = 0;
     (nimalar || []).forEach(function (t) {
@@ -244,6 +258,53 @@
     xabar("tozala");
     return n;
   }
+  /* ---------- dars qadamlari (matn · qoida · daftar · video) ---------- */
+  var QADAMLAR = ["matn", "qoida", "daftar", "video"];
+  function qadamlar() { return obj(K.qadam); }
+  function qadam(juz, n) { return qadamlar()[kalit(juz, n)] || {}; }
+  function qadamBelgi(juz, n, nom, on) {
+    if (QADAMLAR.indexOf(nom) < 0) return;
+    var a = qadamlar(), k = kalit(juz, n), v = a[k] || {};
+    if (on) v[nom] = Date.now(); else delete v[nom];
+    if (Object.keys(v).length) a[k] = v; else delete a[k];
+    yoz(K.qadam, a); xabar("qadam");
+  }
+  function qadamSoni(juz, n) {
+    var v = qadam(juz, n), c = 0;
+    QADAMLAR.forEach(function (x) { if (v[x]) c++; });
+    return c;
+  }
+
+  /* ---------- özini sinaş natijalari ---------- */
+  function sinovlar() { return obj(K.sinov); }
+  function sinov(juz, n) { return sinovlar()[kalit(juz, n)] || null; }
+  function sinovYoz(juz, n, togri, jami) {
+    var a = sinovlar();
+    a[kalit(juz, n)] = { t: +togri || 0, j: +jami || 0, at: Date.now() };
+    yoz(K.sinov, a); xabar("sinov");
+  }
+
+  /* ---------- qiyin sözlar ---------- */
+  function qiyinlar() { return mas(K.qiyin); }
+  function qiyinBormi(id) { return qiyinlar().indexOf(String(id)) >= 0; }
+  function qiyinBelgi(id, on) {
+    var a = qiyinlar(), i = a.indexOf(String(id));
+    if (on && i < 0) a.push(String(id));
+    else if (!on && i >= 0) a.splice(i, 1);
+    else return;
+    if (a.length > 2000) a = a.slice(-2000);
+    yoz(K.qiyin, a); xabar("qiyin");
+  }
+
+  /* ---------- imlo (diktant) natijalari ---------- */
+  function imlolar() { return obj(K.imlo); }
+  function imloYoz(id, xato) {
+    var a = imlolar();
+    a[String(id)] = { xato: Math.max(0, +xato || 0), at: Date.now() };
+    yoz(K.imlo, a); xabar("imlo");
+  }
+  function imloOchir(id) { var a = imlolar(); delete a[String(id)]; yoz(K.imlo, a); xabar("imlo"); }
+
   function joy() {
     var b = 0;
     try { for (var i = 0; i < localStorage.length; i++) {
@@ -263,6 +324,11 @@
     sozlar: sozlar, sozQosh: sozQosh, sozOchir: sozOchir, sozBormi: sozBormi,
     navbat: navbat, javob: javob, sozHisob: sozHisob, ORALIQ: ORALIQ,
     sozlama: sozlama, sozlamaOl: sozlamaOl, sozlamaYoz: sozlamaYoz,
+    qadam: qadam, qadamBelgi: qadamBelgi, qadamSoni: qadamSoni,
+    qadamlar: qadamlar, QADAMLAR: QADAMLAR,
+    sinov: sinov, sinovYoz: sinovYoz, sinovlar: sinovlar,
+    qiyinlar: qiyinlar, qiyinBormi: qiyinBormi, qiyinBelgi: qiyinBelgi,
+    imlolar: imlolar, imloYoz: imloYoz, imloOchir: imloOchir,
     hamma: hamma, tikla: tikla, tozala: tozala, joy: joy,
     onChange: function (f) { subs.push(f); }
   };
