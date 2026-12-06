@@ -130,7 +130,7 @@ for (const b of BOOKS) {
     '<body>\n<script>try{var t=localStorage.getItem("firdavs:theme");if(t){document.documentElement.setAttribute("data-theme",t);document.documentElement.style.colorScheme=t;}}catch(e){}</script>');
   //    artifact nusxasida </body></html> ikki marta uchraydi — hammasi olib tashlanib, bir marta yopiladi
   html = html.replace(/<\/body>\s*<\/html>\s*/g, "").replace(/\s*$/, "\n") +
-    `<link rel="stylesheet" href="../app/reader.css">\n<link rel="stylesheet" href="../app/kitob.css">\n<script src="../app/hisob.js"></script>\n<script defer src="../app/reader.js"></script>\n</body></html>\n`;
+    `<link rel="stylesheet" href="../app/reader.css">\n<link rel="stylesheet" href="../app/kitob.css">\n<script src="../app/hisob.js"></script>\n<script src="../app/yoz.js"></script>\n<script defer src="../app/reader.js"></script>\n</body></html>\n`;
 
   // 4. Audio: artifactda audio/<id>/N.mp3 sahifa yonida; ilovada audio/ papkasi ildizda (kitob/ dan bir pog'ona yuqorida)
   if (b.audio) {

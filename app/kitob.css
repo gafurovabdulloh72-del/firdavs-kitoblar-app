@@ -631,3 +631,73 @@ div.dars-head .dars-goal {
   font: 700 .72rem/1 Inter, system-ui, sans-serif;
 }
 .lg-item .lg-ar { font-size: 1.1rem; line-height: 1.8; }
+
+/* ============================================================
+   25 — YOZILADIGAN MAYDONÇALAR
+   Daftardagi «Sana · Tekşirdi · Imzo» katakçalari (app/yoz.js
+   öşa böş <div> larga <input> qöyadi) va kitobdagi «Mening
+   vaqtim» maydonçasi. Bosilganda urğu rangi bilan köriladi,
+   yozilgan qiymat qalin — qaysi joy töldirilganini bir qaraşda
+   ajratiş uçun. Bosmaga çiqarilganda chiziqçalar qoladi.
+   ============================================================ */
+.rj-date, .rj-name, .rj-sign { padding: 0 !important; }
+.rj-in {
+  display: block; box-sizing: border-box;
+  width: 100%; min-width: 0; min-height: 30px;
+  margin: 0; padding: 5px 6px;
+  border: 0; outline: 0; background: transparent;
+  font: inherit; line-height: 1.25; color: inherit; text-align: center;
+  border-radius: 7px;
+  -webkit-appearance: none; appearance: none;
+}
+/* Yörnaq faqat maydonça bosilganda — 100 dan ortiq katakçada «kk.oo»
+   turib qolsa jadval kölanka böp qoladi. */
+.rj-in::placeholder { color: inherit; opacity: 0; letter-spacing: .02em; }
+.rj-in:focus::placeholder { opacity: .3; }
+/* Sana ustuni tor: «06.12.26» siğişi kerak */
+.rj-rows { grid-template-columns: 1fr 96px 118px 80px !important; }
+.rj-in[data-niqob="sana"] { font-size: .92em; padding-inline: 2px; letter-spacing: -.01em; }
+.rj-in:not(:placeholder-shown) { font-weight: 600; }
+.rj-in:hover { background: var(--kb-a9); }
+.rj-in:focus {
+  background: var(--kb-surf);
+  box-shadow: inset 0 0 0 2px var(--kb-acc);
+  font-weight: 600;
+}
+.rj-in[data-niqob] { font-variant-numeric: tabular-nums; }
+
+/* Telefonda: katakça ustida kiçik yorliq, ostida yoziş çizigi.
+   20-bo'limdagi nuqtali ::after çizigi endi maydonçaning özida. */
+@media (max-width: 620px) {
+  .rj-date::after, .rj-name::after, .rj-sign::after { content: none !important; }
+  .rj-date, .rj-name, .rj-sign { padding: 15px 0 0 !important; }
+  .rj-rows { grid-template-columns: 1fr 1fr 1fr !important; }
+  .rj-in[data-niqob="sana"] { font-size: 1em; padding-inline: 5px; }
+  .rj-in {
+    min-height: 34px; padding: 3px 5px 7px; border-radius: 0;
+    background-image: radial-gradient(circle, currentColor .32px, transparent .55px);
+    background-size: 4px 2px; background-repeat: repeat-x;
+    background-position: center calc(100% - 6px);
+  }
+  .rj-in:hover { background-color: transparent; }
+  .rj-in:focus {
+    background-color: var(--kb-a9); background-image: none;
+    box-shadow: inset 0 -2px 0 var(--kb-acc);
+  }
+}
+
+/* «Mening vaqtim» — raqamlar tekis ustunda tursin */
+.nrm .my, .nv .nv-my, input.my, input.nv-my {
+  font-variant-numeric: tabular-nums;
+}
+
+/* «Bajarildi: ___» — jadval ostidagi hisob */
+.rj-total .rj-fill { height: auto !important; background: none !important; width: auto !important; }
+.rj-in.rj-son {
+  display: inline-block; width: 68px; min-height: 0;
+  margin-inline-start: 4px; padding: 2px 6px 4px; text-align: center;
+  background-image: radial-gradient(circle, currentColor .32px, transparent .55px);
+  background-size: 4px 2px; background-repeat: repeat-x; background-position: center bottom;
+  border-radius: 0;
+}
+.rj-in.rj-son:focus { background-image: none; background-color: var(--kb-a9); box-shadow: inset 0 -2px 0 var(--kb-acc); }
