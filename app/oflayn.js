@@ -51,7 +51,28 @@
     return h;
   }
 
-  /* yuklash: saqlanmagan yoki o'zgargan fayllar; uzilsa — keyin qolgan joyidan davom etadi */
+  /* yuklash: saqlanmagan yoki o'zgargan fayllar; uzilsa — keyin qolgan joyidan davom etadi.
+     ÖLÇANGAN MUAMMOLAR VA YEÇIMI:
+       1) Avval bitta fayl yuklanmasa butun kitob töxtardi (job.xato qöyilib,
+          uçta işçining hammasi çiqib ketardi). Sekin mobil internetda 219 fayldan
+          bittasi uzilişi oddiy hol. Endi her fayl 3 marta urinadi (0,4 s · 1,2 s),
+          keyin "ötib ketilgan" deb belgilanadi va qolganlari yuklanaveradi.
+          Oxirida qança ötib ketilgani aytiladi — «Davom ettiriş» şularni oladi.
+       2) Joy tugasa brauzer QuotaExceededError beradi — bu "internet yöq" emas,
+          alohida xabar kerak: ayrim telefonlarda saqlaş mumkin bölgan joy 50 MB.
+          Joy tugaganda darhol töxtaymiz: davom etişdan foyda yöq.
+       3) «Töxtatiş» bosilganda yuklanib turgan mp3 (10 MB ga boradi) baribir
+          oxirigaça kelardi. Endi AbortController bilan haqiqatan uziladi.
+       4) Oflaynda fetch TypeError bilan yiğiladi, navigator.onLine esa ba'zi
+          telefonlarda "true" deb turadi — TypeError ham "internet" deb olinadi. */
+  var KETMA_XATO = 8;     /* ketma-ket şunça fayl yuklanmasa — tarmoq o'lgan */
+  function tarmoqXatosimi(e) {
+    return (e && (e.name === "TypeError" || e instanceof TypeError)) || navigator.onLine === false;
+  }
+  function joyTugadimi(e) {
+    return !!e && (e.name === "QuotaExceededError" || e.code === 22 ||
+                   /quota|storage/i.test(String(e.message || "")));
+  }
   async function saqla(slug) {
     if (jobs[slug] || !ok()) return;
     var all = (await manifest())[slug];
@@ -59,36 +80,100 @@
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
     var s = await saved();
     var todo = all.files.filter(function (f) { return s.m[f[0]] !== f[1]; });
-    var job = jobs[slug] = { done: all.files.length - todo.length, total: all.files.length, stop: false, xato: null };
+    var ab = null;
+    try { ab = new AbortController(); } catch (e) { ab = null; }
+    var job = jobs[slug] = { done: all.files.length - todo.length, total: all.files.length,
+                             stop: false, xato: null, otdi: 0, ab: ab };
     emit(slug);
-    var i = 0, since = 0;
+    var i = 0, since = 0, ketma = 0;
+
+    async function bitta(f) {
+      /* uç urinış: tarmoq bir soniyaga uzilsa, butun kitob yöqolmasin */
+      var oxirgi = null;
+      for (var urin = 0; urin < 3; urin++) {
+        if (job.stop || job.xato) return false;
+        if (urin) await new Promise(function (r) { setTimeout(r, urin === 1 ? 400 : 1200); });
+        try {
+          var url = new URL(f[0], ROOT).href;
+          var r = await fetch(url, { cache: "no-store", signal: ab ? ab.signal : undefined });
+          if (r.status !== 200) throw new Error("HTTP " + r.status);
+          await s.c.put(url, r);
+          s.m[f[0]] = f[1];
+          return true;
+        } catch (e) {
+          oxirgi = e;
+          if (e && e.name === "AbortError") return false;
+          if (joyTugadimi(e)) { job.xato = "joy"; return false; }
+        }
+      }
+      if (tarmoqXatosimi(oxirgi)) {
+        ketma++;
+        if (ketma >= KETMA_XATO) job.xato = "internet";
+      }
+      return false;
+    }
+
     async function worker() {
       while (!job.stop && !job.xato && i < todo.length) {
         var f = todo[i++];
         if (!yolOk(f[0])) { job.done++; emit(slug); continue; }
-        try {
-          var url = new URL(f[0], ROOT).href;
-          var r = await fetch(url, { cache: "no-store" });
-          if (r.status !== 200) throw new Error("HTTP " + r.status);
-          await s.c.put(url, r);
-          s.m[f[0]] = f[1];
+        var tushdi = await bitta(f);
+        if (tushdi) {
+          ketma = 0;
           job.done++;
           if (++since >= 5) { since = 0; await writeMan(s.c, s.m); }
-          emit(slug);
-        } catch (e) { job.xato = navigator.onLine === false ? "internet" : "yuklanmadi"; }
+        } else if (!job.stop && !job.xato) {
+          job.otdi++;       /* ötib ketildi — keyin «Davom ettiriş» oladi */
+        }
+        emit(slug);
       }
     }
     var w = [];
     for (var k = 0; k < PARALLEL; k++) w.push(worker());
     await Promise.all(w);
-    await writeMan(s.c, s.m);
-    var x = job.xato;
+    try { await writeMan(s.c, s.m); } catch (e) {}
+    var x = job.xato || (job.otdi ? "qism" : null);
+    var otdi = job.otdi;
     delete jobs[slug];
     emit(slug);
-    return x;
+    return x ? { turi: x, otdi: otdi } : null;
   }
 
-  function toxtat(slug) { if (jobs[slug]) jobs[slug].stop = true; }
+  function toxtat(slug) {
+    var j = jobs[slug]; if (!j) return;
+    j.stop = true;
+    /* yuklanib turgan mp3 ni ham uzamiz — aks holda 10 MB baribir kelardi */
+    if (j.ab) { try { j.ab.abort(); } catch (e) {} }
+  }
+
+  /* Keşda qolib ketgan "egasiz" audio: ro'yxatdan çiqarilgan yoki
+     yarim öçirilgan fayllar. Joy band qiladi, lekin hech kimga kerak emas. */
+  async function tozalaOrfan() {
+    if (!ok()) return 0;
+    var man = await manifest(), kerak = {};
+    Object.keys(man).forEach(function (sl) {
+      (man[sl].files || []).forEach(function (f) {
+        try { kerak[new URL(f[0], ROOT).href] = 1; } catch (e) {}
+      });
+    });
+    var c = await caches.open(AUDIO), kal = await c.keys(), n = 0;
+    for (var i = 0; i < kal.length; i++) {
+      var u = kal[i].url.split("?")[0];
+      if (u === MAN || kerak[u]) continue;
+      if (!/\.mp3$/.test(u)) continue;
+      try { if (await c.delete(kal[i])) n++; } catch (e) {}
+    }
+    if (n) {
+      /* manifestdan ham çiqaramiz */
+      var r = await c.match(MAN), m = r ? await r.json() : {}, ketdi = [];
+      Object.keys(m || {}).forEach(function (k) {
+        try { if (!kerak[new URL(k, ROOT).href]) ketdi.push(k); } catch (e) { ketdi.push(k); }
+      });
+      if (ketdi.length) await writeMan(c, null, ketdi);
+      emit(null);
+    }
+    return n;
+  }
 
   async function ochir(slug) {
     var all = (await manifest())[slug];
@@ -116,13 +201,18 @@
       var t = el.querySelector(".ofl-t"), b = el.querySelector("button"), txt, act, btn, cls = "";
       if (h.job) {
         txt = "Yuklanmoqda: " + h.job.done + " / " + h.job.total +
+          (h.job.otdi ? " · " + h.job.otdi + " ta ötib ketildi" : "") +
           '<span class="ofl-p"><i style="width:' + Math.round(100 * h.job.done / h.job.total) + '%"></i></span>';
         act = "stop"; btn = "Töxtatiş";
       } else if (h.bor === h.jami) {
         txt = "✓ Internetsiz işlaydi · " + mb(h.bayt); cls = "ok"; act = "del"; btn = "Öçiriş";
       } else if (xatolar[slug]) {
-        txt = (xatolar[slug] === "internet" ? "Internet yöq" : "Hammasi yuklanmadi") + " · saqlangan " + h.bor + " / " + h.jami;
-        cls = "err"; act = "save"; btn = "Davom ettiriş";
+        var xt = xatolar[slug], ot = xt.otdi || 0;
+        txt = (xt.turi === "internet" ? "Internet uzildi"
+             : xt.turi === "joy"      ? "Telefonda joy tugadi"
+             : ot + " ta fayl yuklanmadi")
+            + " · saqlangan " + h.bor + " / " + h.jami;
+        cls = "err"; act = "save"; btn = xt.turi === "joy" ? "Yana urinib köriş" : "Davom ettiriş";
       } else if (h.eski && h.bor + h.eski === h.jami) {
         txt = "Yangilangan audiolar bor: " + h.eski + " ta"; act = "save"; btn = "Yangilaş";
       } else if (h.bor) {
@@ -130,6 +220,8 @@
       } else {
         txt = h.jami + " ta audio · " + mb(h.bayt); act = "save"; btn = "Oflayn saqlaş";
       }
+      /* öçiriş oynasida "qança joy böşaydi" deyiş uçun */
+      el.setAttribute("data-hajm", mb(h.borBayt || h.bayt));
       t.innerHTML = txt; t.className = "ofl-t" + (cls ? " " + cls : "");
       b.textContent = btn; b.setAttribute("data-act", act); b.className = act === "save" ? "" : "sokin";
       el.hidden = false;
@@ -157,12 +249,23 @@
       } else if (confirm(nom + " audiolari telefondan öçirilsinmi?")) ochir(slug);
     } else {
       delete xatolar[slug];
-      saqla(slug).then(function (x) { if (x) xatolar[slug] = x; paint(slug); });
+      saqla(slug).then(function (x) {
+        if (x) xatolar[slug] = x;
+        paint(slug);
+        if (x && x.turi === "joy" && window.FUI)
+          FUI.ogoh({ sarlavha: "Telefonda joy tugadi", belgi: "xato",
+            matn: "Brauzer boşqa saqlaşga ruxsat bermadi. Boşqa kitob audiosini yoki "+
+                  "telefondagi keraksiz fayllarni öçirib, yana urinib köring. "+
+                  "Saqlangan qism joyida qoladi." });
+        else if (x && x.turi === "internet" && window.FUI)
+          FUI.xabar("Internet uzildi — saqlangan qism joyida, keyin davom ettiring", "xato", 4200);
+      });
     }
   });
 
   window.FirdavsOflayn = {
     manifest: manifest, holat: holat, saqla: saqla, toxtat: toxtat, ochir: ochir, mb: mb, paint: paint,
+    tozalaOrfan: tozalaOrfan,
     onChange: function (f) { subs.push(f); }
   };
 })();

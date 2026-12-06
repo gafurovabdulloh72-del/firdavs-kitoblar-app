@@ -161,7 +161,7 @@ a{color:inherit;text-decoration:none}
   display:flex;align-items:baseline;gap:9px;
   padding:13px 2px 9px;background:var(--paper);
 }
-.grp b{font-size:1.02rem;font-weight:700}
+.grp b,.grp h2{font-size:1.02rem;font-weight:700;margin:0;font-family:inherit}
 .grp span{font-size:.8rem;color:var(--mut)}
 .list{display:flex;flex-direction:column;gap:9px}
 .dars{
@@ -578,8 +578,13 @@ a{color:inherit;text-decoration:none}
 .me .av{width:3.4rem;height:3.4rem;font-size:1.18rem}
 .me .mx{flex:1;min-width:0}
 .me .mx b{display:block;font-size:1.1rem;line-height:1.3}
+/* Avval bir qatorga sig‘mas matn "…" bilan kesilardi — poçta manzili
+   uzun bölsa butunlay körinmay qolardi. Endi ikki qatorga tuşadi. */
 .me .mx span{display:block;font-size:.85rem;color:var(--mut);margin-top:2px;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  line-height:1.4;overflow-wrap:anywhere}
+.me .mx>span:not(.tag){
+  display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
 .me .mx .tag{margin-top:7px}
 
 /* siyosat matni */
@@ -782,6 +787,13 @@ main:focus{outline:none}
    Hamma rang var(--…) dan olinadi, şuning uçun tungi rejim özi işlaydi.
    Tegiş jöyi her yerda kamida 44px (Apple va Google tavsiyasi).
    ====================================================================== */
+
+/* Fokus faqat e'lon uçun köçiriladi (fokusOl): sarlavha bosiladigan narsa
+   emas, şuning uçun unga halqa çizilmaydi. Tugma va maydonçalarda qoladi. */
+.dh h1:focus,.dh h1:focus-visible,#main:focus,#main:focus-visible{outline:none}
+
+/* ---- havola oxiridagi strelka: yangi qatorlarda ham ölçamli bölsin ---- */
+.chev{flex:none;width:1.25rem;height:1.25rem;color:var(--mut)}
 
 /* ---- ulaniş yöq banneri ---- */
 .net{
@@ -1060,6 +1072,45 @@ main:focus{outline:none}
 }
 .qrow .qadd svg{width:1.05rem;height:1.05rem}
 .qrow .qadd.on{background:var(--daftar-s);border-color:var(--daftar);color:var(--daftar)}
+
+
+/* ---- söz qöşiş qatori (#soz) ---- */
+.srow .sn{
+  flex:none;width:2.2rem;height:2.2rem;border-radius:9px;display:grid;place-items:center;
+  background:var(--daftar-s);color:var(--daftar);font-size:.88rem;font-weight:700;
+}
+.srow .sx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.srow .sx b{font-size:.92rem;line-height:1.35;overflow-wrap:anywhere}
+.srow .sx span{font-size:.76rem;color:var(--mut);line-height:1.4}
+.srow .sb{
+  flex:none;width:2.1rem;height:2.1rem;border-radius:50%;display:grid;place-items:center;
+  background:var(--sunk);color:var(--mut);font-size:1.25rem;font-weight:700;line-height:1;
+}
+.srow .sb svg{width:1rem;height:1rem}
+.srow.on .sb{background:var(--daftar-s);color:var(--daftar)}
+
+/* ---- sozlamalardagi son maydonçasi ---- */
+.card2 .adl{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:13px 0;border-bottom:1px solid var(--line);font-size:.88rem;line-height:1.4;
+}
+.card2 .adl>span{flex:1;min-width:0}
+.card2 .adl input{
+  flex:none;width:5.4rem;min-height:44px;padding:10px 12px;font:inherit;font-size:1rem;
+  text-align:center;border-radius:11px;border:1px solid var(--line);
+  background:var(--paper);color:var(--ink);
+}
+.card2 .pz{text-align:start}
+.card2>.btn+.pz{text-align:start}
+
+
+/* ---- oflayn markazidagi kitob qatori ---- */
+.ofk{
+  margin:0 0 9px;border-radius:var(--r2);overflow:hidden;
+  background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);
+}
+.ofk>b{display:block;padding:12px 15px 9px;font-size:.93rem;line-height:1.35}
+.ofk .ofl{margin:0;border-radius:0}
 
 /* ---- KONTRAST TUZATIŞLARI (ölçandi: WCAG AA 4.5:1) ---- */
 /* .ofl button fonini brand-d qildik — matni ham oq bölişi kerak edi (1.39:1 → 7.1:1) */
@@ -2275,13 +2326,13 @@ main:focus{outline:none}
       '<span class="gring" style="--p:'+Math.min(100,foiz)+'">'+
         '<b>'+(bajarildi?"✓":foiz+"%")+"</b></span>"+
       '<span class="gx"><b>'+(bajarildi?"Bugungi maqsad bajarildi":"Bugun "+daqiqa+" / "+m+" daqiqa")+"</b>"+
-        "<span>"+(k>1?k+" kun ketma-ket · ":"")+q.jami()+" kun jami</span></span>"+CHEV+"</a>";
+        "<span>"+(k>1?k+" kun ketma-ket · ":"")+(q.jami().kun||0)+" kun jami</span></span>"+CHEV+"</a>";
   }
 
   /* ================= 14. XATÇÖPLAR VA IZOHLAR ================= */
   function kitobNomi(slug){
     var b = bySlug(slug);
-    return b ? (b.nom || slug) : slug;
+    return b ? (b.uz || b.nom || slug) : slug;
   }
   function sanaQ(t){
     if (!t) return "";
@@ -2376,23 +2427,23 @@ main:focus{outline:none}
     var kunlar = q.songi(84);
     kunlar.forEach(function(x){
       var d = x.d || 0, lvl = d >= 3 ? 4 : d === 2 ? 3 : d === 1 ? 2 : (x.s > 0 ? 1 : 0);
-      h += '<i class="hc l'+lvl+'" title="'+esc(x.kun)+": "+d+" dars"+'"></i>';
+      h += '<i class="hc l'+lvl+'" title="'+esc(x.sana)+": "+d+" dars"+'"></i>';
     });
     h += "</div>";
     h += '<p class="pz">Bir katak — bir kun. Töq rang: köp dars öqilgan kun.</p>';
 
     /* söz takrori */
     h += '<p class="sh">Söz takrori</p>';
-    h += '<a class="plan" href="#soz"><div class="ph"><b>Bugun takrorlaş</b>'+
-      '<span class="pr">'+(sh.navbat||0)+'<i> ta söz</i></span></div>'+
-      '<p class="pi">Röyxatda '+(sh.jami||0)+" ta söz · yodlandi "+(sh.bilgan||0)+" ta</p>"+
-      '<span class="btn" style="margin-top:13px">Kartoçkalarni oçiş</span></a>';
+    h += '<a class="nav" href="#soz" style="margin-top:0">'+ic.check+
+      '<span><b>Bugun takrorlaş: '+(sh.navbat||0)+" ta söz</b>"+
+      "<span>Röyxatda "+(sh.jami||0)+" ta söz · yodlandi "+(sh.bilgan||0)+" ta</span></span>"+
+      CHEV+"</a>";
 
     /* kitoblar böyiça */
     h += '<p class="sh">Kitoblar böyiça</p><div class="bars">';
     books.forEach(function(bk){
       var p = Math.min(100, pr(bk).pct || 0);
-      h += '<a class="bar" href="kitob/'+esc(bk.slug)+'.html"><span class="bn">'+esc(bk.nom)+"</span>"+
+      h += '<a class="bar" href="kitob/'+esc(bk.slug)+'.html"><span class="bn">'+esc(bk.uz||bk.slug)+"</span>"+
         '<span class="bt"><i style="width:'+p+'%"></i></span><span class="bp">'+p+"%</span></a>";
     });
     h += "</div>";
@@ -2542,7 +2593,8 @@ main:focus{outline:none}
           '<button class="btn" type="button" data-kj="1">Bildim</button></div>';
       }
     }
-    h += '<p class="kfrom">'+esc(c.j+"-jild daftari"+(c.d?" · "+c.d+"-dars":""))+"</p>";
+    /* saqlangan söz obyektida j/d yöq — manba satri bor (sozQosh uçinçi argumenti) */
+    h += '<p class="kfrom">'+esc(c.manba || "")+"</p>";
     h += '<button class="lnk" type="button" data-kyop="1" style="margin-top:12px">Töxtatiş</button>';
     return h;
   }
@@ -2713,12 +2765,13 @@ main:focus{outline:none}
   function mbQ(b){
     if (!b) return "0 KB";
     if (b < 1048576) return Math.round(b/1024) + " KB";
-    var m = b/1048576;
-    return (m < 10 ? m.toFixed(1) : Math.round(m)) + " MB";
+    if (b < 1073741824) { var m = b/1048576; return (m < 10 ? m.toFixed(1) : Math.round(m)) + " MB"; }
+    var g = b/1073741824;
+    return (g < 10 ? g.toFixed(1) : Math.round(g)) + " GB";
   }
 
   /* ================= 20. OFLAYN MARKAZI ================= */
-  var joyHolat = null;
+  var joyHolat = null, oflSlug = null;
   function renderOflayn(){
     var h = '<button class="back" type="button" data-yol="sozlama">'+ic.orqa+"Sozlamalar</button>";
     h += '<div class="dh"><div class="r"><h1>Oflayn markazi</h1></div>'+
@@ -2737,20 +2790,34 @@ main:focus{outline:none}
       joyOlch();
     }
     h += '<p class="sh">Kitoblar audiosi</p>';
-    var bor = 0;
-    books.forEach(function(b){ if (b.audio) bor++; });
-    if (!bor) h += '<p class="bosh">Audio bor kitob topilmadi.</p>';
-    books.forEach(function(b){
-      if (!b.audio) return;
-      h += '<div class="ofl" data-slug="'+esc(b.slug)+'" data-nom="'+esc(b.nom)+'" hidden '+
+    /* Röyxat app/oflayn.json dan olinadi, books.json dan emas: audio faqat
+       madina kitoblarida emas — qoida-3 da 201 ta söhbat, daftar-3 da 219 ta
+       imlo audiosi bor. Avval bular röyxatga tuşmay, saqlab bölmasdi. */
+    if (!oflSlug) {
+      if (window.FirdavsOflayn)
+        window.FirdavsOflayn.manifest().then(function(m){
+          oflSlug = Object.keys(m || {});
+          if (tab === "oflayn") chiz();
+        }).catch(function(){ oflSlug = []; });
+      return h + '<p class="bosh">Yuklanmoqda…</p>';
+    }
+    if (!oflSlug.length) h += '<p class="bosh">Audio bor kitob topilmadi.</p>';
+    oflSlug.forEach(function(sl){
+      var b = bySlug(sl);
+      h += '<div class="ofk"><b>'+esc(b ? (b.uz||sl) : sl)+"</b>"+
+        '<div class="ofl" data-slug="'+esc(sl)+'" data-nom="'+esc(b ? (b.uz||sl) : sl)+'" hidden '+
         'role="status" aria-live="polite">'+
-        '<span class="ofl-t"></span><button type="button"></button></div>';
+        '<span class="ofl-t"></span><button type="button"></button></div></div>';
     });
     h += '<div class="card2" style="margin-top:14px">';
     h += '<button class="btn sec" type="button" data-ofhamma="saqla">Hammasini saqlaş</button>';
     h += '<button class="btn dan" type="button" data-ofhamma="ochir" style="margin-top:9px">'+
          "Hammasini öçiriş</button>";
-    h += '<p class="pz">Hammasi birga taxminan 181 MB. Wi-Fi da saqlaş tavsiya qilinadi.</p></div>';
+    h += '<p class="pz">Hammasi birga taxminan 181 MB. Wi-Fi da saqlaş tavsiya qilinadi.</p>';
+    h += '<button class="btn sec" type="button" data-oftoz="1" style="margin-top:9px">'+
+         "Egasiz fayllarni tozalaş</button>";
+    h += '<p class="pz">Röyxatdan çiqarilgan yoki yarim öçirilgan audio keşda qolib '+
+         "ketişi mumkin — joyni band qiladi, lekin kerak emas.</p></div>";
     return h;
   }
   function joyOlch(){
@@ -3416,7 +3483,7 @@ main:focus{outline:none}
       else if (tur === "osish" && q) {
         var k2 = q.ketma(), j2 = q.jami();
         havolaUlash("#darslar", "Firdavs kitoblari",
-          "Arab tilini örganyapman: " + j2 + " kun jami" +
+          "Arab tilini örganyapman: " + (j2.kun || 0) + " kun jami" +
           (k2 > 1 ? ", " + k2 + " kun ketma-ket" : "") + ".");
       } else if (tur && tur.indexOf("dars-") === 0) {
         havolaUlash("#" + tur, "Firdavs kitoblari", "Madina kitobi — şu darsni köring.");
@@ -3532,9 +3599,22 @@ main:focus{outline:none}
     }
     if (t.closest("[data-kyop]")) { kart = null; chiz(); return; }
     a = t.closest("[data-sq]");
-    if (a) {
+    if (a && q) {
+      /* darsning hamma sözini röyxatga qöşadi; hammasi turgan bölsa — çiqaradi */
       var pq = String(a.getAttribute("data-sq")).split("|");
-      location.hash = "#sinov-" + pq[0] + "-" + pq[1];
+      var jz = +pq[0], dr = +pq[1];
+      var sl = sozlarDb().filter(function(x){ return x.j === jz && (x.d || 0) === dr; });
+      if (!sl.length) return;
+      var hammasi = sl.every(function(x){ return q.sozBormi(x.ar, x.uz); });
+      sl.forEach(function(x){
+        if (hammasi) q.sozOchir((String(x.ar)+"|"+String(x.uz)).replace(/\s+/g," ").trim());
+        else q.sozQosh(x.ar, x.uz, x.j + "-jild daftari" + (x.d ? ", " + x.d + "-dars" : ""));
+      });
+      chiz();
+      if (window.FUI)
+        FUI.xabar(hammasi ? sl.length + " ta söz röyxatdan çiqarildi"
+                          : sl.length + " ta söz takrorlaşga qöşildi",
+                  hammasi ? "info" : "ok", 2600);
       return;
     }
     if (t.closest("[data-stoz]") && q && window.FUI) {
@@ -3592,16 +3672,27 @@ main:focus{outline:none}
           matn:"Taxminan 181 MB yuklanadi. Mobil internetda qimmat tuşişi mumkin — "+
                "Wi-Fi da qiliş tavsiya qilinadi." }).then(function(ha){
           if (!ha) return;
-          books.forEach(function(b){ if (b.audio) window.FirdavsOflayn.saqla(b.slug); });
+          (oflSlug || []).forEach(function(sl){ window.FirdavsOflayn.saqla(sl); });
         });
       } else {
         FUI.tasdiq({ sarlavha:"Hamma audio öçsinmi?", xavf:true, ha:"Öçiriş", yoq:"Qolsin",
           matn:"Saqlangan audio telefondan ketadi. Keyin yana yuklab oliş mumkin." })
           .then(function(ha){
             if (!ha) return;
-            books.forEach(function(b){ if (b.audio) window.FirdavsOflayn.ochir(b.slug); });
+            (oflSlug || []).forEach(function(sl){ window.FirdavsOflayn.ochir(sl); });
           });
       }
+      return;
+    }
+
+    if (t.closest("[data-oftoz]")) {
+      if (!window.FirdavsOflayn || !window.FirdavsOflayn.tozalaOrfan) return;
+      if (window.FUI) FUI.xabar("Tekşirilmoqda…", "info", 1600);
+      window.FirdavsOflayn.tozalaOrfan().then(function(n){
+        joyHolat = null; joyOlch();
+        if (window.FUI) FUI.xabar(n ? n + " ta egasiz fayl öçirildi" : "Egasiz fayl topilmadi",
+                                  n ? "ok" : "info", 3200);
+      }).catch(function(){ if (window.FUI) FUI.xabar("Tozalab bölmadi", "xato"); });
       return;
     }
 
