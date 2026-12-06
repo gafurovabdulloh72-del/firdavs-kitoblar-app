@@ -362,6 +362,39 @@
   });
   bar.querySelector(".fk-view").addEventListener("click", setSheet);
 
+  /* ================= 5b. Ko'rinişga kirganda oçiladi (yengil animatsiya) =================
+     Faqat mazmun bloklari; o'lçam o'zgarmaydi (opacity + translateY), şuning uçun
+     saqlangan o'qiş joyi va audio tugmalarining joylaşuvi buzilmaydi. */
+  (function () {
+    if (!window.IntersectionObserver || !window.matchMedia) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var SEL = ".row, .pic-grid figure, .words, .fig, .gtbl, .icon-grid figure";
+    var els = document.querySelectorAll(SEL);
+    if (!els.length || els.length > 900) return;
+    root.classList.add("kb-anim");
+    for (var i = 0; i < els.length; i++) els[i].classList.add("kb-r");
+    var io = new IntersectionObserver(function (rows) {
+      for (var j = 0; j < rows.length; j++) {
+        if (!rows[j].isIntersecting) continue;
+        rows[j].target.classList.add("kb-in");
+        io.unobserve(rows[j].target);
+      }
+    }, { rootMargin: "0px 0px -7% 0px", threshold: 0.02 });
+    for (var k = 0; k < els.length; k++) io.observe(els[k]);
+    /* kuzatuvçi işlamasa — hammasi ko'rinib qolsin.
+       (Faqat EKRANDA turgani oçilmagan bo'lsa; pastdagilar hali navbatini kutadi.) */
+    setTimeout(function () {
+      var all = document.querySelectorAll(".kb-r"), i, r;
+      for (i = 0; i < all.length; i++) {
+        r = all[i].getBoundingClientRect();
+        if (r.bottom > 4 && r.top < window.innerHeight * 0.88 && !all[i].classList.contains("kb-in")) {
+          root.classList.remove("kb-anim");
+          return;
+        }
+      }
+    }, 2500);
+  })();
+
   /* ================= 6. Tinglaş rejimi — audio kitobning ICHIDA =================
      Kitobning har bandidagi kiçik «▶» tugmalari bitta pleyerga birlaşadi:
      ketma-ket öqiş, takror, tezlik, röyxat, telefon ekrani boşqaruvi (Media Session). */
