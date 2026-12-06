@@ -114,7 +114,7 @@
       } else if (h.bor) {
         txt = "Saqlangan " + h.bor + " / " + h.jami; act = "save"; btn = "Davom ettiriş";
       } else {
-        txt = h.jami + " ta audio · " + mb(h.bayt) + " · internetdan"; act = "save"; btn = "Oflayn saqlaş";
+        txt = h.jami + " ta audio · " + mb(h.bayt); act = "save"; btn = "Oflayn saqlaş";
       }
       t.innerHTML = txt; t.className = "ofl-t" + (cls ? " " + cls : "");
       b.textContent = btn; b.setAttribute("data-act", act); b.className = act === "save" ? "" : "sokin";

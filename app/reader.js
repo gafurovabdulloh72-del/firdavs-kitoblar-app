@@ -192,16 +192,22 @@
 
   /* ================= 4. Pastki panel ================= */
   var hasAudio = !!document.querySelector(".au[data-dur]");
-  /* «Kutubxona» kitob turgan bölimga qaytaradi (kutubxona ikki bosqiçli) */
+  /* Çiqiş: o'qiyotgan darsning sahifasiga qaytaradi, bo'lmasa kitoblar röyxatiga.
+     Sahifa surilgan sari qayta hisoblanadi (pastda, xatHolat içida). */
+  var JUZ = (/-(\d+)$/.exec(slug) || [])[1];
   function homeHash() {
     var k = root.getAttribute("data-kind");
-    return k === "asl" ? "#madina" : k === "qoida" ? "#qoida" : k === "daftar" ? "#daftar" : "";
+    if (JUZ && (k === "asl" || k === "qoida")) {
+      var c = current(), d = c && /^dars-(\d+)$/.exec(c.id);
+      if (d) return "#dars-" + JUZ + "-" + d[1];
+    }
+    return "#kitoblar";
   }
   var bar = node("nav", "fk-bar");
   bar.setAttribute("aria-label", "Öquvçi paneli");
   bar.innerHTML =
     '<i class="fk-prog" data-fk></i>' +
-    '<a class="fk-home" href="../index.html' + homeHash() + '">' + ic.home + "<span>Kutubxona</span></a>" +
+    '<a class="fk-home" href="../index.html' + homeHash() + '">' + ic.home + "<span>Darslar</span></a>" +
     '<button class="fk-toc" type="button">' + ic.list + "<span>Mundarija</span></button>" +
     '<button class="fk-view" type="button"><b>Aa</b><span>Köriniş</span></button>' +
     (hasAudio ? '<button class="fk-tin" type="button">' + ic.quloq + "<span>Tinglaş</span></button>" : "");
@@ -212,7 +218,7 @@
   /* ================= 4b. Yuqori panel: çiqiş + xatçöp ================= */
   var topbar = node("header", "fk-top");
   topbar.innerHTML =
-    '<a class="fk-out" href="../index.html' + homeHash() + '" aria-label="Kutubxonaga qaytiş">' + ic.uy + "<span>Kutubxona</span></a>" +
+    '<a class="fk-out" href="../index.html' + homeHash() + '" aria-label="Orqaga qaytiş">' + ic.uy + "<span>Darslar</span></a>" +
     '<span class="fk-nom" data-fk></span>' +
     (hasAudio ? '<button class="fk-aud" type="button" aria-label="Ustoz öqişi">' + ic.quloq + "</button>" : "") +
     '<button class="fk-xat" type="button" aria-label="Xatçöp"></button>';
@@ -244,10 +250,19 @@
     setTimeout(function () { topbar.classList.remove("flash"); }, 450);
   });
 
+  /* çiqiş havolasi surilgan sari yangilanadi */
+  function uyYangila() {
+    var h = "../index.html" + homeHash();
+    var a = topbar.querySelector(".fk-out"), b = bar.querySelector(".fk-home");
+    if (a) a.setAttribute("href", h);
+    if (b) b.setAttribute("href", h);
+  }
+  uyYangila();
+
   xatHolat();
   var xatTimer;
   window.addEventListener("scroll", function () {
-    clearTimeout(xatTimer); xatTimer = setTimeout(xatHolat, 300);
+    clearTimeout(xatTimer); xatTimer = setTimeout(function () { xatHolat(); uyYangila(); }, 300);
   }, { passive: true });
 
   /* ================= 5. Varaq (mundarija / köriniş) ================= */
