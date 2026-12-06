@@ -15,41 +15,54 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <script>try{var t=localStorage.getItem("firdavs:theme");if(t){document.documentElement.setAttribute("data-theme",t);document.documentElement.style.colorScheme=t;}}catch(e){}</script>
 <style>
+  /* Kutubxona bilan bir xil tizim. --asl bu sahifaning asosiy urg'u rangi:
+     kutubxonadagi «Kitob audiolari» bo'limi binafshasi. */
   :root {
-    --paper: #FBF9F2; --card: #FFFDF7; --ink: #0A0A0A; --muted: #726D65; --line: #D7DDE6;
-    --accent: #006A47; --asl: #6E5326; --accent-soft: #D9F4EB; --asl-soft: #F1E9DA;
+    --paper: #FAF7F2; --card: #FFFFFF; --sunken: #F2EDE4;
+    --ink: #171310; --muted: #6E655B; --faint: #9A9188; --line: #E8E0D4;
+    --accent: #E85600; --accent-soft: #FCEDE1;
+    --asl: #654196; --asl-soft: #EEE9F8;
+    --ui: "Inter", system-ui, -apple-system, sans-serif;
+    --serif: "Literata", Georgia, serif;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --paper: #27251E; --card: #2A2820; --ink: #F5F3EF; --muted: #A5A19B; --line: #4B5A70;
-      --accent: #07AF77; --asl: #C9A96A; --accent-soft: #1A362C; --asl-soft: #3B3426;
+      --paper: #121110; --card: #1C1A17; --sunken: #242119;
+      --ink: #F2EEE7; --muted: #9E968B; --faint: #746C62; --line: #2D2924;
+      --accent: #FF7A2E; --accent-soft: #36200F;
+      --asl: #A98BE4; --asl-soft: #201936;
     }
   }
   :root[data-theme="dark"] {
-    --paper: #27251E; --card: #2A2820; --ink: #F5F3EF; --muted: #A5A19B; --line: #4B5A70;
-    --accent: #07AF77; --asl: #C9A96A; --accent-soft: #1A362C; --asl-soft: #3B3426;
+    --paper: #121110; --card: #1C1A17; --sunken: #242119;
+    --ink: #F2EEE7; --muted: #9E968B; --faint: #746C62; --line: #2D2924;
+    --accent: #FF7A2E; --accent-soft: #36200F;
+    --asl: #A98BE4; --asl-soft: #201936;
   }
+  [hidden] { display: none !important; }
   * { box-sizing: border-box; }
   body {
     margin: 0; background: var(--paper); color: var(--ink);
-    font-family: "Literata", Georgia, serif; line-height: 1.5;
-    padding: 0 18px calc(40px + env(safe-area-inset-bottom, 0px));
+    font-family: var(--ui); font-size: 15px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    padding: 0 16px calc(36px + env(safe-area-inset-bottom, 0px));
   }
-  .wrap { max-width: 640px; margin: 0 auto; }
+  .wrap { max-width: 680px; margin: 0 auto; }
+  @media (min-width: 720px) { .wrap { max-width: 840px; } body { padding-inline: 24px; } }
   .ar { font-family: "Amiri", serif; direction: rtl; unicode-bidi: isolate; }
 
-  .top { display: flex; align-items: center; gap: 12px; padding: calc(14px + env(safe-area-inset-top, 0px)) 0 6px; }
+  .top { display: flex; align-items: flex-start; gap: 13px; padding: calc(20px + env(safe-area-inset-top, 0px)) 0 4px; }
   .top .t-txt { flex: 1; min-width: 0; }
-  .top h1 { margin: 0; font-size: 1.4rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
-  .top .t-ar { font-family: "Scheherazade New", "Amiri", serif; direction: rtl; text-align: left; font-size: 1.35rem; font-weight: 700; color: var(--asl); line-height: 1.4; }
+  .top h1 { margin: 0; font-family: var(--serif); font-size: 1.32rem; font-weight: 600; letter-spacing: -0.015em; line-height: 1.2; }
+  .top .t-ar { font-family: "Scheherazade New", "Amiri", serif; direction: rtl; text-align: left; font-size: 1.18rem; font-weight: 400; color: var(--asl); line-height: 1.85; margin-top: 1px; }
   .ib {
-    width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--card);
+    width: 38px; height: 38px; border-radius: 11px; border: 1px solid var(--line); background: var(--card);
     color: var(--muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none;
     text-decoration: none; -webkit-tap-highlight-color: transparent;
   }
   .ib svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .ib:active { color: var(--accent); border-color: var(--accent); }
-  .t-sub { color: var(--muted); font-size: 0.84rem; margin: 0 0 12px; }
+  .t-sub { color: var(--muted); font-size: 0.8rem; line-height: 1.45; margin: 4px 0 18px; }
 
   /* kitob tanlaş */
   .pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
@@ -80,7 +93,7 @@
     font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 700; color: var(--asl);
   }
   .dars h2::after { content: ""; flex: 1; height: 1px; background: var(--asl); opacity: 0.35; }
-  .dars h2 .h-ar { font-family: "Amiri", serif; direction: rtl; font-size: 1.05rem; letter-spacing: 0; text-transform: none; }
+  .dars h2 .h-ar { font-family: "Scheherazade New", "Amiri", serif; direction: rtl; font-size: 1.05rem; letter-spacing: 0; text-transform: none; }
   /* dars sarlavhasi ostidagi qator: jami · tinglangani · ketma-ket · kitobda oçiş */
   .dmeta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 8px; font-size: 0.74rem; color: var(--muted); font-variant-numeric: tabular-nums; }
   .dmeta > span { white-space: nowrap; }
@@ -100,7 +113,7 @@
   }
   .it.on { border-color: var(--asl); }
   .it .tt { font-family: "Amiri", serif; direction: rtl; unicode-bidi: isolate; text-align: right; font-size: 1.15rem; line-height: 1.6; min-width: 0; }
-  .it .tt .k { display: inline-block; font-family: "Literata", Georgia, serif; direction: ltr; font-size: 0.64rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-left: 8px; vertical-align: middle; }
+  .it .tt .k { display: inline-block; font-family: var(--ui); direction: ltr; font-size: 0.64rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); margin: 0 10px; vertical-align: middle; }
   .it .sn { grid-column: 1 / -1; font-family: "Amiri", serif; direction: rtl; unicode-bidi: isolate; text-align: right; font-size: 0.98rem; color: var(--muted); line-height: 1.5; margin-top: -2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .it .meta { grid-column: 1 / -1; display: flex; gap: 14px; align-items: center; font-size: 0.74rem; color: var(--muted); font-variant-numeric: tabular-nums; }
   .it .meta b { color: var(--asl); font-weight: 700; }

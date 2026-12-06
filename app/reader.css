@@ -2,7 +2,7 @@
    pastki panel, mundarija, ko'rinish sozlamalari, audio pleyer.
    Kitobning O'Z ranglaridan foydalanadi: --paper, --card, --ink, --muted, --accent, --line/--rule.
    Qobiqning hamma elementida data-fk bor — harf kattaligi (zoom) ularga tegmaydi. */
-:root { --fk-zoom: 1; --fk-lead: 1; --fk-bar: 56px; --fk-player: 0px; }
+:root { --fk-zoom: 1; --fk-lead: 1; --fk-bar: 60px; --fk-player: 0px; }
 body > :not([data-fk]) { zoom: var(--fk-zoom); }
 /* kattalashtirilganda 1–2 px yon toshish telefonda butun sahifani surib yuboradi — kesib tashlanadi */
 html, body { overflow-x: clip; }
@@ -12,16 +12,31 @@ body::after {
 }
 [hidden] { display: none !important; }
 
+
+/* ---- qobiq rangi: kutubxonadagi bo'lim rangi bilan bir xil ----
+   Kitob matni o'z ranglarida qoladi, faqat panel/varaq/pleyer brendga keladi. */
+html[data-kind="asl"]    { --fk-brand: #1A5F9E; --accent: #1A5F9E; }
+html[data-kind="qoida"]  { --fk-brand: #C94E06; --accent: #C94E06; }
+html[data-kind="daftar"] { --fk-brand: #0E7350; --accent: #0E7350; }
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"])[data-kind="asl"]    { --fk-brand: #5FA3E0; --accent: #5FA3E0; }
+  html:not([data-theme="light"])[data-kind="qoida"]  { --fk-brand: #FF8542; --accent: #FF8542; }
+  html:not([data-theme="light"])[data-kind="daftar"] { --fk-brand: #2FB184; --accent: #2FB184; }
+}
+html[data-theme="dark"][data-kind="asl"]    { --fk-brand: #5FA3E0; --accent: #5FA3E0; }
+html[data-theme="dark"][data-kind="qoida"]  { --fk-brand: #FF8542; --accent: #FF8542; }
+html[data-theme="dark"][data-kind="daftar"] { --fk-brand: #2FB184; --accent: #2FB184; }
+
 /* ---- qobiqning umumiy ranglari (kitobdan olinadi) ---- */
 [data-fk] {
   --fk-pap: var(--paper, #FBF9F2);
   --fk-card: var(--card, #FFFDF7);
   --fk-ink: var(--ink, #0A0A0A);
   --fk-mut: var(--muted, #726D65);
-  --fk-acc: var(--accent, #006A47);
+  --fk-acc: var(--fk-brand, var(--accent, #E85600));
   --fk-line: var(--line, var(--rule, #D7DDE6));
   --fk-soft: var(--accent-soft, #EEF3F0);
-  font-family: "Literata", Georgia, serif;
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
   -webkit-tap-highlight-color: transparent;
   box-sizing: border-box;
 }
@@ -46,14 +61,14 @@ body::after {
 .fk-bar > a, .fk-bar > button {
   flex: 1; min-width: 0; padding: 0; border: 0; background: none; cursor: pointer;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-  color: var(--fk-mut); text-decoration: none; font: inherit; font-size: 0.6rem; letter-spacing: 0.03em;
+  color: var(--fk-mut); text-decoration: none; font: inherit; font-size: 0.66rem; font-weight: 500; letter-spacing: 0.01em;
 }
 .fk-bar svg { width: 22px; height: 22px; }
 .fk-bar > a:active, .fk-bar > button:active, .fk-bar > .on { color: var(--fk-acc); }
-.fk-bar .fk-home { color: var(--fk-acc); }
+.fk-bar .fk-home { color: var(--fk-ink); }
 .fk-bar .fk-aa b { font: 700 1.1rem/1 "Literata", Georgia, serif; letter-spacing: -0.02em; }
 /* o'qilgan ulush — panel ustidagi ingichka chiziq */
-.fk-prog { position: absolute; left: 0; top: -1px; height: 2px; width: 0; background: var(--fk-acc); border-radius: 0 2px 2px 0; transition: width 0.25s; }
+.fk-prog { position: absolute; left: 0; top: -1px; height: 2.5px; width: 0; background: var(--fk-acc); border-radius: 0 2px 2px 0; transition: width 0.25s; }
 
 /* ---- pastdan chiqadigan varaq (mundarija, ko'rinish) ---- */
 .fk-dim { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.42); opacity: 0; transition: opacity 0.22s; }
@@ -70,7 +85,7 @@ body::after {
 .fk-sheet.in { transform: none; }
 .fk-grab { flex: none; width: 40px; height: 4px; border-radius: 2px; background: var(--fk-line); margin: 8px auto 0; }
 .fk-head { flex: none; display: flex; align-items: flex-start; gap: 10px; padding: 8px 16px 10px; }
-.fk-head h3 { margin: 0; font-size: 1.04rem; font-weight: 700; line-height: 1.2; }
+.fk-head h3 { margin: 0; font-family: "Literata", Georgia, serif; font-size: 1.06rem; font-weight: 600; line-height: 1.2; }
 .fk-head p { margin: 3px 0 0; font-size: 0.76rem; color: var(--fk-mut); }
 .fk-x {
   flex: none; margin-inline-start: auto; width: 32px; height: 32px; border-radius: 50%;
@@ -93,7 +108,7 @@ body::after {
   font-size: 0.78rem; font-weight: 700; font-variant-numeric: tabular-nums;
 }
 .fk-ti .tx { flex: 1; min-width: 0; }
-.fk-ti .u { display: flex; align-items: baseline; gap: 10px; font-size: 0.95rem; font-weight: 600; line-height: 1.3; }
+.fk-ti .u { display: flex; align-items: baseline; gap: 10px; font-family: "Literata", Georgia, serif; font-size: 0.95rem; font-weight: 600; line-height: 1.3; }
 .fk-ti .u span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fk-ti .u i {
   margin-left: auto; flex: none; font-style: normal;   /* rtl elementda inline-start = o'ng tomon */
@@ -127,7 +142,7 @@ body::after {
 .fk-seg button svg { width: 15px; height: 15px; }
 .fk-seg button.on { background: var(--fk-acc); color: var(--fk-pap); font-weight: 700; }
 .fk-step { align-items: center; justify-content: space-between; padding: 3px 4px; }
-.fk-step button { width: 40px; height: 30px; border: 0; background: none; color: var(--fk-acc); cursor: pointer; font: 700 1.05rem/1 "Literata", Georgia, serif; }
+.fk-step button { width: 40px; height: 30px; border: 0; background: none; color: var(--fk-acc); cursor: pointer; font: 600 1.05rem/1 "Inter", system-ui, sans-serif; }
 .fk-step button:disabled { color: var(--fk-line); }
 .fk-step .v { font-size: 0.82rem; font-variant-numeric: tabular-nums; }
 .fk-prev {
@@ -160,7 +175,7 @@ body::after {
 }
 .fk-sk svg { width: 19px; height: 19px; }
 .fk-sk .ah { fill: currentColor; stroke: none; }
-.fk-sk text { fill: currentColor; stroke: none; font: 700 9px "Literata", Georgia, serif; }
+.fk-sk text { fill: currentColor; stroke: none; font: 700 9px "Inter", system-ui, sans-serif; }
 .fk-t { flex: 1; min-width: 0; border: 0; background: none; padding: 0; cursor: pointer; color: inherit; font: inherit; text-align: start; }
 .fk-t b { display: block; font-size: 0.8rem; font-weight: 700; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fk-t b i { font-style: normal; font-family: "Amiri", serif; direction: rtl; unicode-bidi: isolate; font-size: 0.96rem; }
