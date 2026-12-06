@@ -72,7 +72,8 @@
     urinishMax: 5,        /* ketma-ket neça xato uriniş */
     harfShart: true,      /* parolda harf bölişi şart; false qilsangiz faqat raqam ham ötadi */
     qulfSoniya: [30, 60, 300, 900],  /* her qulflaşda uzayib boradi */
-    pbkdf2: 150000        /* parol hash takrorlari */
+    pbkdf2: 600000,       /* parol hash takrorlari (eski hisoblar h.iter bilan işlaydi) */
+    pbkdf2demo: 100000    /* demo hisoblar — paroli ekranda yozilgan, maxfiy emas */
   };
 
   var ODDIY = ["12345678", "parol123", "password", "qwerty123", "11111111",
@@ -82,12 +83,13 @@
      2. SAQLAŞ
      ============================================================ */
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
   function del(k) { try { localStorage.removeItem(k); } catch (e) {} }
   function jget(k, d) { try { return JSON.parse(get(k) || "null") || d; } catch (e) { return d; } }
-  function jset(k, v) { set(k, JSON.stringify(v)); }
+  function jset(k, v) { return set(k, JSON.stringify(v)); }
 
-  function hisoblar() { return jget(K.hisoblar, {}); }
+  function obj(v) { return (v && typeof v === "object" && !Array.isArray(v)) ? v : {}; }
+  function hisoblar() { return obj(jget(K.hisoblar, {})); }
 
   /* ============================================================
      3. PAROL — PBKDF2-SHA256, har hisobga alohida tuz (salt).
@@ -108,7 +110,7 @@
   }
   function unb64(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
 
-  function hash(parol, salt) {
+  function hash(parol, salt, iter) {
     if (!C) {
       /* crypto.subtle faqat https (yoki localhost) da işlaydi.
          Bu — zaxira yöl, himoya emas; shunday holatda ogohlantiramiz. */
@@ -120,7 +122,8 @@
     return C.subtle.importKey("raw", enc.encode(parol), "PBKDF2", false, ["deriveBits"])
       .then(function (key) {
         return C.subtle.deriveBits(
-          { name: "PBKDF2", salt: unb64(salt), iterations: SIYOSAT.pbkdf2, hash: "SHA-256" }, key, 256);
+          { name: "PBKDF2", salt: unb64(salt),
+            iterations: iter || SIYOSAT.pbkdf2, hash: "SHA-256" }, key, 256);
       }).then(b64);
   }
 
@@ -186,7 +189,7 @@
   /* ============================================================
      4. URINIŞLAR — kirişni zörlab topişga qarşi
      ============================================================ */
-  function urinishlar() { return jget(K.urinish, {}); }
+  function urinishlar() { return obj(jget(K.urinish, {})); }
   function qulf(email) {
     var u = urinishlar()[email];
     if (!u || !u.qulf) return 0;
@@ -198,7 +201,9 @@
     u.n++;
     if (u.n >= SIYOSAT.urinishMax) {
       var s = SIYOSAT.qulfSoniya[Math.min(u.bosqich, SIYOSAT.qulfSoniya.length - 1)];
-      u.qulf = Date.now() + s * 1000; u.bosqich++; u.n = 0;
+      u.qulf = Date.now() + s * 1000; u.bosqich++; u.n = 0; u.qoldi = 0;
+    } else {
+      u.qoldi = SIYOSAT.urinishMax - u.n;
     }
     all[email] = u; jset(K.urinish, all);
     return u;
@@ -213,8 +218,20 @@
 
   function sessiya() {
     var s = jget(K.sessiya, null);
-    if (!s || !s.exp || Date.now() > s.exp) { if (s) del(K.sessiya); return null; }
+    if (!s || !s.exp || !s.token || Date.now() > s.exp) { if (s) del(K.sessiya); return null; }
+    /* qölda uzaytirilgan muddat qabul qilinmasin */
+    if (s.exp > Date.now() + SIYOSAT.sessiyaKun * 864e5 + 6e4) { del(K.sessiya); return null; }
+    var h = hisoblar()[s.email];
+    /* token hisobdagi nusxa bilan solişsin — bo'lmasa sessiya özi yasalgan bo'ladi */
+    if (!h || !h.sessToken || !teng(String(s.token), String(h.sessToken))) { del(K.sessiya); return null; }
     return s;
+  }
+  /* sessiyani yasab, uning tokenini hisob yozuviga ham qöyamiz */
+  function sessiyaBer(email, all) {
+    var tok = b64(rnd(24));
+    var a = all || hisoblar();
+    if (a[email]) { a[email].sessToken = tok; jset(K.hisoblar, a); }
+    jset(K.sessiya, { email: email, token: tok, exp: Date.now() + SIYOSAT.sessiyaKun * 864e5 });
   }
   function foydalanuvchi() {
     var s = sessiya(); if (!s) return null;
@@ -227,8 +244,6 @@
     };
   }
   function kirgan() { return !!foydalanuvchi(); }
-  function tarif() { var u = foydalanuvchi(); return u ? u.tarif : "mehmon"; }
-  function qoidalar() { return TARIF[tarif()] || TARIF.mehmon; }
 
   /* ---- SERVER: haqiqiy variantda bu POST /api/kirish bölishi kerak ---- */
   function kirish(email, parol) {
@@ -237,13 +252,13 @@
     if (q) return Promise.resolve({ xato: "qulf", soniya: q });
     var h = hisoblar()[email];
     var salt = h ? h.salt : b64(rnd(16));     /* hisob bölmasa ham hisoblaymiz: vaqt farqi bilinmasin */
-    return hash(parol, salt).then(function (hh) {
+    return hash(parol, salt, h && h.iter).then(function (hh) {
       if (!h || !teng(hh, h.hash)) {
         var u = urinishQosh(email);
-        return { xato: "notogri", qoldi: Math.max(0, SIYOSAT.urinishMax - u.n), qulf: qulf(email) };
+        return { xato: "notogri", qoldi: Math.max(0, u.qoldi || 0), qulf: qulf(email) };
       }
       urinishTozala(email);
-      jset(K.sessiya, { email: email, token: b64(rnd(24)), exp: Date.now() + SIYOSAT.sessiyaKun * 864e5 });
+      sessiyaBer(email);
       emit();
       return { ok: true };
     });
@@ -251,6 +266,8 @@
 
   /* ---- SERVER: POST /api/royxat ---- */
   function royxat(ism, email, parol) {
+    if (!C) return Promise.resolve({ xato: "Hisob yaratiş uçun sayt <b>https</b> orqali oçiliş kerak. " +
+      "Hozirgi ulanişda parolni xavfsiz saqlab bölmaydi." });
     var e = emailTekshir(email); if (e) return Promise.resolve({ xato: e });
     email = kalit(email);
     ism = String(ism || "").trim();
@@ -263,11 +280,12 @@
     var salt = b64(rnd(16));
     return hash(parol, salt).then(function (hh) {
       all[email] = {
-        ism: ism, salt: salt, hash: hh, rol: "oquvchi", sotib: {},
+        ism: ism, salt: salt, hash: hh, iter: C ? SIYOSAT.pbkdf2 : 0,
+        rol: "oquvchi", sotib: {},
         yaratildi: new Date().toISOString(), zaif: !C
       };
-      jset(K.hisoblar, all);
-      jset(K.sessiya, { email: email, token: b64(rnd(24)), exp: Date.now() + SIYOSAT.sessiyaKun * 864e5 });
+      if (!jset(K.hisoblar, all)) return { xato: "Telefon xotirasi tölgan — hisob saqlanmadi." };
+      sessiyaBer(email, all);
       emit();
       return { ok: true };
     });
@@ -277,13 +295,15 @@
     var u = foydalanuvchi(); if (!u) return Promise.resolve({ xato: "Avval kiring." });
     var pe = parolTekshir(yangi); if (pe) return Promise.resolve({ xato: pe });
     var all = hisoblar(), h = all[u.email];
-    return hash(eski, h.salt).then(function (hh) {
+    return hash(eski, h.salt, h.iter).then(function (hh) {
       if (!teng(hh, h.hash)) return { xato: "Eski parol töğri emas." };
       var salt = b64(rnd(16));
       return hash(yangi, salt).then(function (nh) {
-        h.salt = salt; h.hash = nh; h.zaif = !C; all[u.email] = h; jset(K.hisoblar, all);
+        h.salt = salt; h.hash = nh; h.iter = C ? SIYOSAT.pbkdf2 : 0; h.zaif = !C;
+        all[u.email] = h;
+        if (!jset(K.hisoblar, all)) return { xato: "Telefon xotirasi tölgan — saqlanmadi." };
         /* parol almaşgaç sessiya yangilanadi */
-        jset(K.sessiya, { email: u.email, token: b64(rnd(24)), exp: Date.now() + SIYOSAT.sessiyaKun * 864e5 });
+        sessiyaBer(u.email, all);
         emit();
         return { ok: true };
       });
@@ -296,19 +316,6 @@
     var u = foydalanuvchi(); if (!u) return;
     var all = hisoblar(); delete all[u.email]; jset(K.hisoblar, all);
     del(K.sessiya); emit();
-  }
-
-  /* ---- SERVER: haqiqatda töv tizimi (Payme/Click) tasdig'i keladi ---- */
-  function tolov(narxId) {
-    var u = foydalanuvchi(); if (!u) return { xato: "Avval hisobga kiring." };
-    var n = null; NARX.forEach(function (x) { if (x.id === narxId) n = x; });
-    if (!n) return { xato: "Tarif topilmadi." };
-    var all = hisoblar(), h = all[u.email];
-    var bosh = (h.muddat && Date.parse(h.muddat) > Date.now()) ? new Date(h.muddat) : new Date();
-    bosh.setMonth(bosh.getMonth() + n.oy);
-    h.tarif = "pullik"; h.muddat = bosh.toISOString();
-    all[u.email] = h; jset(K.hisoblar, all); emit();
-    return { ok: true, muddat: h.muddat, demo: true };
   }
 
   /* ============================================================
@@ -348,7 +355,9 @@
     var all = hisoblar(), h = all[u.email];
     h.sotib = h.sotib || {};
     h.sotib[id] = { sana: new Date().toISOString(), narx: m.narx, demo: true };
-    all[u.email] = h; jset(K.hisoblar, all); emit();
+    all[u.email] = h;
+    if (!jset(K.hisoblar, all)) return { xato: "Telefon xotirasi tölgan — xarid saqlanmadi." };
+    emit();
     return { ok: true, demo: true, nom: m.nom };
   }
 
@@ -363,10 +372,14 @@
   function narxYoz(yangi) {
     if (!adminmi()) return { xato: "Faqat administrator ozgartira oladi." };
     if (!yangi || !yangi.mahsulotlar) return { xato: "Ma\u2019lumot noto\u2018g\u2018ri." };
-    yangi.versiya = (narxlar().versiya || 0) + 1;
-    yangi.yangilandi = new Date().toISOString().slice(0, 10);
-    narx = yangi; jset(NARX_KALIT, yangi); emit();
-    return { ok: true, versiya: yangi.versiya };
+    var n;
+    try { n = JSON.parse(JSON.stringify(yangi)); } catch (e) { return { xato: "Ma\u2019lumot noto\u2018g\u2018ri." }; }
+    n.versiya = (narxlar().versiya || 0) + 1;
+    n.yangilandi = new Date().toISOString().slice(0, 10);
+    narx = n;
+    if (!jset(NARX_KALIT, n)) return { xato: "Telefon xotirasi tölgan — saqlanmadi." };
+    emit();
+    return { ok: true, versiya: n.versiya };
   }
   function narxTikla() {
     if (!adminmi()) return { xato: "Faqat administrator." };
@@ -382,12 +395,13 @@
     if (!kerak.length) return Promise.resolve(false);
     return Promise.all(kerak.map(function (d) {
       var salt = b64(rnd(16));
-      return hash(d.parol, salt).then(function (hh) {
+      return hash(d.parol, salt, SIYOSAT.pbkdf2demo).then(function (hh) {
         var sotib = {};
         (d.sotib || []).forEach(function (id) {
           sotib[id] = { sana: new Date().toISOString(), narx: 0, demo: true };
         });
-        return { e: kalit(d.email), v: { ism: d.ism, salt: salt, hash: hh, rol: d.rol || "oquvchi",
+        return { e: kalit(d.email), v: { ism: d.ism, salt: salt, hash: hh,
+                                  iter: C ? SIYOSAT.pbkdf2demo : 0, rol: d.rol || "oquvchi",
                                   sotib: sotib, yaratildi: new Date().toISOString(), demo: true, zaif: !C } };
       });
     })).then(function (r) {
@@ -396,7 +410,7 @@
       jset(K.hisoblar, a);
       emit();
       return true;
-    });
+    }).catch(function () { return false; });
   }
   var tayyorP = Promise.all([ekilsin(), narxYukla()]);
 

@@ -1,22 +1,24 @@
 /* Firdavs kitoblari — oflayn xizmatchi. tools/build.js hosil qiladi, qo'lda tahrirlanmaydi. */
-const VERSION = "ec3ecd843b";
-const BUILT = "2026-12-06T15:36:42.908Z";
+const VERSION = "862bc6e5f3";
+const BUILT = "2026-12-06T16:20:00.540Z";
 const CACHE = "firdavs-" + VERSION;
 const FILES = [
- ["./","6abb1d6378a4"],
+ ["./","1c27b1604343"],
  ["./manifest.webmanifest","014ab731d98d"],
  ["./normativ.html","c2221ee3069f"],
  ["./app/books.json","e6c4e6da6fd9"],
- ["./app/hisob.js","95fa7c3f49a8"],
+ ["./app/hisob.js","7b910a238730"],
  ["./app/kitob.css","98ab466fe706"],
  ["./app/mundarija.json","d5d24e0cc531"],
  ["./app/narx.json","abbe5f34b74b"],
- ["./app/oflayn.js","916d147b4f70"],
+ ["./app/oflayn.js","424f3af2dfc3"],
  ["./app/oflayn.json","e126333ecc1b"],
+ ["./app/oquv.js","b450cd3293ae"],
  ["./app/reader.css","5d09eb5857ac"],
- ["./app/reader.js","3aceabfd5d35"],
+ ["./app/reader.js","9aa7cee272cc"],
+ ["./app/ui.js","a6073d4ddc22"],
  ["./app/video.json","f8228745e8d4"],
- ["./app/yoz.js","9dd84144197b"],
+ ["./app/yoz.js","22183ddeb037"],
  ["./fonts/Inter-OFL.txt","cdd01b7e68db"],
  ["./fonts/amiri-J7aRnpd8CGxBHpUgtLMA7w.woff2","b53ce82485a1"],
  ["./fonts/amiri-J7aRnpd8CGxBHpUrtLMA7w.woff2","2dfffa914688"],
@@ -65,18 +67,18 @@ const FILES = [
  ["./icons/muqova/qoida-2.webp","905d619c62d8"],
  ["./icons/muqova/qoida-3.webp","58df11a818f6"],
  ["./icons/muqova/qoida-4.webp","bbeb5f104229"],
- ["./kitob/daftar-1.html","d7a5c8ff3830"],
- ["./kitob/daftar-2.html","645d3c87db8e"],
- ["./kitob/daftar-3.html","cc259797d290"],
- ["./kitob/daftar-4.html","4b48eb4a906e"],
- ["./kitob/madina-1.html","707d9f4f3f6b"],
- ["./kitob/madina-2.html","17ac133b0ca1"],
- ["./kitob/madina-3.html","5f617229ecab"],
- ["./kitob/madina-4.html","aa6785f4c703"],
- ["./kitob/qoida-1.html","05799d8b78c4"],
- ["./kitob/qoida-2.html","b4901322e6ad"],
- ["./kitob/qoida-3.html","0eba299724e7"],
- ["./kitob/qoida-4.html","3f02593d599d"],
+ ["./kitob/daftar-1.html","d95f4f665cba"],
+ ["./kitob/daftar-2.html","c5095420d47f"],
+ ["./kitob/daftar-3.html","a8a0a8b86311"],
+ ["./kitob/daftar-4.html","6d24841f9e9d"],
+ ["./kitob/madina-1.html","6079d0d97aa8"],
+ ["./kitob/madina-2.html","f6f346cd418f"],
+ ["./kitob/madina-3.html","ebce11339927"],
+ ["./kitob/madina-4.html","45a68005e07f"],
+ ["./kitob/qoida-1.html","a30b576d599d"],
+ ["./kitob/qoida-2.html","10ef66269b0f"],
+ ["./kitob/qoida-3.html","236a9647afbb"],
+ ["./kitob/qoida-4.html","d3a9ac849f90"],
  ["./audio/m1/index.json","87ff36a7af66"],
  ["./audio/m2/index.json","9df8a8859e3b"],
  ["./audio/m3/index.json","873e23473459"],
@@ -135,34 +137,44 @@ self.addEventListener("install", (e) => {
 
 self.addEventListener("activate", (e) => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== CACHE && k !== AUDIO) await caches.delete(k);
+    for (const k of await caches.keys())
+      if (k !== CACHE && k !== AUDIO && k.startsWith("firdavs-")) await caches.delete(k);
     await self.clients.claim();
   })());
 });
 
 self.addEventListener("message", (e) => {
+  try { if (!e.source || new URL(e.source.url).origin !== location.origin) return; } catch (err) { return; }
   if (e.data === "SKIP_WAITING") self.skipWaiting();
   else if (e.data === "VERSION" && e.ports && e.ports[0]) e.ports[0].postMessage({ version: VERSION, built: BUILT });
 });
 
 async function cacheFirst(req) {
-  const cached = await caches.match(req, { ignoreSearch: true });
+  const cached = await caches.match(req, { ignoreSearch: true, cacheName: CACHE });
   if (cached) return cached;
   const res = await fetch(req);
-  if (res.redirected) return Response.redirect(res.url, 302);
+  if (res.redirected) {
+    let u; try { u = new URL(res.url); } catch (err) { return new Response("", { status: 502 }); }
+    if (u.origin !== location.origin) return new Response("", { status: 502 });
+    return Response.redirect(res.url, 302);
+  }
   if (res.ok) (await caches.open(CACHE)).put(req, res.clone());
   return res;
 }
 
 // sahifalar: avval tarmoq (yangilanish darrov ko'rinsin), 4 s javob bo'lmasa — kesh
 async function networkFirst(req) {
-  const cached = caches.match(req, { ignoreSearch: true });
+  const cached = caches.match(req, { ignoreSearch: true, cacheName: CACHE }).catch(() => null);
   try {
     const res = await Promise.race([
       fetch(req),
       new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 4000))
     ]);
-    if (res.redirected) return Response.redirect(res.url, 302);
+    if (res.redirected) {
+      let u; try { u = new URL(res.url); } catch (err) { return new Response("", { status: 502 }); }
+      if (u.origin !== location.origin) return new Response("", { status: 502 });
+      return Response.redirect(res.url, 302);
+    }
     if (res.ok) (await caches.open(CACHE)).put(req, res.clone());
     return res;
   } catch (err) {
@@ -174,16 +186,19 @@ async function networkFirst(req) {
 // Saqlanmagan audio tarmoqdan olinadi (saqlash — faqat «Oflayn saqlash» tugmasi bilan, app/oflayn.js).
 async function audio(req) {
   const url = req.url.split("?")[0];
-  const cached = (await (await caches.open(AUDIO)).match(url)) || (await caches.match(url));
+  const cached = (await (await caches.open(AUDIO)).match(url)) ||
+                 (await caches.match(url, { cacheName: CACHE }));
   const rh = req.headers.get("range");
   if (cached) {
     if (!rh) return cached;
     const buf = await cached.arrayBuffer();
     const total = buf.byteLength;
-    const m = /bytes=(\d*)-(\d*)/.exec(rh) || [];
-    let a = m[1] ? +m[1] : (m[2] ? Math.max(0, total - +m[2]) : 0);
-    let b = m[1] && m[2] ? +m[2] : total - 1;
-    if (a >= total) return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + total } });
+    const m = /^bytes=(\d*)-(\d*)$/.exec(String(rh).trim());
+    if (!m || (!m[1] && !m[2])) return cached;      // tuşunarsiz Range — to'liq 200
+    let a = m[1] ? +m[1] : Math.max(0, total - (+m[2] || 0));
+    let b = m[1] ? (m[2] ? +m[2] : total - 1) : total - 1;
+    if (!isFinite(a) || !isFinite(b) || a >= total || b < a)
+      return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + total } });
     b = Math.min(b, total - 1);
     return new Response(buf.slice(a, b + 1), { status: 206, headers: {
       "Content-Type": cached.headers.get("Content-Type") || "audio/mpeg",

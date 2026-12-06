@@ -27,9 +27,11 @@
     var d = String(v || "").replace(/\D/g, "");
     if (!d) return "";
     d = d.replace(/^0+/, "") || "0";      /* özimiz qöygan nollar qayta öqilmasin */
-    d = d.slice(-4);
+    d = d.slice(0, 4);                     /* oxirgisini emas, birinçi 4 raqamni olamiz */
     while (d.length < 3) d = "0" + d;
-    return d.slice(0, d.length - 2) + ":" + d.slice(-2);
+    var mm = d.slice(0, d.length - 2), ss = d.slice(-2);
+    if (+ss > 59) ss = "59";               /* soniya 59 dan oşmasin */
+    return mm + ":" + ss;
   }
   /*  Sana: 0612 → 06.12 · 061226 → 06.12.26 (har ikki raqamdan keyin nuqta) */
   function sana(v) {
@@ -139,7 +141,11 @@
       var qat = guruh[g].querySelectorAll(".rj-date, .rj-name, .rj-sign");
       var r = -1;
       for (var j = 0; j < qat.length; j++) {
-        var cell = qat[j], cls = cell.className.trim(), t = MAYDON[cls];
+        var cell = qat[j];
+        var cls = cell.classList.contains("rj-date") ? "rj-date"
+                : cell.classList.contains("rj-name") ? "rj-name"
+                : cell.classList.contains("rj-sign") ? "rj-sign" : null;
+        var t = cls ? MAYDON[cls] : null;
         if (!t) continue;
         if (cls === "rj-date") r++;
         if (cell.querySelector("input")) continue;
@@ -151,7 +157,10 @@
         el.className = "rj-in";
         el.maxLength = t.uzun;
         if (t.ph) el.placeholder = t.ph;
-        el.setAttribute("aria-label", t.nom);
+        var vaz = "";
+        var tq = cell.parentNode && cell.parentNode.querySelector(".rj-task");
+        if (tq) vaz = tq.textContent.replace(/\s+/g, " ").trim().slice(0, 48);
+        el.setAttribute("aria-label", (vaz ? vaz + " · " : (r + 1) + "-qator · ") + t.nom);
         el.setAttribute("data-rj", k);
         if (t.niqob) raqamli(el, t.niqob);
         else { el.setAttribute("autocomplete", "off"); el.setAttribute("spellcheck", "false"); }
@@ -185,14 +194,12 @@
       var el = e.target;
       if (e.key !== "Enter" || !el || !el.hasAttribute || !el.hasAttribute("data-rj")) return;
       e.preventDefault();
-      var hamma = document.querySelectorAll("input[data-rj]");
-      for (var i = 0; i < hamma.length; i++) {
-        if (hamma[i] === el) {
-          var nav = hamma[i + 3] || hamma[i + 1];     /* 3 ustun — pastdagi qator */
-          if (nav) nav.focus();
-          return;
-        }
-      }
+      /* kalit: "<guruh>.<qator>.<ustun>" — ustunni saqlab pastdagi qatorga ötamiz */
+      var p = String(el.getAttribute("data-rj")).split(".");
+      if (p.length !== 3) return;
+      var nav = document.querySelector('input[data-rj="' + p[0] + "." + (+p[1] + 1) + "." + p[2] + '"]');
+      if (!nav) nav = document.querySelector('input[data-rj="' + (+p[0] + 1) + ".0." + p[2] + '"]');
+      if (nav) { nav.focus(); try { nav.select(); } catch (e2) {} }
     });
   })();
 })();

@@ -56,34 +56,44 @@ self.addEventListener("install", (e) => {
 
 self.addEventListener("activate", (e) => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== CACHE && k !== AUDIO) await caches.delete(k);
+    for (const k of await caches.keys())
+      if (k !== CACHE && k !== AUDIO && k.startsWith("firdavs-")) await caches.delete(k);
     await self.clients.claim();
   })());
 });
 
 self.addEventListener("message", (e) => {
+  try { if (!e.source || new URL(e.source.url).origin !== location.origin) return; } catch (err) { return; }
   if (e.data === "SKIP_WAITING") self.skipWaiting();
   else if (e.data === "VERSION" && e.ports && e.ports[0]) e.ports[0].postMessage({ version: VERSION, built: BUILT });
 });
 
 async function cacheFirst(req) {
-  const cached = await caches.match(req, { ignoreSearch: true });
+  const cached = await caches.match(req, { ignoreSearch: true, cacheName: CACHE });
   if (cached) return cached;
   const res = await fetch(req);
-  if (res.redirected) return Response.redirect(res.url, 302);
+  if (res.redirected) {
+    let u; try { u = new URL(res.url); } catch (err) { return new Response("", { status: 502 }); }
+    if (u.origin !== location.origin) return new Response("", { status: 502 });
+    return Response.redirect(res.url, 302);
+  }
   if (res.ok) (await caches.open(CACHE)).put(req, res.clone());
   return res;
 }
 
 // sahifalar: avval tarmoq (yangilanish darrov ko'rinsin), 4 s javob bo'lmasa — kesh
 async function networkFirst(req) {
-  const cached = caches.match(req, { ignoreSearch: true });
+  const cached = caches.match(req, { ignoreSearch: true, cacheName: CACHE }).catch(() => null);
   try {
     const res = await Promise.race([
       fetch(req),
       new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 4000))
     ]);
-    if (res.redirected) return Response.redirect(res.url, 302);
+    if (res.redirected) {
+      let u; try { u = new URL(res.url); } catch (err) { return new Response("", { status: 502 }); }
+      if (u.origin !== location.origin) return new Response("", { status: 502 });
+      return Response.redirect(res.url, 302);
+    }
     if (res.ok) (await caches.open(CACHE)).put(req, res.clone());
     return res;
   } catch (err) {
@@ -95,16 +105,19 @@ async function networkFirst(req) {
 // Saqlanmagan audio tarmoqdan olinadi (saqlash — faqat «Oflayn saqlash» tugmasi bilan, app/oflayn.js).
 async function audio(req) {
   const url = req.url.split("?")[0];
-  const cached = (await (await caches.open(AUDIO)).match(url)) || (await caches.match(url));
+  const cached = (await (await caches.open(AUDIO)).match(url)) ||
+                 (await caches.match(url, { cacheName: CACHE }));
   const rh = req.headers.get("range");
   if (cached) {
     if (!rh) return cached;
     const buf = await cached.arrayBuffer();
     const total = buf.byteLength;
-    const m = /bytes=(\d*)-(\d*)/.exec(rh) || [];
-    let a = m[1] ? +m[1] : (m[2] ? Math.max(0, total - +m[2]) : 0);
-    let b = m[1] && m[2] ? +m[2] : total - 1;
-    if (a >= total) return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + total } });
+    const m = /^bytes=(\d*)-(\d*)$/.exec(String(rh).trim());
+    if (!m || (!m[1] && !m[2])) return cached;      // tuşunarsiz Range — to'liq 200
+    let a = m[1] ? +m[1] : Math.max(0, total - (+m[2] || 0));
+    let b = m[1] ? (m[2] ? +m[2] : total - 1) : total - 1;
+    if (!isFinite(a) || !isFinite(b) || a >= total || b < a)
+      return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + total } });
     b = Math.min(b, total - 1);
     return new Response(buf.slice(a, b + 1), { status: 206, headers: {
       "Content-Type": cached.headers.get("Content-Type") || "audio/mpeg",

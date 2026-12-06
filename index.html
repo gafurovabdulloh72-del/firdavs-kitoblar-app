@@ -624,6 +624,151 @@ a{color:inherit;text-decoration:none}
 .adti .a{font-weight:600}
 .adti .b{color:var(--mut);text-align:end;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .adti .c{grid-column:1/-1;font-size:.78rem;color:var(--mut)}
+
+/* ===========================================================
+   26. SAYQAL — kontrast, fokus, kursor, katta ekran, chop etiş
+   (eski qoidalardan keyin turadi, şuning uçun ustun çiqadi)
+   =========================================================== */
+
+/* ---- 26.1 ekran öquvçi uçun köringan matn ---- */
+.sr-only{
+  position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;
+}
+.skip{
+  position:absolute;left:50%;top:-100px;z-index:200;transform:translateX(-50%);
+  background:var(--brand-d);color:#fff;padding:11px 20px;border-radius:0 0 12px 12px;
+  font-size:.92rem;font-weight:700;text-decoration:none;transition:top .14s;
+}
+.skip:focus{top:0}
+
+/* ---- 26.2 fokus halqasi: hamma bosiladigan joyda ---- */
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{
+  outline:3px solid var(--brand-d);outline-offset:2px;border-radius:7px;
+}
+[data-theme="dark"] :where(a,button,input,select,textarea,[tabindex]):focus-visible{outline-color:#FF8A4C}
+@media(prefers-color-scheme:dark){
+  :where(a,button,input,select,textarea,[tabindex]):focus-visible{outline-color:#FF8A4C}
+}
+.qbox input:focus{box-shadow:0 0 0 3px rgba(194,69,0,.34)}
+main:focus{outline:none}
+
+/* ---- 26.3 kontrast: brend oq matn bilan juda yorug' edi (3.64:1 → 5.1:1) ---- */
+.btn,.inst button,.toast button,.tag.p,.rib,.adb.on,.avb.on,
+.ofl button,.adsv{background:var(--brand-d)}
+.lnk,.pz a{color:var(--brand-d)}
+[data-theme="dark"] .lnk,[data-theme="dark"] .pz a{color:#FF9460}
+@media(prefers-color-scheme:dark){.lnk,.pz a{color:#FF9460}}
+.rib{font-size:.78rem}
+.vbep{opacity:1;color:var(--mut)}
+.vrow.oft{opacity:1}
+.vrow.oft .vn,.vrow.oft .vt{color:var(--mut)}
+.vrow.oft .vi{opacity:.55}
+
+/* ---- 26.4 eng kiçik matnlarni köтариş (0.8rem = pastki çegara) ---- */
+.tabs button{font-size:.8rem}
+.dars .dx .m i{font-size:.8rem}
+
+/* ---- 26.5 bosiş maydoni: 44px dan kiçik bölmasin ---- */
+.ib,#hisobBtn.av{min-width:44px;min-height:44px}
+.pw button{min-height:44px}
+.ofl button{min-height:44px}
+.pz a{display:inline-block;min-height:28px;padding:5px 2px}
+.tabs button{min-height:var(--tab)}
+
+/* ---- 26.6 aniq xatolar ---- */
+/* administrator yorligi butun qatorga çözilib ketgan edi */
+.me .mx .tag{display:inline-flex;align-items:center;width:auto;margin-top:7px}
+/* muqova rasmi kesilib qolgan edi (486×560) */
+.mq{aspect-ratio:486/560;height:auto}
+.mq img{width:100%;height:100%;object-fit:cover;display:block}
+/* logotip çözilgan edi */
+.hd img{object-fit:cover}
+/* guruh sarlavhasi katta harf rejimida sarlavha ostida qolib ketar edi */
+.grp{top:calc(var(--hd-h,3.9rem) + env(safe-area-inset-top,0px))}
+
+/* ---- 26.7 kursor va sıçama javobi (stol kompyuteri) ---- */
+@media (hover:hover) and (pointer:fine){
+  .btn:hover,.inst button:hover,.toast button:hover{
+    background:var(--brand);box-shadow:0 4px 14px -4px rgba(194,69,0,.5);
+  }
+  .btn.sec:hover{background:var(--sunk);box-shadow:none}
+  .dars:hover,.big:hover,.vrow:hover,.plan:hover,.go:hover{
+    border-color:var(--brand-d);
+  }
+  .dars:hover .dx b{color:var(--brand-d)}
+  .big:hover .bt b{color:var(--brand-d)}
+  .dars.lock:hover,.big.lock:hover{border-color:var(--line)}
+  .ib:hover{background:var(--sunk)}
+  .tabs button:hover{color:var(--ink)}
+  .tabs button.on:hover{color:var(--brand-d)}
+  .lnk:hover{text-decoration:underline}
+  .av:hover{filter:brightness(.94)}
+  .ofl button:hover{filter:brightness(.94)}
+  a:hover{text-decoration-thickness:2px}
+}
+
+/* ---- 26.8 faol bölim rangdan taşqari belgi bilan ham körinsin ---- */
+.tabs button.on{position:relative;font-weight:700}
+.tabs button.on::before{
+  content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:30px;height:3px;border-radius:0 0 3px 3px;background:var(--brand-d);
+}
+
+/* ---- 26.9 katta ekran: keng maydondan foydalaniş ---- */
+@media (min-width:860px){
+  .wrap{max-width:860px}
+  .hd .in{max-width:860px}
+  .list{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+  .grp{grid-column:1/-1}
+  .kb{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  .vlist{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-items:start}
+  .steps{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}
+  .steps .big{height:100%}
+  /* tugma butun kenglikka çözilmasin */
+  .btn{max-width:420px}
+  .frm .btn,.btn.full{max-width:none}
+  .pol p,.demo p,.bosh p,.pz{max-width:68ch}
+}
+@media (min-width:1100px){
+  .wrap{max-width:1100px}
+  .hd .in{max-width:1100px}
+  .list{grid-template-columns:1fr 1fr 1fr}
+  .kb,.vlist{grid-template-columns:1fr 1fr 1fr}
+  .steps{grid-template-columns:repeat(4,1fr)}
+}
+@media (min-width:1400px){
+  .wrap{max-width:1240px}
+  .hd .in{max-width:1240px}
+}
+/* pastki bölimlar paneli — 680px dagi sakraş tuzatildi */
+@media (min-width:680px){
+  .tabs{width:min(640px,calc(100% - 32px))}
+  .toast{width:min(616px,calc(100% - 48px))}
+}
+
+/* ---- 26.10 çop etiş: toza qora-oq varaq ---- */
+@media print{
+  .tabs,.hd,.toast,.inst,.fab,.ofl,#toast,.skip{display:none!important}
+  main{padding:0!important}
+  .wrap{max-width:none;padding:0}
+  body{background:#fff;color:#000;font-size:11pt}
+  .card,.dars,.kb,.big,.plan,.vrow{
+    box-shadow:none!important;border:1px solid #bbb!important;break-inside:avoid;
+  }
+  a[href^="#"]::after{content:""}
+  .btn,.lnk,.ib,.xb{display:none!important}
+}
+
+/* ---- 26.11 xatolik ekrani: nima böldi, nima qilaman ---- */
+.xerr{
+  margin:28px 0;padding:22px 18px;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--card);box-shadow:var(--sh);text-align:center;
+}
+.xerr b{display:block;font-size:1.1rem;margin-bottom:7px}
+.xerr p{margin:0 0 16px;font-size:.94rem;line-height:1.5;color:var(--mut)}
+.xerr .btn{max-width:320px;margin:0 auto 9px}
+.xerr .btn.sec{margin-bottom:0}
 </style>
 </head>
 <body>
@@ -643,6 +788,7 @@ a{color:inherit;text-decoration:none}
 <nav class="tabs" id="tabs" aria-label="Asosiy bölimlar"></nav>
 <div class="toast" id="toast" hidden><span>Kitoblarning yangi nusxasi bor.</span><button type="button" id="reload">Yangilaş</button></div>
 
+<script src="app/ui.js"></script>
 <script src="app/hisob.js"></script>
 <script src="app/oflayn.js"></script>
 <script>
@@ -652,7 +798,11 @@ a{color:inherit;text-decoration:none}
   function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
   function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
   function jget(k){try{return JSON.parse(get(k)||"null")}catch(e){return null}}
-  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function bor(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
+  /* localStorage dagi buzuq qiymat ilovani sindirmasin */
+  function objOnly(v){return (v && typeof v==="object" && !Array.isArray(v)) ? v : {}}
+  function arrOnly(v){return Array.isArray(v) ? v : []}
+  function esc(s){return String(s==null?"":s).replace(/[&<>"'`]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;","`":"&#96;"}[c]})}
   function el(id){return document.getElementById(id)}
 
   var ic={
@@ -712,9 +862,19 @@ a{color:inherit;text-decoration:none}
   /* kitob muqovasi — rasm topilmasa arabça raqam qoladi */
   function muqova(b){
     return '<span class="mq"><img src="icons/muqova/'+esc(b.slug)+'.webp" alt="" loading="lazy" '+
-      'width="88" height="124" onerror="this.parentNode.className=\'bi\';'+
-      'this.parentNode.innerHTML=\'<b>'+arn(b.juz)+'</b>\'"></span>';
+      'width="88" height="124" data-juz="'+esc(arn(b.juz))+'"></span>';
   }
+  /* rasm topilmasa — arabça raqam. Inline onerror yöq: hodisa şu yerda tutiladi. */
+  document.addEventListener("error", function(e){
+    var i = e.target;
+    if (!i || i.tagName !== "IMG" || !i.parentNode) return;
+    var s = i.parentNode;
+    if (!s.classList || !s.classList.contains("mq")) return;
+    s.className = "bi"; s.textContent = "";
+    var b = document.createElement("b");
+    b.textContent = i.getAttribute("data-juz") || "";
+    s.appendChild(b);
+  }, true);
   function bySlug(s){for(var i=0;i<books.length;i++) if(books[i].slug===s) return books[i]; return null}
   function pr(b){
     var p=jget("firdavs:pos:"+b.slug)||{}, r=jget("firdavs:read:"+b.slug)||{};
@@ -797,7 +957,9 @@ a{color:inherit;text-decoration:none}
   function zaxiraF(){
     function yoq(){ return false; } function bosh(){ return null; }
     function xato(){ return Promise.resolve({xato:"Hisob bölimi vaqtinça işlamayapti."}); }
-    return { zaxira:true, SIYOSAT:{parolMin:8}, DEMO:[], BEPUL:{},
+    return { zaxira:true, DEMO:[], BEPUL:{},
+      SIYOSAT:{parolMin:8,sessiyaKun:30,urinishMax:5,harfShart:true,
+               qulfSoniya:[30,60,300,900],pbkdf2:600000,pbkdf2demo:100000},
       tayyor:function(f){ return Promise.resolve().then(f); },
       kirgan:yoq, foydalanuvchi:bosh, kirish:xato, royxat:xato,
       chiqish:function(){}, ochir:function(){}, parolAlmash:xato,
@@ -819,6 +981,8 @@ a{color:inherit;text-decoration:none}
                "sotibOlganlar","olinganmi","sotibOl","videoOchiq","videoOchiqJuz","adminmi"];
   function apiButunmi(o){
     if(!o) return false;
+    if(!o.SIYOSAT || typeof o.SIYOSAT!=="object" ||
+       !o.SIYOSAT.qulfSoniya || !o.SIYOSAT.urinishMax || !o.SIYOSAT.sessiyaKun) return false;
     for(var i=0;i<KERAK.length;i++) if(typeof o[KERAK[i]]!=="function") return false;
     return true;
   }
@@ -854,7 +1018,11 @@ a{color:inherit;text-decoration:none}
     var d = document.createElement("div"); d.innerHTML = avatar("");
     old.parentNode.replaceChild(d.firstChild, old);
   }
-  function som(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so'm"; }
+  var yuklashXato = false;
+  function som(n) {
+    var x = Number(n); if (!isFinite(x) || x < 0) x = 0;
+    return String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so'm";
+  }
 
   /* ================= VIDEO DARSLIKLAR =================
      Röyxat app/video.json da. Admin panelidan tahrirlanadi,
@@ -864,10 +1032,13 @@ a{color:inherit;text-decoration:none}
   var VID={versiya:0,darslar:{}};
   function vidYukla(){
     var mah=jget(VKEY,null);
-    return fetch("app/video.json",{cache:"no-cache"}).then(function(r){return r.json()})
+    return fetch("app/video.json",{cache:"no-cache"})
+      .then(function(r){ if(!r.ok) throw new Error("video.json "+r.status); return r.json(); })
       .then(function(j){
+        if(!j||typeof j!=="object"||!j.darslar) throw new Error("video.json buzuq");
         VID=(mah&&(mah.versiya||0)>=(j.versiya||0))?mah:j;
-      }).catch(function(){ if(mah) VID=mah; });
+        VID.darslar=objOnly(VID.darslar);
+      }).catch(function(){ if(mah&&mah.darslar){ VID=mah; VID.darslar=objOnly(mah.darslar); } });
   }
   function vid(juz,n){ return (VID.darslar||{})[juz+"-"+n]||null; }
   function vidBor(v){ return !!(v&&v.turi&&v.id); }
@@ -875,7 +1046,7 @@ a{color:inherit;text-decoration:none}
   function vidRoyxat(bosq){
     return darslar().filter(function(d){ return d.bosq===bosq; });
   }
-  function korilgan(){ return jget(VKOR,null)||{}; }
+  function korilgan(){ return objOnly(jget(VKOR,null)); }
   function korBelgi(juz,n,on){
     var k=korilgan(), key=juz+"-"+n;
     if(on) k[key]=Date.now(); else delete k[key];
@@ -899,15 +1070,16 @@ a{color:inherit;text-decoration:none}
     return !!v.bepul||F.videoOchiqJuz(juz);
   }
   function daq(sek){
-    sek=Math.round(sek||0);
+    sek=Math.max(0,Math.round(sek||0));
     if(!sek) return "";
-    var m=Math.round(sek/60);
-    return m<1?"1 daqiqadan kam":m+" daqiqa";
+    if(sek<60) return "1 daqiqadan kam";
+    var m=Math.floor(sek/60), s2=Math.floor(m/60);
+    return s2 ? (s2+" soat"+(m%60?" "+(m%60)+" daqiqa":"")) : m+" daqiqa";
   }
   function vaqtQ(sek){
-    sek=Math.round(sek||0); if(!sek) return "";
-    var m=Math.floor(sek/60), c=sek%60;
-    return m+":"+(c<10?"0":"")+c;
+    sek=Math.max(0,Math.round(sek||0)); if(!sek) return "";
+    var s2=Math.floor(sek/3600), m=Math.floor(sek/60)%60, c=sek%60;
+    return (s2?s2+":"+(m<10?"0":"")+m:String(m))+":"+(c<10?"0":"")+c;
   }
   /* havoladan YouTube/Vimeo kodini ajratib olamiz */
   function manbaOqi(x){
@@ -919,8 +1091,12 @@ a{color:inherit;text-decoration:none}
     if(m) return {turi:"vimeo",id:m[1]};
     if(/^[A-Za-z0-9_-]{8,14}$/.test(x)) return {turi:"youtube",id:x};
     if(/^\d{6,}$/.test(x)) return {turi:"vimeo",id:x};
-    if(/\.(mp4|m4v|webm|mov)(\?|$)/i.test(x)) return {turi:"mp4",id:x};
-    return {turi:"mp4",id:x};
+    if(/\.(mp4|m4v|webm|mov)(\?|$)/i.test(x)){
+      var u; try{ u=new URL(x,location.href); }catch(e){ return {turi:"",id:""}; }
+      if(u.protocol!=="https:" && u.protocol!=="http:") return {turi:"",id:""};
+      return {turi:"mp4",id:u.href};
+    }
+    return {turi:"",id:""};   /* tanilmagan manba — "tez kunda" bölib qolsin */
   }
   function manbaHavola(v){
     if(!vidBor(v)) return "";
@@ -958,7 +1134,7 @@ a{color:inherit;text-decoration:none}
     h += '<button class="prow" data-yol="tarif" type="button"><span class="bi">' + ic2.video + "</span>" +
       '<span class="px"><span class="t">' + (olingan.length ? olingan.length + " ta darslik sizda" : "Darsliklar") +
       '</span><span class="s">' +
-      (olingan.length ? olingan.map(function (id) { var m = F.mahsulot(id); return m ? m.nom : id; }).join(" · ")
+      (olingan.length ? olingan.map(function (id) { var m = F.mahsulot(id); return esc(m ? m.nom : id); }).join(" · ")
                       : "Kitoblarning özi bepul — video alohida") + "</span></span>" + CHEV + "</button>";
     if (F.adminmi()) {
       h += '<p class="sh">Boşqaruv</p>';
@@ -999,13 +1175,15 @@ a{color:inherit;text-decoration:none}
       '<button class="btn" type="submit" id="kirBtn">Kiriş</button></form>';
     h += '<button class="lnk" data-yol="royxat" type="button">Hisobim yöq — yaratiş</button>';
     h += '<p class="sh">Sinab köriş uçun</p>';
-    h += '<div class="demo">Demo hisoblar — bosib qöysangiz maydonlar tölanadi:' +
-      '<button type="button" data-demo="bepul@firdavs.uz"><b>Bepul tarif</b>' +
-      "bepul@firdavs.uz · Firdavs2026</button>" +
-      '<button type="button" data-demo="pullik@firdavs.uz"><b>Pullik tarif</b>' +
-      "pullik@firdavs.uz · Firdavs2026</button>" +
-      '<button type="button" data-demo="+998 90 123 45 67"><b>Telefon bilan</b>' +
-      "+998 90 123 45 67 · Firdavs2026</button></div>";
+    var dl = (F.DEMO || []).map(function (d) {
+      var nom = d.rol === "admin" ? "Administrator"
+              : (d.sotib && d.sotib.length) ? "Video darsliklari oçiq"
+              : F.telMi(d.email) ? "Telefon bilan" : "Oddiy öquvçi";
+      return '<button type="button" data-demo="' + esc(d.email) + '" data-demop="' + esc(d.parol) + '">' +
+             "<b>" + esc(nom) + "</b>" + esc(F.telMi(d.email) ? F.telKorinish(d.email) : d.email) +
+             " · " + esc(d.parol) + "</button>";
+    }).join("");
+    if (dl) h += '<div class="demo">Demo hisoblar — bosib qöysangiz maydonlar tölanadi:' + dl + "</div>";
     return h;
   }
 
@@ -1176,8 +1354,18 @@ a{color:inherit;text-decoration:none}
   }
 
   /* video röyxatidagi bitta maydonni yoziş: «1-3.manba» / «1-3.vaqt» / «1-3.nom» */
+  /* obyekt yöliga yoziş: __proto__ kabi kalitlar ötmasin */
+  var YOMON={__proto__:1,constructor:1,prototype:1};
+  function yolXavfsiz(p){
+    for(var i=0;i<p.length;i++){
+      var k=p[i];
+      if(!k || k==="__proto__" || k==="constructor" || k==="prototype" || bor(YOMON,k)) return false;
+    }
+    return true;
+  }
   function avYoz(yol,qiymat){
     var p=yol.split("."), key=p[0], maydon=p[1];
+    if(!yolXavfsiz(p)) return;
     if(!adminVideo.darslar) adminVideo.darslar={};
     var v=adminVideo.darslar[key]||(adminVideo.darslar[key]={bosq:+key.split("-")[0]<=2?+key.split("-")[0]:3,
                                                              nom:"",turi:"",id:"",vaqt:0,bepul:false});
@@ -1188,7 +1376,12 @@ a{color:inherit;text-decoration:none}
 
   function adYoz(yol,qiymat){
     var p=yol.split("."), o=adminNusxa;
-    for(var i=0;i<p.length-1;i++) o=o[p[i]];
+    if(!yolXavfsiz(p)) return;
+    for(var i=0;i<p.length-1;i++){
+      if(!o || typeof o!=="object" || !bor(o,p[i])) return;
+      o=o[p[i]];
+    }
+    if(!o || typeof o!=="object") return;
     o[p[p.length-1]]=qiymat;
   }
 
@@ -1248,24 +1441,25 @@ a{color:inherit;text-decoration:none}
   }
   function qiymat(id) { var e = el(id); return e ? e.value : ""; }
 
+  /* admin maydonlari — tinglovçi bir marta, hujjat darajasida (oqiş bölmasin) */
+  document.addEventListener("input", function (e) {
+    if (tab !== "admin" || !e.target.closest) return;
+    var i = e.target.closest("[data-ad]");
+    if (i) {
+      adYoz(i.getAttribute("data-ad"), i.type === "number" ? (parseInt(i.value, 10) || 0) : i.value);
+      return;
+    }
+    i = e.target.closest("[data-av]");
+    if (i) {
+      avYoz(i.getAttribute("data-av"), i.value);
+      var r = i.closest(".avr");
+      var vv = adminVideo.darslar && adminVideo.darslar[i.getAttribute("data-av").split(".")[0]];
+      if (r) r.className = "avr" + (vv && vv.id ? " on" : "");
+    }
+  });
+
   function hisobHodisa() {
     var f;
-    if (tab === "admin") {
-      var m = el("main");
-      m.addEventListener("input", function (e) {
-        var i = e.target.closest ? e.target.closest("[data-ad]") : null;
-        if (!i) return;
-        var yol = i.getAttribute("data-ad");
-        adYoz(yol, i.type === "number" ? (parseInt(i.value, 10) || 0) : i.value);
-      });
-      m.addEventListener("input", function (e) {
-        var i = e.target.closest ? e.target.closest("[data-av]") : null;
-        if (!i) return;
-        avYoz(i.getAttribute("data-av"), i.value);
-        var r = i.closest(".avr");
-        if (r) r.className = "avr" + (adminVideo.darslar[i.getAttribute("data-av").split(".")[0]].id ? " on" : "");
-      });
-    }
     if ((f = el("frmKir"))) f.addEventListener("submit", function (e) {
       e.preventDefault();
       var b = el("kirBtn"); b.disabled = true; b.textContent = "Tekşirilyapti…";
@@ -1442,9 +1636,20 @@ a{color:inherit;text-decoration:none}
       var c=p.currentTime||0;
       if(Math.abs(c-oxir)<4) return;
       oxir=c; try{localStorage.setItem(key,String(Math.floor(c)))}catch(e){}
-      if(isFinite(p.duration)&&p.duration>0&&c/p.duration>=0.9&&!korildimi(j,n)){ korBelgi(j,n,1); chiz(); }
+      if(isFinite(p.duration)&&p.duration>0&&c/p.duration>=0.9&&!korildimi(j,n)){ korBelgi(j,n,1); korYangila(j,n); }
     });
-    p.addEventListener("ended",function(){ if(!korildimi(j,n)){ korBelgi(j,n,1); chiz(); } });
+    p.addEventListener("ended",function(){ if(!korildimi(j,n)){ korBelgi(j,n,1); korYangila(j,n); } });
+  }
+  /* "Körildi" belgisini qayta çizmasdan yangilaymiz — o'ynayotgan video to'xtamasin */
+  function korYangila(juz,n){
+    var k=korildimi(juz,n);
+    var b=document.querySelector('[data-kordi="'+juz+'-'+n+'"]');
+    if(b){
+      b.className="btn"+(k?" sec":"");
+      b.textContent=k?"✓ Körilgan — belgini oliş":"Körildi deb belgilaş";
+    }
+    var r=document.querySelector('.vrow[href="#kor-'+juz+'-'+n+'"]');
+    if(r) r.classList.toggle("kor",k);
   }
 
   function renderVideoKitob(bq){
@@ -1487,12 +1692,16 @@ a{color:inherit;text-decoration:none}
     if(v.turi==="youtube")
       return '<div class="vfr"><iframe src="https://www.youtube-nocookie.com/embed/'+
         encodeURIComponent(v.id)+'?rel=0&amp;modestbranding=1&amp;playsinline=1" title="'+t+
-        '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" '+
+        '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" '+
+        'sandbox="allow-scripts allow-same-origin allow-presentation allow-popups" '+
         'allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
     if(v.turi==="vimeo")
       return '<div class="vfr"><iframe src="https://player.vimeo.com/video/'+
         encodeURIComponent(v.id)+'?title=0&amp;byline=0&amp;portrait=0" title="'+t+
-        '" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>';
+        '" allow="autoplay; fullscreen; picture-in-picture" '+
+        'sandbox="allow-scripts allow-same-origin allow-presentation allow-popups" '+
+        'allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
+    if(v.turi!=="mp4" || !/^https?:\/\//i.test(String(v.id))) return "";
     return '<div class="vfr"><video id="vply" controls playsinline preload="metadata" '+
       'src="'+esc(v.id)+'"></video></div>';
   }
@@ -1651,6 +1860,15 @@ a{color:inherit;text-decoration:none}
   }
   function chizIç(){
     var m=el("main"), s=el("hd-s");
+    if(yuklashXato && !EKRAN[tab]){
+      m.innerHTML='<div class="xerr"><b>Kitoblar röyxati oçilmadi</b>'+
+        "<p>Internet ulanişini tekşirib, qaytadan urinib köring. "+
+        "Oflayn saqlangan kitoblar baribir işlaydi.</p>"+
+        '<button class="btn" type="button" data-qayta="1">Qaytadan urinib köriş</button>'+
+        '<a class="btn sec" href="#kitoblar">Kitoblar</a></div>';
+      s.textContent="Yuklanmadi";
+      renderTabs(); return;
+    }
     if(EKRAN[tab]){
       m.innerHTML=ogoh()+EKRAN[tab][0](); s.textContent=EKRAN[tab][1];
       hisobHodisa(); renderTabs(); paintAv(); return;
@@ -1699,8 +1917,8 @@ a{color:inherit;text-decoration:none}
     var dm=t.closest("[data-demo]");
     if(dm){
       var e2=el("i-e"), p2=el("i-p");
-      if(e2) e2.value=dm.getAttribute("data-demo");
-      if(p2) p2.value="Firdavs2026";
+      if(e2) e2.value=dm.getAttribute("data-demo")||"";
+      if(p2) p2.value=dm.getAttribute("data-demop")||"";
       if(p2) p2.focus();
       return;
     }
@@ -1768,31 +1986,50 @@ a{color:inherit;text-decoration:none}
       return;
     }
     if(t.closest("[data-avtikla]")){
-      if(!confirm("Fayldagi asl video röyxatiga qaytamizmi? Şu qurilmadagi özgarişlar öçadi.")) return;
-      try{ localStorage.removeItem(VKEY); }catch(e3){}
-      adminVideo=null;
-      vidYukla().then(function(){ chiz(); xabar("o","Asl video röyxati tiklandi."); });
+      FUI.tasdiq({sarlavha:"Asl röyxatga qaytamizmi?",
+        matn:"Şu qurilmada kiritilgan video havolalari öçadi va saytdagi fayldagi röyxat qaytadi.",
+        ha:"Qaytariş", yoq:"Qoldirilsin", xavf:true}).then(function(ha){
+        if(!ha) return;
+        try{ localStorage.removeItem(VKEY); }catch(e3){}
+        adminVideo=null;
+        vidYukla().then(function(){ chiz(); FUI.xabar("Asl video röyxati tiklandi","ok"); });
+      });
       return;
     }
     if(t.closest("[data-adtikla]")){
-      if(!confirm("Fayldagi asl narxlarga qaytamizmi? Şu qurilmadagi ozgarişlar öçadi.")) return;
-      Promise.resolve(F.narxTikla()).then(function(){ adminNusxa=null; chiz();
-        xabar("o","Asl narxlar tiklandi."); });
+      FUI.tasdiq({sarlavha:"Asl narxlarga qaytamizmi?",
+        matn:"Şu qurilmada özgartirilgan narxlar öçadi va saytdagi fayldagi narxlar qaytadi.",
+        ha:"Qaytariş", yoq:"Qoldirilsin", xavf:true}).then(function(ha){
+        if(!ha) return;
+        Promise.resolve(F.narxTikla()).then(function(){ adminNusxa=null; chiz();
+          FUI.xabar("Asl narxlar tiklandi","ok"); });
+      });
       return;
     }
     if(t.closest("[data-chiqish]")){ F.chiqish(); location.hash="#hisob"; chiz(); return; }
     if(t.closest("[data-ochir]")){
-      if(confirm("Hisobingiz va undagi hamma narsa bu qurilmadan öçiriladi. Davom etasizmi?")){
+      var uO=F.foydalanuvchi();
+      FUI.tasdiq({sarlavha:"Hisobni öçiramizmi?", xavf:true, ha:"Ha, öçirilsin", yoq:"Yöq, qolsin",
+        xavfsizHTML:true,
+        matn:"<b>"+esc(uO?(uO.ism||uO.email):"Hisobingiz")+"</b> va unga bogliq hamma narsa — "+
+             "sotib olingan video darsliklar, parol — <b>şu qurilmadan</b> öçiriladi. "+
+             "Bu amalni qaytarib bölmaydi.<br><br>Öqigan joylaringiz, xatçöplar va daftar "+
+             "yozuvlaringiz saqlanib qoladi."}).then(function(ha){
+        if(!ha) return;
         F.ochir(); location.hash="#hisob"; chiz();
-      }
+        FUI.xabar("Hisob öçirildi","ok");
+      });
       return;
     }
     var kd=t.closest("[data-kordi]");
     if(kd){
       var pr2=kd.getAttribute("data-kordi").split("-");
       korBelgi(+pr2[0],+pr2[1],!korildimi(+pr2[0],+pr2[1]));
-      chiz(); return;
+      korYangila(+pr2[0],+pr2[1]);
+      if(tab!=="kor") chiz();
+      return;
     }
+    if(t.closest("[data-qayta]")){ location.reload(); return; }
     if(t.closest("[data-tikla]")){
       try{ sessionStorage.removeItem("firdavs:tikladi"); }catch(e4){}
       if(!tiklash("qol")) location.reload();
@@ -1812,8 +2049,8 @@ a{color:inherit;text-decoration:none}
     var mb=/^video-(\d+)$/.exec(h);
     if(mb){ vKitob=+mb[1]; vDars=null; tab="video"; chiz(); window.scrollTo(0,0); return; }
     vKitob=vDars=null;
-    if(EKRAN[h]){ tab=h; chiz(); window.scrollTo(0,0); return; }
-    if(ESKI[h]) h=ESKI[h];
+    if(bor(EKRAN,h)){ tab=h; chiz(); window.scrollTo(0,0); return; }
+    if(bor(ESKI,h)) h=ESKI[h];
     tab=(h==="darslar"||h==="kitoblar"||h==="video"||h==="qidiruv")?h:"darslar";
     chiz(); window.scrollTo(0,0);
   }
@@ -1821,7 +2058,7 @@ a{color:inherit;text-decoration:none}
   window.addEventListener("scroll",function(){
     el("hd").classList.toggle("scroll",window.scrollY>4);
   },{passive:true});
-  if(window.FirdavsOflayn) window.FirdavsOflayn.onChange(function(){ if(tab==="kitoblar") window.FirdavsOflayn.paint(); });
+  /* FirdavsOflayn özi paint() ga obuna böladi (app/oflayn.js) — bu yerda takrorlamaymiz. */
 
   /* ================= yuklash ================= */
   applyTheme(); applySize(); renderTabs();
@@ -1834,22 +2071,28 @@ a{color:inherit;text-decoration:none}
   });
   F.tayyor(function(){ paintAv(); });
   el("main").innerHTML='<p class="bosh">Yuklanmoqda…</p>';
+  function jfetch(u){
+    return fetch(u).then(function(r){ if(!r.ok) throw new Error(u+" "+r.status); return r.json(); });
+  }
   Promise.all([
-    fetch("app/books.json").then(function(r){return r.json()}),
-    fetch("app/mundarija.json").then(function(r){return r.json()}).catch(function(){return {}}),
+    jfetch("app/books.json"),
+    jfetch("app/mundarija.json").catch(function(){return {}}),
     vidYukla()
   ]).then(function(res){
-    books=res[0]||[]; mund=res[1]||{};
+    yuklashXato=false;
+    books=arrOnly(res[0]); mund=objOnly(res[1]);
+    if(!books.length) throw new Error("books.json böş");
     yol();
     var ids={}; books.forEach(function(b){if(b.audio)ids[b.audio]=1});
     var keys=Object.keys(ids);
     if(!keys.length) return;
     Promise.all(keys.map(function(id){
-      return fetch("audio/"+id+"/index.json").then(function(r){return r.json()})
-        .then(function(x){audioN[id]=(x.items||[]).length}).catch(function(){});
+      return jfetch("audio/"+id+"/index.json")
+        .then(function(x){audioN[id]=arrOnly(x&&x.items).length}).catch(function(){});
     })).then(function(){ if(tab==="kitoblar"&&!darsOchiq) chiz(); });
   }).catch(function(){
-    el("main").innerHTML='<p class="bosh">Kitoblar röyxati oçilmadi.<br>Internetni tekşirib, sahifani yangilang.</p>';
+    yuklashXato = true;
+    chiz();
   });
 
   /* ---------- versiya ---------- */

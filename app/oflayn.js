@@ -21,8 +21,19 @@
     var c = await caches.open(AUDIO), r = await c.match(MAN);
     return { c: c, m: r ? await r.json() : {} };
   }
-  async function writeMan(c, m) {
+  /* manifestni qayta öqib birlaştiradi — yuklaş va öçiriş bir-birini bosmasin */
+  async function writeMan(c, patch, ochir) {
+    var r = await c.match(MAN), m = r ? await r.json() : {};
+    if (!m || typeof m !== "object" || Array.isArray(m)) m = {};
+    if (patch) Object.keys(patch).forEach(function (k) { m[k] = patch[k]; });
+    (ochir || []).forEach(function (k) { delete m[k]; });
     await c.put(MAN, new Response(JSON.stringify(m), { headers: { "Content-Type": "application/json" } }));
+    return m;
+  }
+  /* oflayn.json buzilsa yoki almaştirilsa — faqat öz saytimizdagi audio faylga ruxsat */
+  function yolOk(y) {
+    var u; try { u = new URL(y, ROOT); } catch (e) { return false; }
+    return u.origin === location.origin && /^[\w./-]*\/?audio\/[\w./-]+\.mp3$/.test(u.pathname);
   }
   function emit(slug) { subs.forEach(function (f) { try { f(slug); } catch (e) {} }); }
 
@@ -54,6 +65,7 @@
     async function worker() {
       while (!job.stop && !job.xato && i < todo.length) {
         var f = todo[i++];
+        if (!yolOk(f[0])) { job.done++; emit(slug); continue; }
         try {
           var url = new URL(f[0], ROOT).href;
           var r = await fetch(url, { cache: "no-store" });
@@ -83,11 +95,13 @@
     if (!all || !ok()) return;
     toxtat(slug);
     var s = await saved();
+    var ketdi = [];
     await Promise.all(all.files.map(function (f) {
       delete s.m[f[0]];
-      return s.c.delete(new URL(f[0], ROOT).href);
+      ketdi.push(f[0]);
+      try { return s.c.delete(new URL(f[0], ROOT).href); } catch (e) { return null; }
     }));
-    await writeMan(s.c, s.m);
+    await writeMan(s.c, null, ketdi);
     emit(slug);
   }
 
@@ -97,7 +111,7 @@
   var xatolar = {};
   function paintRow(el) {
     var slug = el.getAttribute("data-slug");
-    holat(slug).then(function (h) {
+    holat(slug).catch(function () { return null; }).then(function (h) {
       if (!h || !ok()) { el.hidden = true; return; }
       var t = el.querySelector(".ofl-t"), b = el.querySelector("button"), txt, act, btn, cls = "";
       if (h.job) {
@@ -130,10 +144,17 @@
     var b = e.target.closest && e.target.closest(".ofl[data-slug] button");
     if (!b) return;
     var row = b.parentNode, slug = row.getAttribute("data-slug"), act = b.getAttribute("data-act");
-    if (act === "tarif") { location.href = (/\/kitob\//.test(location.pathname) ? "../" : "") + "index.html#tarif"; return; }
     if (act === "stop") toxtat(slug);
     else if (act === "del") {
-      if (confirm((row.getAttribute("data-nom") || "Kitob") + " audiolari telefondan öçirilsinmi? Internet bilan ularni yana eşitiş mumkin.")) ochir(slug);
+      var nom = row.getAttribute("data-nom") || "Kitob";
+      var hajm = row.getAttribute("data-hajm") || "";
+      if (window.FUI) {
+        FUI.tasdiq({ sarlavha: "Telefondan öçirilsinmi?", xavf: true,
+          ha: "Öçiriş", yoq: "Qolsin",
+          matn: nom + " audiolari telefondan öçiriladi" + (hajm ? " va " + hajm + " joy böşaydi" : "") +
+                ". Internet bilan ularni yana eşitiş va qaytadan saqlaş mumkin." })
+          .then(function (ha) { if (ha) ochir(slug); });
+      } else if (confirm(nom + " audiolari telefondan öçirilsinmi?")) ochir(slug);
     } else {
       delete xatolar[slug];
       saqla(slug).then(function (x) { if (x) xatolar[slug] = x; paint(slug); });

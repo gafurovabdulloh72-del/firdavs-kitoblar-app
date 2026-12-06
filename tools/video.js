@@ -8,9 +8,14 @@ const FAYL = path.join(ROOT, "app", "video.json");
 function bosqich(juz) { return juz <= 2 ? juz : 3; }
 
 module.exports = function sync(mund, jim) {
-  let v;
-  try { v = JSON.parse(fs.readFileSync(FAYL, "utf8")); } catch (e) { v = null; }
-  if (!v || typeof v !== "object") {
+  let v = null;
+  if (fs.existsSync(FAYL)) {
+    try { v = JSON.parse(fs.readFileSync(FAYL, "utf8")); }
+    catch (e) {
+      throw new Error("app/video.json buzuq — tuzating yoki o'chirib qayta quring: " + e.message);
+    }
+  }
+  if (!v || typeof v !== "object" || Array.isArray(v)) {
     v = {
       versiya: 1,
       yangilandi: new Date().toISOString().slice(0, 10),
@@ -51,6 +56,12 @@ module.exports = function sync(mund, jim) {
   // röyxatdan çiqqan darslar — saqlab qolamiz, yöqotmaymiz
   Object.keys(v.darslar).forEach(function (k) { if (!chiq[k]) chiq[k] = v.darslar[k]; });
   v.darslar = chiq;
+  if (yangi) {
+    /* versiya ösmasa, admin bir marta "joriy qiliş" bosgan qurilma
+       yangi darslarni umrbod körmaydi (vidYukla versiyani soliştiradi). */
+    v.versiya = (v.versiya || 0) + 1;
+    v.yangilandi = new Date().toISOString().slice(0, 10);
+  }
 
   fs.writeFileSync(FAYL, JSON.stringify(v, null, 2) + "\n");
   const t = Object.keys(chiq).length;
