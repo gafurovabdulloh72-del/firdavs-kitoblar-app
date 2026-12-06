@@ -132,6 +132,11 @@ button{font-family:inherit}
 .bk .sp b{font-family:var(--ar);font-size:2.3rem;font-weight:700;color:var(--c);line-height:1;padding-left:9px}
 .bk .sp i{position:absolute;left:9px;right:0;bottom:0;height:4px;background:color-mix(in srgb,var(--c) 22%,transparent)}
 .bk .sp i em{display:block;height:100%;background:var(--c)}
+.bk .sp .au{position:absolute;top:8px;right:8px;display:inline-flex;align-items:center;gap:3px;
+  padding:3px 7px 3px 5px;border-radius:99px;background:var(--card);color:var(--c);
+  font-size:.62rem;font-weight:700;text-decoration:none;font-variant-numeric:tabular-nums;
+  box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.bk .sp .au svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 .bk .nm{display:block;font-size:.8rem;font-weight:600;margin-top:8px;line-height:1.3}
 .bk .st{display:block;font-size:.7rem;color:var(--mut);margin-top:1px}
 
@@ -284,6 +289,7 @@ button{font-family:inherit}
     dars:'<svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>',
     qid:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>',
     wave:'<svg viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg>',
+    quloq:'<svg viewBox="0 0 24 24"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><path d="M4 13h2.4a1 1 0 0 1 1 1v3.6a1 1 0 0 1-1 1H5.4A1.4 1.4 0 0 1 4 17.2z"/><path d="M20 13h-2.4a1 1 0 0 0-1 1v3.6a1 1 0 0 0 1 1h1a1.4 1.4 0 0 0 1.4-1.4z"/></svg>',
     book:'<svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/></svg>',
     xat:'<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>',
     check:'<svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>',
@@ -338,6 +344,18 @@ button{font-family:inherit}
   /* ---------- xatcho'plar ---------- */
   function xatlar(){return jget("firdavs:xat")||[]}
 
+  /* ---------- oxirgi tinglangan audio (kitob ichida saqlanadi) ---------- */
+  function oxirgiAudio(){
+    var eng=null;
+    books.forEach(function(b){
+      if(!b.audio) return;
+      var v=jget("firdavs:aud:"+b.slug);
+      if(!v||typeof v.n!=="number"||!v.at) return;
+      if(!eng||v.at>eng.at) eng={slug:b.slug,uz:b.uz,n:v.n,at:v.at};
+    });
+    return eng;
+  }
+
   /* ---------- umumiy bo'laklar ---------- */
   function muqova(b,w){
     var p=pr(b), cls=KIND[b.kind]?KIND[b.kind].cls:"k-asl";
@@ -345,10 +363,12 @@ button{font-family:inherit}
       (p.pct>0?'<i><em style="width:'+Math.min(100,Math.max(4,p.pct))+'%"></i>':"<i>")+"</em></i></span>";
   }
   function kitobKarta(b){
-    var p=pr(b), c=KIND[b.kind]||KIND.asl;
-    var st=p.pct>0?p.pct+"% öqildi":(audioN[b.audio]?audioN[b.audio]+" ta audio":"hali oçilmagan");
+    var p=pr(b), c=KIND[b.kind]||KIND.asl, n=audioN[b.audio];
+    var st=p.pct>0?p.pct+"% öqildi":(n?n+" ta audio içida":"hali oçilmagan");
     return '<a class="bk '+c.cls+'" href="kitob/'+esc(b.slug)+'.html">'+
-      '<span class="sp"><b>'+AR[b.juz]+'</b><i><em style="width:'+Math.min(100,Math.max(0,p.pct))+'%"></em></i></span>'+
+      '<span class="sp"><b>'+AR[b.juz]+'</b>'+
+      (n?'<span class="au" title="Ustoz öqişi kitob içida">'+ic.wave+n+"</span>":"")+
+      '<i><em style="width:'+Math.min(100,Math.max(0,p.pct))+'%"></em></i></span>'+
       '<span class="nm">'+esc(b.uz)+'</span><span class="st">'+esc(st)+"</span></a>";
   }
 
@@ -377,6 +397,16 @@ button{font-family:inherit}
        '<div class="stat"><b>'+ketmaKet()+'</b><span>kun ketma-ket</span></div>'+
        '<div class="stat"><b>'+oqildi+'</b><span>bölim öqildi</span></div>'+
        '<div class="stat"><b>'+boshlangan+'</b><span>kitob boşlandi</span></div></div>';
+
+    /* tinglaşni davom ettiriş */
+    var a=oxirgiAudio();
+    if(a){
+      h+='<div class="ttl"><h2>Ustoz öqişi</h2><span>kitob içida</span></div><div class="rows">'+
+         '<a class="row k-audio" href="kitob/'+esc(a.slug)+'.html?tingla=1">'+
+         '<span class="bdg">'+ic.quloq+'</span><span class="rx">'+
+         '<span class="t">Tinglaşni davom ettiriş</span>'+
+         '<span class="s">'+esc(a.uz)+" · "+(a.n+1)+"-audio</span></span>"+CHEV+"</a></div>";
+    }
 
     /* xatcho'plar */
     var x=xatlar();
@@ -412,13 +442,13 @@ button{font-family:inherit}
     /* audio */
     var au=books.filter(function(b){return b.audio});
     var jami=au.reduce(function(s,b){return s+(audioN[b.audio]||0)},0);
-    h+='<div class="ttl" id="b-audio"><h2>Kitob audiolari</h2><span>'+(jami?jami+" ta audio":"ustoz öqişi")+"</span></div>"+
+    h+='<div class="ttl" id="b-audio"><h2>Ustoz öqişi</h2><span>'+(jami?jami+" ta audio · kitob içida":"ustoz öqişi")+"</span></div>"+
        '<div class="rows">';
     au.forEach(function(b){
       var n=audioN[b.audio];
-      h+='<a class="row k-audio" href="normativ.html?kitob='+esc(b.slug)+'">'+
+      h+='<a class="row k-audio" href="kitob/'+esc(b.slug)+'.html?tingla=1">'+
          '<span class="bdg arn">'+AR[b.juz]+"</span>"+
-         '<span class="rx"><span class="t">'+esc(b.uz)+'</span><span class="s">'+(n?n+" ta normativ audio":"audio röyxati")+"</span></span>"+CHEV+"</a>"+
+         '<span class="rx"><span class="t">'+esc(b.uz)+'</span><span class="s">'+(n?n+" ta audio · matn bilan birga":"audio röyxati")+"</span></span>"+CHEV+"</a>"+
          '<div class="ofl" data-slug="'+esc(b.slug)+'" data-nom="'+esc(b.uz)+'" hidden><span class="ofl-t"></span><button type="button"></button></div>';
     });
     h+="</div>";
@@ -475,7 +505,8 @@ button{font-family:inherit}
       '<div class="sh-b"><div class="rows">';
     if(d.matn) h+=qatorHavola("kitob/madina-"+juz+".html#"+d.matn.id,"k-asl",ic.book,"Asl matn","Madina "+juz+"-kitob · arabça");
     if(d.sharh) h+=qatorHavola("kitob/qoida-"+juz+".html#"+d.sharh.id,"k-qoida",ic.book,"Qoida şarhi","Qoida "+juz+" · özbekça izoh");
-    if(d.audio) h+=qatorHavola("normativ.html?kitob=madina-"+juz,"k-audio",ic.wave,"Ustoz öqişi",d.audio+" ta normativ audio");
+    if(d.audio&&d.matn) h+=qatorHavola("kitob/madina-"+juz+".html?tingla="+encodeURIComponent(d.matn.id),"k-audio",ic.wave,"Ustoz öqişi",d.audio+" ta audio — matn üstida eşitiladi");
+    else if(d.audio) h+=qatorHavola("kitob/madina-"+juz+".html?tingla=1","k-audio",ic.wave,"Ustoz öqişi",d.audio+" ta audio");
     if(mund["daftar-"+juz]) h+=qatorHavola("kitob/daftar-"+juz+".html","k-daftar",ic.book,"Öquvçi daftari","Reja, maşq va luğat");
     h+="</div></div>";
     ochVaraq(h);
@@ -585,6 +616,7 @@ button{font-family:inherit}
     if(window.FirdavsOflayn) window.FirdavsOflayn.paint();
   }
   function yol(){
+    yopVaraq();
     var h=(location.hash||"").replace("#","");
     var eski={madina:"asl",qoida:"qoida",daftar:"daftar"};
     if(eski[h]){ tab="kutubxona"; chiz();

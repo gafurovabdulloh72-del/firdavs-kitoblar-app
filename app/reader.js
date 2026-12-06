@@ -15,6 +15,12 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function clean(s) { return String(s || "").replace(/\s+/g, " ").trim(); }
   function fmt(s) { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60); }
+  function fmtL(s) {   // uzun davomiylik: «1 soat 28 daqiqa»
+    s = Math.max(0, Math.round(s || 0));
+    var h = Math.floor(s / 3600), m = Math.round((s - h * 3600) / 60);
+    if (m === 60) { h++; m = 0; }
+    return h ? (h + " soat" + (m ? " " + m + " daqiqa" : "")) : (m ? m + " daqiqa" : fmt(s));
+  }
   function node(tag, cls) { var n = document.createElement(tag); if (cls) n.className = cls; n.setAttribute("data-fk", ""); return n; }
 
   var ic = {
@@ -33,7 +39,10 @@
     uy: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
     xat: '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>',
     back5: '<svg viewBox="0 0 24 24"><path class="arc" d="M12 6A7 7 0 1 1 5.94 9.5" fill="none" stroke="currentColor" stroke-width="2"/><path class="ah" d="M12.4 2.4V9.6L7.6 6z"/><text x="12" y="16.4" text-anchor="middle">5</text></svg>',
-    fwd5: '<svg viewBox="0 0 24 24"><g transform="matrix(-1 0 0 1 24 0)"><path class="arc" d="M12 6A7 7 0 1 1 5.94 9.5" fill="none" stroke="currentColor" stroke-width="2"/><path class="ah" d="M12.4 2.4V9.6L7.6 6z"/></g><text x="12" y="16.4" text-anchor="middle">5</text></svg>'
+    fwd5: '<svg viewBox="0 0 24 24"><g transform="matrix(-1 0 0 1 24 0)"><path class="arc" d="M12 6A7 7 0 1 1 5.94 9.5" fill="none" stroke="currentColor" stroke-width="2"/><path class="ah" d="M12.4 2.4V9.6L7.6 6z"/></g><text x="12" y="16.4" text-anchor="middle">5</text></svg>',
+    quloq: '<svg viewBox="0 0 24 24"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><path d="M4 13h2.4a1 1 0 0 1 1 1v3.6a1 1 0 0 1-1 1H5.4a1.4 1.4 0 0 1-1.4-1.4z"/><path d="M20 13h-2.4a1 1 0 0 0-1 1v3.6a1 1 0 0 0 1 1h1a1.4 1.4 0 0 0 1.4-1.4z"/></svg>',
+    prev: '<svg viewBox="0 0 24 24"><path d="M18 5.5v13l-9.5-6.5z"/><path d="M6 5.5v13"/></svg>',
+    next: '<svg viewBox="0 0 24 24"><path d="M6 5.5v13l9.5-6.5z"/><path d="M18 5.5v13"/></svg>'
   };
 
   /* ================= 1. Köriniş: mavzu, harf, qator oraliği ================= */
@@ -169,7 +178,7 @@
   }, { passive: true });
 
   function restore() {
-    if (location.hash) return;
+    if (location.hash || /[?&]tingla=/.test(location.search)) return;
     var p = jget(K.pos);
     if (!p || !p.pct) return;
     var y = anchorY({ id: p.aid, frac: p.frac || 0 });
@@ -195,7 +204,7 @@
     '<a class="fk-home" href="../index.html' + homeHash() + '">' + ic.home + "<span>Kutubxona</span></a>" +
     '<button class="fk-toc" type="button">' + ic.list + "<span>Mundarija</span></button>" +
     '<button class="fk-view" type="button"><b>Aa</b><span>Köriniş</span></button>' +
-    (hasAudio ? '<a class="fk-nrm" href="../normativ.html?kitob=' + esc(slug) + '">' + ic.wave + "<span>Normativ</span></a>" : "");
+    (hasAudio ? '<button class="fk-tin" type="button">' + ic.quloq + "<span>Tinglaş</span></button>" : "");
   document.body.appendChild(bar);
   var prog = bar.querySelector(".fk-prog");
 
@@ -205,6 +214,7 @@
   topbar.innerHTML =
     '<a class="fk-out" href="../index.html' + homeHash() + '" aria-label="Kutubxonaga qaytiş">' + ic.uy + "<span>Kutubxona</span></a>" +
     '<span class="fk-nom" data-fk></span>' +
+    (hasAudio ? '<button class="fk-aud" type="button" aria-label="Ustoz öqişi">' + ic.quloq + "</button>" : "") +
     '<button class="fk-xat" type="button" aria-label="Xatçöp"></button>';
   document.body.insertBefore(topbar, document.body.firstChild);
   topbar.querySelector(".fk-nom").textContent = (document.title || "").replace(/\s*—.*$/, "");
@@ -352,18 +362,29 @@
   });
   bar.querySelector(".fk-view").addEventListener("click", setSheet);
 
-  /* ================= 6. Audio pleyer (kitobning .au tugmalari ustidan) ================= */
+  /* ================= 6. Tinglaş rejimi — audio kitobning ICHIDA =================
+     Kitobning har bandidagi kiçik «▶» tugmalari bitta pleyerga birlaşadi:
+     ketma-ket öqiş, takror, tezlik, röyxat, telefon ekrani boşqaruvi (Media Session). */
   if (hasAudio) (function () {
     var RATES = [0.75, 1, 1.25, 1.5];
-    var A = { el: null, btn: null, host: null, pending: null, loop: false, chain: false, rate: parseFloat(get(K.rate)) || 1 };
+    var REPS = [0, 3, -1];                       // takror: yöq · 3 marta · çeksiz
+    var KA = "firdavs:aud:" + slug;              // oxirgi tinglangan joy
+    var nomi = (document.title || "").replace(/\s*—.*$/, "");
+    var A = {
+      el: null, btn: null, last: null, host: null, pending: null, i: -1,
+      rep: 0, repN: 0, chain: true, rate: parseFloat(get(K.rate)) || 1
+    };
+    function noop() {}
 
     var card = node("div", "fk-play");
     card.hidden = true;
     card.innerHTML =
       '<div class="fk-p1" data-fk>' +
+        '<button class="fk-nx" type="button" data-step="-1" aria-label="Oldingi audio" data-fk>' + ic.prev + "</button>" +
         '<button class="fk-sk" type="button" data-skip="-5" aria-label="5 soniya orqaga" data-fk>' + ic.back5 + "</button>" +
         '<button class="fk-pp" type="button" aria-label="Tinglaş" data-fk>' + ic.pause + "</button>" +
         '<button class="fk-sk" type="button" data-skip="5" aria-label="5 soniya oldinga" data-fk>' + ic.fwd5 + "</button>" +
+        '<button class="fk-nx" type="button" data-step="1" aria-label="Keyingi audio" data-fk>' + ic.next + "</button>" +
         '<button class="fk-t" type="button" data-fk><b data-fk></b><span data-fk></span></button>' +
         '<button class="fk-x" type="button" aria-label="Yopiş" data-fk>' + ic.close + "</button>" +
       "</div>" +
@@ -372,7 +393,7 @@
         '<span class="fk-seek" data-fk><i data-fk><b data-fk></b></i></span>' +
         '<button class="fk-chip fk-rate" type="button" aria-label="Tezlik" data-fk>1×</button>' +
         '<button class="fk-chip fk-loop" type="button" aria-label="Takror" title="Takror" data-fk>' + ic.loop + "</button>" +
-        '<button class="fk-chip fk-chain" type="button" aria-label="Ketma-ket" title="Ketma-ket" data-fk>' + ic.chain + "</button>" +
+        '<button class="fk-chip fk-chain on" type="button" aria-label="Ketma-ket" title="Ketma-ket öqiş" data-fk>' + ic.chain + "</button>" +
       "</div>";
     document.body.appendChild(card);
     var pp = card.querySelector(".fk-pp"), tEl = card.querySelector(".fk-t"),
@@ -381,76 +402,186 @@
         loopB = card.querySelector(".fk-loop"), chainB = card.querySelector(".fk-chain");
     rateB.textContent = A.rate + "×";
 
+    /* ---- audio röyxati: kitob matnining özidan ---- */
     function allAu() { return Array.prototype.slice.call(document.querySelectorAll(".au[data-dur]")); }
     function hostOf(btn) { return (btn.closest && btn.closest(".has-au")) || (btn.parentNode && btn.parentNode.parentNode) || null; }
-    function dur() { return A.btn ? (parseFloat(A.btn.getAttribute("data-dur")) || (A.el && isFinite(A.el.duration) ? A.el.duration : 0)) : 0; }
-    function title(btn) {
-      var host = hostOf(btn), ar = "";
-      if (host) {
-        var lt = host.querySelector(".lt") || host;
-        var c = lt.cloneNode(true), junk = c.querySelectorAll(".nrm, .aud, input, svg");
-        for (var i = 0; i < junk.length; i++) junk[i].parentNode.removeChild(junk[i]);
-        ar = clean(c.textContent).slice(0, 40);
-      }
-      var sec = btn.closest ? btn.closest("section[id]") : null;
-      var item = sec && tocById[sec.id];
-      return { ar: ar, sec: item ? item.uz : "" };
+    function arOf(btn) {
+      var host = hostOf(btn);
+      if (!host) return "";
+      var lt = host.querySelector(".lt") || host;
+      var c = lt.cloneNode(true), junk = c.querySelectorAll(".nrm, .aud, input, svg");
+      for (var i = 0; i < junk.length; i++) junk[i].parentNode.removeChild(junk[i]);
+      return clean(c.textContent).slice(0, 46);
     }
+    var LIST = null;
+    function list() {
+      if (LIST) return LIST;
+      LIST = allAu().map(function (b, i) {
+        var sec = b.closest ? b.closest("section[id]") : null;
+        var item = sec && tocById[sec.id];
+        return {
+          i: i, btn: b, ar: arOf(b),
+          sec: item ? item.uz : "", secId: sec ? sec.id : "",
+          dur: parseFloat(b.getAttribute("data-dur")) || 0
+        };
+      });
+      return LIST;
+    }
+    function at(i) { var L = list(); return L[i] || null; }
+    function dur() { return A.btn ? (parseFloat(A.btn.getAttribute("data-dur")) || (A.el && isFinite(A.el.duration) ? A.el.duration : 0)) : 0; }
+
+    /* ---- telefon ekrani / quloqçin tugmalari ---- */
+    var msReady = false;
+    function msInit() {
+      var ms = navigator.mediaSession;
+      if (!ms || msReady) return;
+      msReady = true;
+      var acts = [
+        ["play", function () { if (A.el) A.el.play().catch(noop); }],
+        ["pause", function () { if (A.el) A.el.pause(); }],
+        ["previoustrack", function () { step(-1); }],
+        ["nexttrack", function () { step(1); }],
+        ["seekbackward", function (d) { skipBy(-((d && d.seekOffset) || 5)); }],
+        ["seekforward", function (d) { skipBy((d && d.seekOffset) || 5); }],
+        ["seekto", function (d) { if (A.el && d && d.seekTime != null) { A.el.currentTime = d.seekTime; paint(); } }],
+        ["stop", function () { if (A.el) A.el.pause(); hide(); }]
+      ];
+      for (var i = 0; i < acts.length; i++) {
+        try { ms.setActionHandler(acts[i][0], acts[i][1]); } catch (e) {}
+      }
+    }
+    function msMeta() {
+      var ms = navigator.mediaSession;
+      if (!ms || typeof window.MediaMetadata !== "function") return;
+      var x = at(A.i) || {};
+      try {
+        ms.metadata = new window.MediaMetadata({
+          title: x.ar || "Ustoz öqişi",
+          artist: (A.i >= 0 ? (A.i + 1) + "/" + list().length + " · " : "") + (x.sec || nomi),
+          album: nomi,
+          artwork: [
+            { src: "../icons/icon-192.png", sizes: "192x192", type: "image/png" },
+            { src: "../icons/icon-512.png", sizes: "512x512", type: "image/png" }
+          ]
+        });
+      } catch (e) {}
+    }
+    var msSec = -1;
+    function msPos() {
+      var ms = navigator.mediaSession;
+      if (!ms || !ms.setPositionState || !A.el) return;
+      var d = dur(), t = A.el.currentTime || 0, k = Math.floor(t);
+      if (k === msSec) return;
+      msSec = k;
+      if (!isFinite(d) || d <= 0) return;
+      try { ms.setPositionState({ duration: d, playbackRate: A.el.playbackRate || 1, position: Math.min(t, d) }); } catch (e) {}
+    }
+
+    /* ---- oxirgi joyni eslab qoliş ---- */
+    var saveT = 0;
+    function saveAt(force) {
+      var now = Date.now();
+      if (!force && now - saveT < 3000) return;
+      saveT = now;
+      if (A.i < 0) return;
+      set(KA, JSON.stringify({ n: A.i, t: Math.round((A.el && A.el.currentTime) || 0), at: now }));
+    }
+
     function paint() {
       var d = dur(), t = (A.el && A.el.currentTime) || 0;
       timeEl.textContent = fmt(t) + " / " + fmt(d);
       fill.style.width = (d ? Math.min(100, (t / d) * 100) : 0) + "%";
       pp.innerHTML = A.el && !A.el.paused ? ic.pause : ic.play;
+      if (navigator.mediaSession) navigator.mediaSession.playbackState = A.el && !A.el.paused ? "playing" : "paused";
+      msPos(); saveAt();
     }
     function mark(on) {
       if (A.host) A.host.classList.remove("fk-nowplay");
       A.host = on ? hostOf(A.btn) : null;
       if (A.host) A.host.classList.add("fk-nowplay");
     }
+    function ends() {
+      var n = list().length;
+      card.querySelector('[data-step="-1"]').disabled = A.i <= 0;
+      card.querySelector('[data-step="1"]').disabled = A.i < 0 || A.i >= n - 1;
+    }
     function show() {
-      var lab = title(A.btn);
-      tEl.querySelector("b").innerHTML = lab.ar ? "<i data-fk>" + esc(lab.ar) + "</i>" : "Ustoz öqişi";
-      tEl.querySelector("span").textContent = (lab.sec ? lab.sec + " · " : "") + "ustoz öqişi";
+      A.i = allAu().indexOf(A.btn);
+      if (A.btn !== A.last) { A.repN = 0; A.last = A.btn; }
+      var x = at(A.i), ar = (x && x.ar) || arOf(A.btn);
+      tEl.querySelector("b").innerHTML = ar ? "<i data-fk>" + esc(ar) + "</i>" : "Ustoz öqişi";
+      tEl.querySelector("span").textContent =
+        (A.i >= 0 ? (A.i + 1) + "/" + list().length + " · " : "") + ((x && x.sec) || "ustoz öqişi");
       card.hidden = false;
       requestAnimationFrame(function () {
         card.classList.add("in");
         root.style.setProperty("--fk-player", (card.offsetHeight + 8) + "px");
       });
-      mark(true); paint();
+      var tb = topbar.querySelector(".fk-aud"); if (tb) tb.classList.add("on");
+      ends(); mark(true); paint(); msInit(); msMeta(); msPos(); saveAt(true);
     }
     function hide() {
       card.classList.remove("in");
       root.style.setProperty("--fk-player", "0px");
       setTimeout(function () { if (!card.classList.contains("in")) card.hidden = true; }, 280);
+      var tb = topbar.querySelector(".fk-aud"); if (tb) tb.classList.remove("on");
+      if (navigator.mediaSession) navigator.mediaSession.playbackState = "none";
       mark(false); A.btn = null;
     }
 
-    /* kitobning pleyeri `new Audio()` bilan yaratiladi — qobiq öşa elementga ulanadi */
+    /* ---- boşqariş ---- */
+    function skipBy(n) {
+      if (!A.el) return;
+      var d = dur(), t = (A.el.currentTime || 0) + n;
+      A.el.currentTime = Math.max(0, d ? Math.min(d, t) : Math.max(0, t));
+      msSec = -1; paint();
+    }
+    function hol(btn) {
+      var h = hostOf(btn);
+      if (h && h.scrollIntoView) h.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+    function go(i) {
+      var L = list();
+      if (i < 0 || i >= L.length) return;
+      var b = L[i].btn;
+      if (!A.chain) { A.chain = true; chainB.classList.add("on"); }
+      hol(b);
+      if (A.el && A.btn === b) { if (A.el.paused) A.el.play().catch(noop); return; }
+      A.pending = b;
+      b.click();                                  // foydalanuvçi bosişi bilan bir oqimda (iOS talabi)
+    }
+    function step(d) {
+      var i = (A.i >= 0 ? A.i : -1) + d;
+      if (i < 0 || i >= list().length) return;
+      go(i);
+    }
+
+    /* ---- kitobning pleyeri `new Audio()` bilan yaratiladi — qobiq öşa elementga ulanadi ---- */
     var Native = window.Audio;
     if (Native) {
       var Hooked = function (src) {
         var a = arguments.length ? new Native(src) : new Native();
         a.addEventListener("play", function () {
-          if (A.pending) { A.btn = A.pending; A.el = a; a.playbackRate = A.rate; a.loop = A.loop; show(); }
-          if (a === A.el) paint();
+          if (A.pending) { A.btn = A.pending; A.pending = null; A.el = a; a.playbackRate = A.rate; a.loop = A.rep === -1; show(); }
+          if (a === A.el) { msSec = -1; paint(); }
         });
-        a.addEventListener("pause", function () { if (a === A.el) paint(); });
+        a.addEventListener("pause", function () { if (a === A.el) { paint(); saveAt(true); } });
         a.addEventListener("timeupdate", function () { if (a === A.el) paint(); });
         a.addEventListener("ended", function () {
           if (a !== A.el) return;
-          if (A.chain) {
-            var list = allAu(), i = list.indexOf(A.btn), nx = i >= 0 ? list[i + 1] : null;
-            if (nx) {
-              // Kitobning öz «ended» işlovçisi ham şu yerda — u tugmani tozalab bölgaç
-              // keyingisini boşlaymiz (aks holda yangi tugma darrov öçib qoladi).
-              setTimeout(function () {
-                A.pending = nx; nx.click();
-                var h = hostOf(nx); if (h && h.scrollIntoView) h.scrollIntoView({ block: "center", behavior: "smooth" });
-              }, 0);
-              return;
-            }
+          var cur = A.btn;
+          /* Kitobning öz «ended» işlovçisi ham şu yerda: u tugmani tozalab bölgaç
+             keyingisini boşlaymiz (aks holda yangi tugma darrov öçib qoladi). */
+          if (A.rep === 3 && cur) {
+            A.repN++;
+            if (A.repN < 3) { setTimeout(function () { A.pending = cur; cur.click(); }, 0); return; }
+            A.repN = 0;
           }
-          hide();
+          if (A.chain) {
+            var L = allAu(), i = L.indexOf(cur), nx = i >= 0 ? L[i + 1] : null;
+            if (nx) { setTimeout(function () { A.pending = nx; nx.click(); hol(nx); }, 0); return; }
+          }
+          saveAt(true); hide();
         });
         return a;
       };
@@ -469,22 +600,16 @@
     }, true);
 
     pp.addEventListener("click", function () {
-      if (!A.el) return;
-      if (A.el.paused) A.el.play().catch(function () {}); else A.el.pause();
+      if (!A.el) { go(A.i >= 0 ? A.i : 0); return; }
+      if (A.el.paused) A.el.play().catch(noop); else A.el.pause();
     });
     card.addEventListener("click", function (e) {
-      var sk = e.target.closest ? e.target.closest(".fk-sk") : null;
-      if (sk && A.el) {
-        var d = dur(), t = (A.el.currentTime || 0) + (+sk.getAttribute("data-skip"));
-        A.el.currentTime = Math.max(0, d ? Math.min(d, t) : Math.max(0, t));
-        paint();
-      } else if (e.target.closest && e.target.closest(".fk-x")) {
-        if (A.el) A.el.pause();
-        hide();
-      } else if (e.target.closest && e.target.closest(".fk-t")) {
-        var h = A.host || (A.btn && hostOf(A.btn));
-        if (h && h.scrollIntoView) h.scrollIntoView({ block: "center", behavior: "smooth" });
-      }
+      var q = e.target.closest ? e.target.closest(".fk-sk, .fk-nx, .fk-x, .fk-t") : null;
+      if (!q) return;
+      if (q.classList.contains("fk-sk")) skipBy(+q.getAttribute("data-skip"));
+      else if (q.classList.contains("fk-nx")) step(+q.getAttribute("data-step"));
+      else if (q.classList.contains("fk-x")) { if (A.el) A.el.pause(); saveAt(true); hide(); }
+      else if (A.btn) hol(A.btn);
     });
     rateB.addEventListener("click", function () {
       A.rate = RATES[(RATES.indexOf(A.rate) + 1) % RATES.length];
@@ -492,13 +617,16 @@
       if (A.el) A.el.playbackRate = A.rate;
     });
     loopB.addEventListener("click", function () {
-      A.loop = !A.loop; loopB.classList.toggle("on", A.loop);
-      if (A.loop) { A.chain = false; chainB.classList.remove("on"); }
-      if (A.el) A.el.loop = A.loop;
+      A.rep = REPS[(REPS.indexOf(A.rep) + 1) % REPS.length];
+      A.repN = 0;
+      loopB.innerHTML = ic.loop + (A.rep === 3 ? '<b data-fk>3×</b>' : A.rep === -1 ? '<b data-fk>∞</b>' : "");
+      loopB.classList.toggle("on", A.rep !== 0);
+      loopB.setAttribute("title", A.rep === 3 ? "Takror: 3 marta" : A.rep === -1 ? "Takror: çeksiz" : "Takror: yöq");
+      if (A.el) A.el.loop = A.rep === -1;
     });
     chainB.addEventListener("click", function () {
-      A.chain = !A.chain; chainB.classList.toggle("on", A.chain);
-      if (A.chain && A.loop) { A.loop = false; loopB.classList.remove("on"); if (A.el) A.el.loop = false; }
+      A.chain = !A.chain;
+      chainB.classList.toggle("on", A.chain);
     });
 
     /* vaqt çiziğini suriş */
@@ -507,7 +635,7 @@
       var r = seek.getBoundingClientRect(), d = dur();
       if (!d || !r.width) return;
       A.el.currentTime = Math.max(0, Math.min(d, ((x - r.left) / r.width) * d));
-      paint();
+      msSec = -1; paint();
     }
     seek.addEventListener("pointerdown", function (e) {
       seekTo(e.clientX);
@@ -515,5 +643,63 @@
       function up() { document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); }
       document.addEventListener("pointermove", move); document.addEventListener("pointerup", up);
     });
+
+    /* ================= 6b. Audio varağı — butun kitobning röyxati ================= */
+    function audSheet() {
+      var L = list(), tot = 0, i;
+      for (i = 0; i < L.length; i++) tot += L[i].dur;
+      var oxir = jget(KA) || {};
+      var dav = A.i >= 0 ? A.i : (typeof oxir.n === "number" && oxir.n > 0 && oxir.n < L.length ? oxir.n : -1);
+      var h = head("Ustoz öqişi", L.length + " ta audio · " + fmtL(tot) + " · kitob içida eşitiladi") +
+        '<div class="fk-body" data-fk><div class="fk-apad" data-fk>';
+      if (dav > 0) {
+        var r = L[dav];
+        h += '<button class="fk-abig" type="button" data-go="' + dav + '" data-fk>' + ic.play +
+             '<span data-fk><b data-fk>Davom ettiriş</b><i data-fk>' + (dav + 1) + "/" + L.length +
+             (r.sec ? " · " + esc(r.sec) : "") + "</i></span></button>" +
+             '<button class="fk-asm" type="button" data-go="0" data-fk>Boşidan</button>';
+      } else {
+        h += '<button class="fk-abig" type="button" data-go="0" data-fk>' + ic.play +
+             '<span data-fk><b data-fk>Boşidan tinglaş</b><i data-fk>' + L.length +
+             " ta audio ketma-ket öqiladi</i></span></button>";
+      }
+      h += "</div>";
+      var bolim = null;
+      for (i = 0; i < L.length; i++) {
+        var x = L[i];
+        if (x.secId !== bolim) { bolim = x.secId; h += '<div class="fk-agrp" data-fk>' + esc(x.sec || "Audio") + "</div>"; }
+        h += '<button class="fk-at' + (i === A.i ? " now" : "") + '" type="button" data-go="' + i + '" data-fk>' +
+             '<span class="n" data-fk>' + (i + 1) + "</span>" +
+             '<span class="tx" data-fk>' + (x.ar ? "<i data-fk>" + esc(x.ar) + "</i>" : "Ustoz öqişi") + "</span>" +
+             '<span class="d" data-fk>' + fmt(x.dur) + "</span></button>";
+      }
+      h += '<a class="fk-anrm" href="../normativ.html?kitob=' + esc(slug) + '" data-fk>Normativ maşq — öz öqiş vaqtingni ölçaş</a></div>';
+      openSheet(h, function () {
+        var now = sheet.querySelector(".fk-at.now");
+        if (now) now.scrollIntoView({ block: "center" });
+      });
+    }
+    sheet.addEventListener("click", function (e) {
+      var g = e.target.closest ? e.target.closest("[data-go]") : null;
+      if (!g) return;
+      closeSheet();
+      go(+g.getAttribute("data-go"));
+    });
+
+    var tb = topbar.querySelector(".fk-aud"); if (tb) tb.addEventListener("click", audSheet);
+    var bb = bar.querySelector(".fk-tin"); if (bb) bb.addEventListener("click", audSheet);
+
+    /* ---- kutubxonadan «tinglaş» bilan kelinganda ---- */
+    var q = /[?&]tingla=([^&#]*)/.exec(location.search);
+    if (q) {
+      var v = decodeURIComponent(q[1] || "");
+      setTimeout(function () {
+        if (v && v !== "1") {
+          var L = list();
+          for (var i = 0; i < L.length; i++) if (L[i].secId === v) { go(i); return; }
+        }
+        audSheet();
+      }, 450);
+    }
   })();
 })();
