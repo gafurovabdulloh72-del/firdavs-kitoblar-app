@@ -1,0 +1,43 @@
+{
+  "versiya": 1,
+  "yangilandi": "2026-12-06",
+  "pul": "so'm",
+  "izoh": "Video darsliklar narxi. Admin panelidan (#admin) tahrirlanadi va shu fayl qilib yuklab olinadi.",
+  "mahsulotlar": [
+    {
+      "id": "video-1",
+      "kitob": 1,
+      "nom": "1-kitob video darsliklari",
+      "izoh": "23 ta dars — ustoz bilan video sharh",
+      "narx": 149000,
+      "eski": 0,
+      "holat": "tayyor"
+    },
+    {
+      "id": "video-2",
+      "kitob": 2,
+      "nom": "2-kitob video darsliklari",
+      "izoh": "31 ta dars — ustoz bilan video sharh",
+      "narx": 199000,
+      "eski": 0,
+      "holat": "tayyorlanmoqda"
+    },
+    {
+      "id": "video-3",
+      "kitob": 3,
+      "nom": "3-kitob video darsliklari",
+      "izoh": "34 ta dars — ustoz bilan video sharh",
+      "narx": 229000,
+      "eski": 0,
+      "holat": "tayyorlanmoqda"
+    }
+  ],
+  "toplam": {
+    "id": "video-hammasi",
+    "nom": "Uchala kitob — to'plam",
+    "izoh": "88 ta darsning hammasi, bir marta to'lanadi",
+    "narx": 449000,
+    "eski": 577000,
+    "holat": "tayyor"
+  }
+}

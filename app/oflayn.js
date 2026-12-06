@@ -99,15 +99,6 @@
     var slug = el.getAttribute("data-slug");
     holat(slug).then(function (h) {
       if (!h || !ok()) { el.hidden = true; return; }
-      /* oflayn saqlaş — pullik tarif imkoniyati (app/hisob.js) */
-      var F = window.Firdavs;
-      if (F && !F.imkon("oflayn") && !h.bor && !h.job) {
-        el.querySelector(".ofl-t").innerHTML = "Internetsiz tinglaş · " + mb(h.bayt);
-        el.querySelector(".ofl-t").className = "ofl-t";
-        var b0 = el.querySelector("button");
-        b0.textContent = "Pullik tarifda"; b0.setAttribute("data-act", "tarif"); b0.className = "sokin";
-        el.hidden = false; return;
-      }
       var t = el.querySelector(".ofl-t"), b = el.querySelector("button"), txt, act, btn, cls = "";
       if (h.job) {
         txt = "Yuklanmoqda: " + h.job.done + " / " + h.job.total +

@@ -19,39 +19,50 @@
   var K = { hisoblar: "firdavs:hisoblar", sessiya: "firdavs:sessiya", urinish: "firdavs:urinish" };
 
   /* ============================================================
-     1. TARIF JADVALI — nima bepul, nima pullik.
-     Çegarani ozgartiriş uçun faqat şu jadvalni tahrirlang.
-       darslar: "*" — hamma dars
-                {1:"*"} — faqat 1-kitobning hammasi
-                {1:5}   — 1-kitobning 1–5-darslari
-     ============================================================ */
-  var TARIF = {
-    mehmon: {
-      nom: "Mehmon", izoh: "Hisobsiz köriş",
-      darslar: { 1: 5 }, oflayn: false, video: false, xatcho: 3, yuklab: false
-    },
-    bepul: {
-      nom: "Bepul", izoh: "1-kitob tölig'i bilan",
-      darslar: { 1: "*" }, oflayn: false, video: false, xatcho: 25, yuklab: false
-    },
-    pullik: {
-      nom: "Pullik", izoh: "Barça kitoblar va imkoniyatlar",
-      darslar: "*", oflayn: true, video: true, xatcho: 0 /* 0 = çeksiz */, yuklab: true
-    }
-  };
+     1. NIMA BEPUL, NIMA PULLIK
 
-  /* Pullik tarif narxlari (demo) */
-  var NARX = [
-    { id: "oy1", nom: "1 oy", oy: 1, som: 49000 },
-    { id: "oy6", nom: "6 oy", oy: 6, som: 239000, chegirma: "19% arzon" },
-    { id: "oy12", nom: "1 yil", oy: 12, som: 399000, chegirma: "32% arzon", tavsiya: true }
-  ];
+     Kitoblarning hammasi — matn, ustoz öqişi (audio), qoida şarhi,
+     daftar — BEPUL va hisobsiz ham oçiq.
+     Sotiladigan narsa faqat bitta: VIDEO DARSLIKLAR.
+
+     Töv — oylik obuna emas: her kitobning videosi alohida sotiladi,
+     bir marta tölanadi va umrbod qoladi. Narxlar app/narx.json da,
+     admin panelidan (#admin) tahrirlanadi.
+     ============================================================ */
+
+  var BEPUL = { matn: true, audio: true, qoida: true, daftar: true, oflayn: true, xatcho: 0 };
+
+  /* narx.json — asosiy nusxa; admin panelida vaqtinça almaştirilişi mumkin */
+  var NARX_KALIT = "firdavs:narx";
+  var narx = null, narxP = null;
+  function narxYukla() {
+    if (narxP) return narxP;
+    var mahalliy = jget(NARX_KALIT, null);
+    narxP = fetch(new URL("narx.json", document.currentScript
+      ? new URL(".", document.currentScript.src) : new URL("app/", location.href)).href)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; })
+      .then(function (j) {
+        narx = mahalliy || j || { versiya: 0, pul: "so'm", mahsulotlar: [], toplam: null };
+        if (mahalliy && j && j.versiya > (mahalliy.versiya || 0)) narx = j;  /* serverniki yangiroq */
+        return narx;
+      });
+    return narxP;
+  }
+  function narxlar() { return narx || jget(NARX_KALIT, null) || { mahsulotlar: [], toplam: null, pul: "so'm" }; }
+  function mahsulot(id) {
+    var n = narxlar(), t = null;
+    (n.mahsulotlar || []).forEach(function (m) { if (m.id === id) t = m; });
+    if (n.toplam && n.toplam.id === id) t = n.toplam;
+    return t;
+  }
 
   /* Demo hisoblar — birinçi oçilişda yaratiladi */
   var DEMO = [
-    { email: "bepul@firdavs.uz", parol: "Firdavs2026", ism: "Bepul foydalanuvçi", tarif: "bepul" },
-    { email: "pullik@firdavs.uz", parol: "Firdavs2026", ism: "Pullik foydalanuvçi", tarif: "pullik", oy: 12 },
-    { email: "+998901234567", parol: "Firdavs2026", ism: "Telefon bilan", tarif: "bepul" }
+    { email: "oquvchi@firdavs.uz", parol: "Firdavs2026", ism: "Oddiy öquvçi" },
+    { email: "+998901234567", parol: "Firdavs2026", ism: "Telefon bilan" },
+    { email: "video@firdavs.uz", parol: "Firdavs2026", ism: "Video olgan öquvçi", sotib: ["video-1"] },
+    { email: "admin@firdavs.uz", parol: "Firdavs2026", ism: "Administrator", rol: "admin" }
   ];
 
   /* Xavfsizlik siyosati */
@@ -208,12 +219,10 @@
   function foydalanuvchi() {
     var s = sessiya(); if (!s) return null;
     var h = hisoblar()[s.email]; if (!h) { del(K.sessiya); return null; }
-    var t = h.tarif, tugadi = false;
-    if (t === "pullik" && h.muddat && Date.now() > Date.parse(h.muddat)) { t = "bepul"; tugadi = true; }
     return {
       email: s.email, korinish: telMi(s.email) ? telKorinish(s.email) : s.email,
-      tel: telMi(s.email), ism: h.ism, tarif: t, saqlangan: h.tarif,
-      muddat: h.muddat || null, tugadi: tugadi, yaratildi: h.yaratildi || null,
+      tel: telMi(s.email), ism: h.ism, rol: h.rol || "oquvchi",
+      sotib: h.sotib || {}, yaratildi: h.yaratildi || null,
       sessiyaTugaydi: s.exp, zaif: !!h.zaif
     };
   }
@@ -254,7 +263,7 @@
     var salt = b64(rnd(16));
     return hash(parol, salt).then(function (hh) {
       all[email] = {
-        ism: ism, salt: salt, hash: hh, tarif: "bepul",
+        ism: ism, salt: salt, hash: hh, rol: "oquvchi", sotib: {},
         yaratildi: new Date().toISOString(), zaif: !C
       };
       jset(K.hisoblar, all);
@@ -304,34 +313,65 @@
 
   /* ============================================================
      6. RUXSAT
-     ============================================================ */
-  function darsOchiq(juz, n) {
-    var d = qoidalar().darslar;
-    if (d === "*") return true;
-    var v = d[juz];
-    if (v === undefined) return false;
-    return v === "*" || n <= v;
-  }
-  function kitobOchiq(slug) {
-    var m = /-(\d+)$/.exec(String(slug || ""));
-    if (!m) return true;
-    return darsOchiq(+m[1], 1);
-  }
-  function imkon(nom) {
-    var v = qoidalar()[nom];
-    return v === 0 ? Infinity : !!v;
-  }
-  function chegara(nom) { var v = qoidalar()[nom]; return v === 0 ? Infinity : v; }
 
-  /* nega yopiq: "kiring" (bepul hisob yetadi) yoki "soting" (pullik kerak) */
-  function sabab(juz, n) {
-    if (darsOchiq(juz, n)) return null;
-    var saqlangan = tarif();
-    if (saqlangan === "mehmon") {
-      var b = TARIF.bepul.darslar[juz];
-      if (b !== undefined && (b === "*" || n <= b)) return "kiring";
-    }
-    return "soting";
+     Darslar hammasi bepul. Faqat video darsliklar sotiladi —
+     her kitobniki alohida yoki uçalasi to'plam bo'lib.
+     ============================================================ */
+  function sotibOlganlar() {
+    var u = foydalanuvchi(); if (!u) return [];
+    var h = hisoblar()[u.email];
+    return (h && h.sotib) ? Object.keys(h.sotib) : [];
+  }
+  function olinganmi(id) { return sotibOlganlar().indexOf(id) >= 0; }
+
+  /* kitob — bosqiç raqami: 1, 2 yoki 3 */
+  function videoOchiq(kitob) {
+    var s = sotibOlganlar();
+    return s.indexOf("video-hammasi") >= 0 || s.indexOf("video-" + kitob) >= 0;
+  }
+  /* 4-jild 3-kitobga kiradi */
+  function bosqich(juz) { return juz <= 2 ? juz : 3; }
+  function videoOchiqJuz(juz) { return videoOchiq(bosqich(juz)); }
+
+  /* hamma dars bepul — eski çaqiruvlar işlaşda davom etsin */
+  function darsOchiq() { return true; }
+  function kitobOchiq() { return true; }
+  function imkon(nom) { return nom === "video" ? false : !!BEPUL[nom]; }
+  function sabab() { return null; }
+
+  /* ---- SERVER: haqiqatda töv tizimi (Payme/Click) tasdig'i keladi ---- */
+  function sotibOl(id) {
+    var u = foydalanuvchi(); if (!u) return { xato: "Avval hisobga kiring." };
+    var m = mahsulot(id); if (!m) return { xato: "Bunday mahsulot yöq." };
+    if (m.holat !== "tayyor") return { xato: "Bu darsliklar hali tayyor emas." };
+    if (olinganmi(id)) return { xato: "Bu allaqaçon sizda bor." };
+    var all = hisoblar(), h = all[u.email];
+    h.sotib = h.sotib || {};
+    h.sotib[id] = { sana: new Date().toISOString(), narx: m.narx, demo: true };
+    all[u.email] = h; jset(K.hisoblar, all); emit();
+    return { ok: true, demo: true, nom: m.nom };
+  }
+
+  /* ============================================================
+     6b. ADMIN — narxlarni tahrirlaş
+     ============================================================ */
+  function adminmi() {
+    var u = foydalanuvchi(); if (!u) return false;
+    var h = hisoblar()[u.email];
+    return !!(h && h.rol === "admin");
+  }
+  function narxYoz(yangi) {
+    if (!adminmi()) return { xato: "Faqat administrator ozgartira oladi." };
+    if (!yangi || !yangi.mahsulotlar) return { xato: "Ma\u2019lumot noto\u2018g\u2018ri." };
+    yangi.versiya = (narxlar().versiya || 0) + 1;
+    yangi.yangilandi = new Date().toISOString().slice(0, 10);
+    narx = yangi; jset(NARX_KALIT, yangi); emit();
+    return { ok: true, versiya: yangi.versiya };
+  }
+  function narxTikla() {
+    if (!adminmi()) return { xato: "Faqat administrator." };
+    del(NARX_KALIT); narx = null; narxP = null;
+    return narxYukla().then(function () { emit(); return { ok: true }; });
   }
 
   /* ============================================================
@@ -343,10 +383,12 @@
     return Promise.all(kerak.map(function (d) {
       var salt = b64(rnd(16));
       return hash(d.parol, salt).then(function (hh) {
-        var muddat = null;
-        if (d.oy) { var t = new Date(); t.setMonth(t.getMonth() + d.oy); muddat = t.toISOString(); }
-        return { e: d.email, v: { ism: d.ism, salt: salt, hash: hh, tarif: d.tarif, muddat: muddat,
-                                  yaratildi: new Date().toISOString(), demo: true, zaif: !C } };
+        var sotib = {};
+        (d.sotib || []).forEach(function (id) {
+          sotib[id] = { sana: new Date().toISOString(), narx: 0, demo: true };
+        });
+        return { e: kalit(d.email), v: { ism: d.ism, salt: salt, hash: hh, rol: d.rol || "oquvchi",
+                                  sotib: sotib, yaratildi: new Date().toISOString(), demo: true, zaif: !C } };
       });
     })).then(function (r) {
       var a = hisoblar();
@@ -356,76 +398,32 @@
       return true;
     });
   }
-  var tayyorP = ekilsin();
+  var tayyorP = Promise.all([ekilsin(), narxYukla()]);
 
   /* ============================================================
-     8. KITOB SAHIFASIDAGI QULF
-     Kitob fayli bevosita oçilsa — üstiga parda tuşadi.
-     Yana bir bor: bu körinişdagi çeklov, server emas.
+     8. KITOB SAHIFASI
+     Kitoblar hammasi bepul — qulf parda olib taşlandi.
      ============================================================ */
-  function pardaChiz(slug) {
-    if (document.getElementById("fq-parda")) return;
-    var m = /-(\d+)$/.exec(slug || ""), juz = m ? +m[1] : 0;
-    var u = foydalanuvchi();
-    var st = document.createElement("style");
-    st.textContent =
-      "#fq-parda{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;" +
-      "padding:24px;background:rgba(20,16,12,.62);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}" +
-      "#fq-parda .b{max-width:380px;width:100%;background:#fff;color:#171310;border-radius:20px;padding:26px 22px;" +
-      "text-align:center;box-shadow:0 22px 60px rgba(0,0,0,.3);font-family:Inter,system-ui,sans-serif}" +
-      "@media(prefers-color-scheme:dark){#fq-parda .b{background:#1C1816;color:#F2EDE7}}" +
-      "#fq-parda .i{width:52px;height:52px;margin:0 auto 14px;border-radius:16px;display:flex;align-items:center;" +
-      "justify-content:center;background:rgba(232,86,0,.14);color:#E85600}" +
-      "#fq-parda h2{margin:0 0 8px;font-size:1.22rem;letter-spacing:-.02em}" +
-      "#fq-parda p{margin:0 0 18px;font-size:.95rem;line-height:1.55;opacity:.75}" +
-      "#fq-parda a{display:block;padding:14px;border-radius:13px;text-decoration:none;font-weight:600;font-size:1rem}" +
-      "#fq-parda .p{background:#E85600;color:#fff;margin-bottom:9px}" +
-      "#fq-parda .s{border:1px solid rgba(0,0,0,.14);color:inherit}" +
-      "@media(prefers-color-scheme:dark){#fq-parda .s{border-color:rgba(255,255,255,.18)}}";
-    document.head.appendChild(st);
-
-    var d = document.createElement("div");
-    d.id = "fq-parda";
-    d.innerHTML =
-      '<div class="b"><div class="i"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" ' +
-      'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-      '<rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>' +
-      "<h2>" + (juz ? juz + "-kitob yopiq" : "Bu kitob yopiq") + "</h2>" +
-      "<p>" + (u
-        ? "Bepul tarifda 1-kitob tölig'i bilan oçiq. Qolgan kitoblar uçun pullik tarif kerak."
-        : "Birinçi kitobning 1–5-darslari hisobsiz ham oçiq. Qolgani uçun hisobga kiring.") + "</p>" +
-      '<a class="p" href="../index.html#tarif">Tariflarni köriş</a>' +
-      '<a class="s" href="../index.html#darslar">Darslarga qaytiş</a></div>';
-    document.body.appendChild(d);
-    document.documentElement.style.overflow = "hidden";
-  }
-
-  function qulflaUmuman() {
-    var root = document.documentElement;
-    var slug = root.getAttribute("data-slug") ||
-      (location.pathname.split("/").pop() || "").replace(/\.html$/, "");
-    if (!slug) return;
-    tayyorP.then(function () {
-      if (!kitobOchiq(slug)) pardaChiz(slug);
-    });
-  }
-  if (/\/kitob\//.test(location.pathname)) {
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", qulflaUmuman);
-    else qulflaUmuman();
-  }
 
   /* ============================================================
      9. TAŞQI YUZA
      ============================================================ */
   window.Firdavs = {
-    TARIF: TARIF, NARX: NARX, SIYOSAT: SIYOSAT, DEMO: DEMO,
-    tayyor: function (f) { tayyorP.then(f); },
-    kirgan: kirgan, foydalanuvchi: foydalanuvchi, tarif: tarif, qoidalar: qoidalar,
+    SIYOSAT: SIYOSAT, DEMO: DEMO, BEPUL: BEPUL,
+    tayyor: function (f) { return tayyorP.then(f); },
+    kirgan: kirgan, foydalanuvchi: foydalanuvchi,
     kirish: kirish, royxat: royxat, chiqish: chiqish, ochir: ochir,
     parolAlmash: parolAlmash, parolTekshir: parolTekshir, emailTekshir: emailTekshir,
     telNorm: telNorm, telKorinish: telKorinish, telMi: telMi, kalit: kalit,
-    tolov: tolov, qulf: qulf,
-    darsOchiq: darsOchiq, kitobOchiq: kitobOchiq, imkon: imkon, chegara: chegara, sabab: sabab,
+    qulf: qulf,
+    /* narx va sotib oliş */
+    narxlar: narxlar, mahsulot: mahsulot, narxYukla: narxYukla,
+    sotibOl: sotibOl, olinganmi: olinganmi, sotibOlganlar: sotibOlganlar,
+    videoOchiq: videoOchiq, videoOchiqJuz: videoOchiqJuz, bosqich: bosqich,
+    /* admin */
+    adminmi: adminmi, narxYoz: narxYoz, narxTikla: narxTikla,
+    /* eski çaqiruvlar — hamma dars bepul */
+    darsOchiq: darsOchiq, kitobOchiq: kitobOchiq, imkon: imkon, sabab: sabab,
     xavfsizMi: !!C,
     onChange: function (f) { subs.push(f); }
   };
