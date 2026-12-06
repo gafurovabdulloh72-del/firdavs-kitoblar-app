@@ -1,9 +1,9 @@
 /* Firdavs kitoblari — oflayn xizmatchi. tools/build.js hosil qiladi, qo'lda tahrirlanmaydi. */
-const VERSION = "7104b9989f";
-const BUILT = "2026-12-06T15:16:45.409Z";
+const VERSION = "ec3ecd843b";
+const BUILT = "2026-12-06T15:36:42.908Z";
 const CACHE = "firdavs-" + VERSION;
 const FILES = [
- ["./","56d054a20dc1"],
+ ["./","6abb1d6378a4"],
  ["./manifest.webmanifest","014ab731d98d"],
  ["./normativ.html","c2221ee3069f"],
  ["./app/books.json","e6c4e6da6fd9"],
@@ -200,5 +200,9 @@ self.addEventListener("fetch", (e) => {
   if (/\/audio\/.+\.mp3$/.test(url.pathname)) { e.respondWith(audio(e.request)); return; }
   // ro'yxatlar (kitoblar, audio indeksi): avval tarmoq — yangi kitob/audio darrov ko'rinsin, oflayn bo'lsa kesh
   if (/\/(app\/(books|narx|video)\.json|audio\/[^/]+\/index\.json)$/.test(url.pathname)) { e.respondWith(networkFirst(e.request)); return; }
+  // ilovaning o'z kodi: avval tarmoq. index.html doim yangi kelgani uchun uning
+  // yonidagi js/css ham yangi bo'lishi shart — aks holda eski hisob.js yangi
+  // sahifaga tushib, ilova o'chib qolardi. Oflaynda kesh ishlayveradi.
+  if (/\/app\/[^/]+\.(js|css)$|\/(index|normativ)\.html$/.test(url.pathname)) { e.respondWith(networkFirst(e.request)); return; }
   e.respondWith(e.request.mode === "navigate" ? networkFirst(e.request) : cacheFirst(e.request));
 });

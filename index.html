@@ -811,8 +811,20 @@ a{color:inherit;text-decoration:none}
       darsOchiq:function(){ return true }, kitobOchiq:function(){ return true },
       imkon:yoq, sabab:bosh, xavfsizMi:false, onChange:function(){} };
   }
+  /* Faqat «bormi» emas, «töğri nusxasimi» deb ham tekşiramiz.
+     Eski kesh yangi index.html ga eski hisob.js ni berip qöyganda
+     Firdavs bor, lekin yangi funksiyalari yöq edi — şu xato
+     butun ilovani öçirgandi. */
+  var KERAK = ["foydalanuvchi","onChange","tayyor","narxlar","mahsulot",
+               "sotibOlganlar","olinganmi","sotibOl","videoOchiq","videoOchiqJuz","adminmi"];
+  function apiButunmi(o){
+    if(!o) return false;
+    for(var i=0;i<KERAK.length;i++) if(typeof o[KERAK[i]]!=="function") return false;
+    return true;
+  }
   var F = window.Firdavs;
-  if(!F){
+  if(!apiButunmi(F)){
+    try{ console.warn("Firdavs "+(F?"eski nusxada":"yuklanmadi")+" — ilova tiklanmoqda"); }catch(e){}
     if(!tiklash("hisob")) F=window.Firdavs=zaxiraF();
     else F=zaxiraF();          /* sahifa qayta yuklanguniça işlab tursin */
   }

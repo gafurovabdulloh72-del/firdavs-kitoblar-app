@@ -121,5 +121,9 @@ self.addEventListener("fetch", (e) => {
   if (/\/audio\/.+\.mp3$/.test(url.pathname)) { e.respondWith(audio(e.request)); return; }
   // ro'yxatlar (kitoblar, audio indeksi): avval tarmoq — yangi kitob/audio darrov ko'rinsin, oflayn bo'lsa kesh
   if (/\/(app\/(books|narx|video)\.json|audio\/[^/]+\/index\.json)$/.test(url.pathname)) { e.respondWith(networkFirst(e.request)); return; }
+  // ilovaning o'z kodi: avval tarmoq. index.html doim yangi kelgani uchun uning
+  // yonidagi js/css ham yangi bo'lishi shart — aks holda eski hisob.js yangi
+  // sahifaga tushib, ilova o'chib qolardi. Oflaynda kesh ishlayveradi.
+  if (/\/app\/[^/]+\.(js|css)$|\/(index|normativ)\.html$/.test(url.pathname)) { e.respondWith(networkFirst(e.request)); return; }
   e.respondWith(e.request.mode === "navigate" ? networkFirst(e.request) : cacheFirst(e.request));
 });
