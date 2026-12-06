@@ -775,7 +775,47 @@ a{color:inherit;text-decoration:none}
   /* ================= bo'limlar ================= */
 
   /* ================= HISOB · TARIF ================= */
+  /* ============ HIMOYA QATLAMI ============
+     app/hisob.js biron sababdan yuklanmasa (eski kesh, tarmoq uzilişi,
+     brauzer kengaytmasi) butun ilova öçib qolardi. Endi öçmaydi:
+     kitoblar, darslar va qidiruv işlayveradi, faqat hisob bölimi
+     vaqtinça yopiladi. Bir marta özini tiklaşga ham urinib köradi. */
+  function tiklash(sabab){
+    try{ if(sessionStorage.getItem("firdavs:tikladi")) return false;
+         sessionStorage.setItem("firdavs:tikladi",sabab||"1"); }catch(e){ return false; }
+    var ish=[];
+    try{ if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)
+           ish.push(navigator.serviceWorker.getRegistrations().then(function(rs){
+             return Promise.all(rs.map(function(r){return r.unregister()})); })); }catch(e){}
+    try{ if(window.caches) ish.push(caches.keys().then(function(ks){
+           return Promise.all(ks.filter(function(k){return k.indexOf("audio")<0})
+                               .map(function(k){return caches.delete(k)})); })); }catch(e){}
+    Promise.all(ish).catch(function(){}).then(function(){ location.reload(); });
+    return true;
+  }
+  /* hisob.js ni ornini bosuvçi eng kiçik nusxa — hamma narsa bepul, hisob yöq */
+  function zaxiraF(){
+    function yoq(){ return false; } function bosh(){ return null; }
+    function xato(){ return Promise.resolve({xato:"Hisob bölimi vaqtinça işlamayapti."}); }
+    return { zaxira:true, SIYOSAT:{parolMin:8}, DEMO:[], BEPUL:{},
+      tayyor:function(f){ return Promise.resolve().then(f); },
+      kirgan:yoq, foydalanuvchi:bosh, kirish:xato, royxat:xato,
+      chiqish:function(){}, ochir:function(){}, parolAlmash:xato,
+      telMi:yoq, telKorinish:function(x){return x}, telNorm:bosh,
+      narxlar:function(){ return {mahsulotlar:[],toplam:null,pul:"so'm"} }, mahsulot:bosh,
+      narxYukla:function(){ return Promise.resolve(null) },
+      sotibOl:function(){ return {xato:"Hisob bölimi vaqtinça işlamayapti."} },
+      olinganmi:yoq, sotibOlganlar:function(){ return [] },
+      videoOchiq:yoq, videoOchiqJuz:yoq, bosqich:function(j){ return j<=2?j:3 },
+      adminmi:yoq, narxYoz:function(){ return {xato:"işlamayapti"} }, narxTikla:function(){},
+      darsOchiq:function(){ return true }, kitobOchiq:function(){ return true },
+      imkon:yoq, sabab:bosh, xavfsizMi:false, onChange:function(){} };
+  }
   var F = window.Firdavs;
+  if(!F){
+    if(!tiklash("hisob")) F=window.Firdavs=zaxiraF();
+    else F=zaxiraF();          /* sahifa qayta yuklanguniça işlab tursin */
+  }
   var ic2 = {
     qulf: '<svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
     odam: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg>',
@@ -1582,16 +1622,32 @@ a{color:inherit;text-decoration:none}
     xavfsizlik:[renderXavf, "Maxfiylik va xavfsizlik"]
   };
   function chiz(){
+    try{ chizIç(); }
+    catch(e){
+      el("main").innerHTML='<p class="bosh">Ekranni çizişda xatolik böldi.<br>'+
+        '<button class="btn" type="button" data-tikla="1" style="max-width:18rem;margin:14px auto 0">'+
+        "Ilovani tiklaş</button></p>";
+      try{ console.error(e); }catch(x){}
+    }
+  }
+  function ogoh(){
+    if(!F.zaxira) return "";
+    return '<div class="msg e" style="margin:14px 0 4px">Hisob bölimi hozir işlamayapti — '+
+      "bir fayl yuklanmadi. Kitoblar, darslar va qidiruv işlayveradi. "+
+      '<button class="btn sec" type="button" data-tikla="1" style="margin-top:10px">'+
+      "Ilovani tiklaş</button></div>";
+  }
+  function chizIç(){
     var m=el("main"), s=el("hd-s");
     if(EKRAN[tab]){
-      m.innerHTML=EKRAN[tab][0](); s.textContent=EKRAN[tab][1];
+      m.innerHTML=ogoh()+EKRAN[tab][0](); s.textContent=EKRAN[tab][1];
       hisobHodisa(); renderTabs(); paintAv(); return;
     }
     if(darsOchiq){
       m.innerHTML=renderDars(darsOchiq.juz,darsOchiq.n);
       s.textContent=darsOchiq.n+"-dars";
     } else if(tab==="darslar"){
-      m.innerHTML=renderDarslar(); s.textContent="Hammasi 88 ta dars";
+      m.innerHTML=ogoh()+renderDarslar(); s.textContent="Hammasi 88 ta dars";
     } else if(tab==="video"){
       if(vDars){ m.innerHTML=renderKor(vDars.juz,vDars.n); s.textContent=vDars.n+"-dars · video"; vPlyr(); }
       else if(vKitob){ m.innerHTML=renderVideoKitob(vKitob);
@@ -1724,6 +1780,11 @@ a{color:inherit;text-decoration:none}
       var pr2=kd.getAttribute("data-kordi").split("-");
       korBelgi(+pr2[0],+pr2[1],!korildimi(+pr2[0],+pr2[1]));
       chiz(); return;
+    }
+    if(t.closest("[data-tikla]")){
+      try{ sessionStorage.removeItem("firdavs:tikladi"); }catch(e4){}
+      if(!tiklash("qol")) location.reload();
+      return;
     }
     if(t.closest("#qx")){ qMatn=""; var q=el("q"); if(q){q.value="";q.focus()} el("qx").className="qx"; qNatija(); }
   });
