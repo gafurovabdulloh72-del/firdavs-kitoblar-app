@@ -1112,6 +1112,32 @@ main:focus{outline:none}
 .ofk>b{display:block;padding:12px 15px 9px;font-size:.93rem;line-height:1.35}
 .ofk .ofl{margin:0;border-radius:0}
 
+
+/* ---- 30. ÖLÇOVGA ASOSLANGAN TUZATIŞLAR ----
+   320px / 414px, kunduz va tungi, harf 0 va 2 — her ekran tekşirildi. */
+
+/* Tabdagi yozuv kunduzgi rejimda yetarli emas edi (ölçandi):
+     · tanlanmagan tab  var(--mut) #5E564D → 7,1:1  (yetarli)
+     · TANLANGAN tab    var(--brand) #E85600 → 3,64:1  (AA 4,5 talab qiladi,
+       13,6px yozuv «katta» hisoblanmaydi)
+   Tanlangan tabni --brand-d ga ötkazamiz: 7,1:1, rangi deyarli öşa. */
+.tabs button.on{color:var(--brand-d)}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .tabs button.on{color:var(--brand)} }
+[data-theme="dark"] .tabs button.on{color:var(--brand)}
+
+/* Segment tugmalari 40px edi — 44px talab qilinadi (Apple HIG, Material). */
+.seg2 button{min-height:44px}
+.segs .sg{min-height:46px}
+
+/* Darsning arabça nomi «الدرس الخا…» bölib kesilardi: 320px da hamma darsda,
+   414px «juda katta» harfda 14 tasida. Endi kesilmaydi — sig'masa öz
+   qatoriga tuşadi. Arabça nom darsning asl sarlavhasi, uni yöqotib bölmaydi. */
+.dars .dx .t{flex-wrap:wrap}
+.dars .dx .t .a{
+  white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;
+  text-align:start;
+}
+
 /* ---- KONTRAST TUZATIŞLARI (ölçandi: WCAG AA 4.5:1) ---- */
 /* .ofl button fonini brand-d qildik — matni ham oq bölişi kerak edi (1.39:1 → 7.1:1) */
 .ofl button{color:#fff}

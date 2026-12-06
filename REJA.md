@@ -16,9 +16,80 @@ Oxirgi yangilanish: 2026-12-06
 | Hisob, kirish, video sotuvi | **demo** (serversiz) |
 | Daftarda yoziladigan maydonchalar | tayyor |
 | Video bo'limi, pleyer, admin paneli | tayyor |
+| Sozlamalar, o'sish, xatcho'p, so'z kartochkalari, o'zini sinash | tayyor |
+| Oflayn markazi, zaxira olish va tiklash | tayyor |
 | Videoning o'zi (suratga olish) | yo'q |
 | Play Market / App Store | yo'q |
 | To'lov (Payme / Click) | yo'q |
+
+---
+
+## 0b. 2026-12-06 da qo'shilganlar
+
+Brauzerning o'z `confirm()` oynasi o'rniga ilovaning o'z oynasi
+(`app/ui.js` → `FUI.tasdiq / ogoh / sora / varaq / xabar`). Endi hech
+qayerda "firdavs-kitoblar-app.vercel.app says" chiqmaydi.
+
+Yangi ekranlar — `#sozlama`, `#osish`, `#xat`, `#soz`, `#atama`,
+`#oflayn`, `#sinov-<juz>-<dars>`. O'quv ma'lumotlari bitta joyda:
+`app/oquv.js` (`window.Oquv`).
+
+Kitoblardan avtomatik ajratib olinadigan uchta ro'yxat
+(`tools/lugat.js`, `build.js` har safar chaqiradi):
+
+| Fayl | Nima | Soni |
+|---|---|---|
+| `app/lugat.json` | daftarlardagi so'zlar | 2982 |
+| `app/savol.json` | daftarlardagi tekshiruv savollari | 1183 |
+| `app/atama.json` | qoida kitoblaridagi fe'l shakllari | 266 |
+
+`src/*.html` ga **tegilmaydi** — faqat o'qiladi. Bu qoida o'zgarmaydi.
+
+### Hal qilingan xavfsizlik kamchiliklari
+
+16 ta (hammasi brauzerda sinab tasdiqlangan): admin mahsulot nomi va
+`narx` orqali saqlanadigan XSS, `books.json` orqali `onerror` ichiga JS
+qo'yish, sessiya tokeni tekshirilmasligi (admin bo'lib olish mumkin
+edi), ikkita joyda va hash yo'nalishida prototip ifloslanishi, audio
+keshini zaharlash, service worker'ning boshqa keshga yozishi /
+boshqa saytga yo'naltirishi / `message` ni tekshirmasligi / Range
+javobi, zaif hash'ga qaytish, buzilgan `firdavs:hisoblar` ilovani
+butunlay to'xtatishi. `vercel.json` da CSP va boshqa sarlavhalar.
+
+**Hal qilinmagan, ataylab:** pullik tarif hali ham faqat brauzerda
+tekshiriladi (1-bo'limga qarang). Kirish urinishlari chegarasini
+localStorage ni tozalab aylanib o'tish mumkin.
+
+### Tezlik (o'lchangan: 400 kbps + CPU 4x)
+
+Birinchi tashrifda service worker 3,8 MB yuklardi — sekin tarmoqda
+**81 sekund**. Endi precache ikki bosqich: darhol 1,2 MB qobiq
+(~15 s), keyin fonda 9,4 MB (12 kitob, kitob shriftlari, lug'at).
+Ilova to'ldirish tugaguncha "kitoblar fonda saqlanmoqda" deb turadi —
+yolg'on "tayyor" demaydi. Yangilanganda kitoblar qayta yuklanmaydi.
+
+CLS: `#kitoblar` 0,2031 → ~0,02; tab paneli 0,0078 → 0.
+
+**Hali qilinmagan tezlik ishlari** (o'lchangan, ta'siri bilan):
+
+- `fonts/inter-var.woff` 203 KB, eski WOFF1, `unicode-range` yo'q.
+  WOFF2 + subset ≈ 100–130 KB tejaydi, **har sahifada**.
+- Muqova rasmlari 224 KB, ekranda 58×82 px ko'rinadi. 176×248 ga
+  qayta kodlash 171 KB tejaydi.
+- Kitob sahifalari sekin telefonda 10–16 s ochiladi, 1,5–3,4 s
+  javobsiz turadi (bir sahifada butun kitob: `qoida-4` da 18 063
+  element). `content-visibility: auto` yoki darslarga bo'lish kerak.
+- Kitob ichidagi imlo pleyeri `cache = {}` ni hech bo'shatmaydi:
+  `daftar-3` da 219 ta `Audio` obyekti, ~4,8 MB. LRU kerak.
+- Ikkita arabcha shrift (Amiri + Scheherazade) birga yuklanadi: 324 KB.
+
+### Qulaylik (a11y)
+
+Har ekranda haqiqiy `<h1>`, kitoblar ro'yxatida `<h2>`; o'tkazib
+yuborish havolasi; ekran o'zgarganda jonli e'lon (`#elon`); tablarda
+`aria-current`; arabcha matnlarda `lang="ar" dir="rtl"`; qulf
+belgisiga izoh. Kontrast 320px / 414px, kunduz va tungi, oddiy va
+"juda katta" harfda tekshirildi — WCAG AA bo'yicha kamchilik qolmadi.
 
 ---
 

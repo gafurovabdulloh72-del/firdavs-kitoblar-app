@@ -1,10 +1,10 @@
 /* Firdavs kitoblari — oflayn xizmatchi. tools/build.js hosil qiladi, qo'lda tahrirlanmaydi. */
-const VERSION = "686fa3e7b3";
-const BUILT = "2026-12-06T17:07:49.646Z";
+const VERSION = "75d25dc0bb";
+const BUILT = "2026-12-06T17:20:11.732Z";
 const CACHE = "firdavs-" + VERSION;
 const FILES = [
- ["./","6943ab251079"],
- ["./index.html","6943ab251079"],
+ ["./","4ebc535061c9"],
+ ["./index.html","4ebc535061c9"],
  ["./manifest.webmanifest","c3f8b1b7ba0c"],
  ["./normativ.html","c2221ee3069f"],
  ["./app/books.json","e6c4e6da6fd9"],
@@ -24,9 +24,6 @@ const FILES = [
  ["./fonts/fonts.css","c9c2353cc4ad"],
  ["./fonts/inter-var.woff","afefd5bf2d95"],
  ["./icons/belgi.png","4e744bbe674b"],
- ["./icons/ekran-darslar.png","a8fa9e572e3b"],
- ["./icons/ekran-kitoblar.png","0ceb722935a8"],
- ["./icons/ekran-stol.png","6f691d6d5dd4"],
  ["./icons/icon-180.png","f9ecb087e186"],
  ["./icons/icon-192-maskable.png","0a2d7499181c"],
  ["./icons/icon-192.png","9b2a0b5eccd0"],
@@ -84,6 +81,9 @@ const KEYIN = [
  ["./fonts/scheherazadenew-4UaerFhTvxVnHDvUkUiHg8jprP4DM79DLl8I-bKn.woff2","c04cfd8fd88c"],
  ["./fonts/scheherazadenew-4UaerFhTvxVnHDvUkUiHg8jprP4DM79DLlEI-Q.woff2","35c3462af426"],
  ["./fonts/scheherazadenew-4UaerFhTvxVnHDvUkUiHg8jprP4DM79DLlQI-bKn.woff2","f5d688e9ff3c"],
+ ["./icons/ekran-darslar.png","0ad81044e427"],
+ ["./icons/ekran-kitoblar.png","935ded790eff"],
+ ["./icons/ekran-stol.png","b2fc9829b22a"],
  ["./kitob/daftar-1.html","a94f9b8f3155"],
  ["./kitob/daftar-2.html","8562a4ed348b"],
  ["./kitob/daftar-3.html","a1b8668e8c5e"],

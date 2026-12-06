@@ -218,7 +218,8 @@ h.update(fs.readFileSync(path.join(ROOT, "index.html")));
 const KEYINMI = (f) =>
   /^\.\/kitob\/.+\.html$/.test(f) ||                       // 12 kitob, 7,6 MB
   /^\.\/fonts\/(literata|amiri|scheherazadenew)-/.test(f) || // kitob ichidagi shriftlar, 1,0 MB
-  /^\.\/app\/(lugat|savol|atama)\.json$/.test(f);           // #soz / #sinov / #atama ochilganda, 0,57 MB
+  /^\.\/app\/(lugat|savol|atama)\.json$/.test(f) ||          // #soz / #sinov / #atama ochilganda, 0,57 MB
+  /^\.\/icons\/ekran-/.test(f);                              // manifest skrinshotlari — ilovaning o'ziga kerak emas
 // har fayl uchun alohida xesh: o'zgarmagan fayl telefonda qayta yuklanmaydi (sw.js install)
 const files = [], keyin = [];
 for (const f of list) {
