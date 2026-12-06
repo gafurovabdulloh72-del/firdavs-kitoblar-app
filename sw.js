@@ -1,6 +1,6 @@
 /* Firdavs kitoblari — oflayn xizmatchi. tools/build.js hosil qiladi, qo'lda tahrirlanmaydi. */
-const VERSION = "4fb07c2930";
-const BUILT = "2026-12-06T17:21:53.408Z";
+const VERSION = "e07f636265";
+const BUILT = "2026-12-06T20:42:04.459Z";
 const CACHE = "firdavs-" + VERSION;
 const FILES = [
  ["./","4ebc535061c9"],
@@ -29,18 +29,18 @@ const FILES = [
  ["./icons/icon-192.png","9b2a0b5eccd0"],
  ["./icons/icon-512-maskable.png","452fa6f185fb"],
  ["./icons/icon-512.png","58a0b80b63b9"],
- ["./icons/muqova/daftar-1.webp","91f4252ba197"],
- ["./icons/muqova/daftar-2.webp","c3c1a80cdb33"],
- ["./icons/muqova/daftar-3.webp","b5b2e077d08a"],
- ["./icons/muqova/daftar-4.webp","fb585a903aff"],
- ["./icons/muqova/madina-1.webp","016babad6a2b"],
- ["./icons/muqova/madina-2.webp","94d6be14f5c6"],
- ["./icons/muqova/madina-3.webp","3c74fd7a59a2"],
- ["./icons/muqova/madina-4.webp","3cb26b87d979"],
- ["./icons/muqova/qoida-1.webp","137ffc597178"],
- ["./icons/muqova/qoida-2.webp","905d619c62d8"],
- ["./icons/muqova/qoida-3.webp","58df11a818f6"],
- ["./icons/muqova/qoida-4.webp","bbeb5f104229"],
+ ["./icons/muqova/daftar-1.webp","e7977e9375c0"],
+ ["./icons/muqova/daftar-2.webp","7c747977e049"],
+ ["./icons/muqova/daftar-3.webp","73c0a77fdc07"],
+ ["./icons/muqova/daftar-4.webp","791788fffae5"],
+ ["./icons/muqova/madina-1.webp","476b51566f5b"],
+ ["./icons/muqova/madina-2.webp","9a50d9938611"],
+ ["./icons/muqova/madina-3.webp","956827b79cbf"],
+ ["./icons/muqova/madina-4.webp","8d5460e5a0b4"],
+ ["./icons/muqova/qoida-1.webp","d24da5658063"],
+ ["./icons/muqova/qoida-2.webp","4ac405afb078"],
+ ["./icons/muqova/qoida-3.webp","23a341d2d1d1"],
+ ["./icons/muqova/qoida-4.webp","af42144bf9ba"],
  ["./audio/m1/index.json","87ff36a7af66"],
  ["./audio/m2/index.json","9df8a8859e3b"],
  ["./audio/m3/index.json","873e23473459"],
