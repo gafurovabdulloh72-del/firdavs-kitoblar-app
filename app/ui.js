@@ -34,6 +34,21 @@
     s.setAttribute("data-fui", "");
     s.textContent = [
       ':root{--fui-r:20px;--fui-pad:22px}',
+      '.fui-ich .fui-p{margin:0 0 12px;font-size:.94rem;line-height:1.5;opacity:.86}',
+      '.fui-ich .fui-url{margin:0;padding:11px 13px;border-radius:11px;word-break:break-all;',
+      '  font-size:.86rem;background:var(--fui-sunk,rgba(0,0,0,.06))}',
+      '.fui-ich .fui-ch{display:flex;align-items:center;gap:11px;padding:10px 2px;cursor:pointer;',
+      '  font-size:.95rem;border-bottom:1px solid var(--fui-line,rgba(0,0,0,.08))}',
+      '.fui-ich .fui-ch:last-child{border-bottom:0}',
+      '.fui-ich .fui-ch input{width:20px;height:20px;flex:none;accent-color:var(--fui-acc,#C24500)}',
+      '.fui-ich .fui-list{margin:0;padding-inline-start:20px;font-size:.93rem;line-height:1.6}',
+      '.fui-ich .fui-kod{display:block;margin:10px 0 4px;padding:14px;border-radius:12px;',
+      '  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.14rem;letter-spacing:.09em;',
+      '  text-align:center;font-weight:700;background:var(--fui-sunk,rgba(0,0,0,.06))}',
+      '.fui-ich .fui-qadam{display:flex;gap:12px;align-items:flex-start;margin:0 0 13px}',
+      '.fui-ich .fui-qadam b{flex:none;width:26px;height:26px;border-radius:50%;display:flex;',
+      '  align-items:center;justify-content:center;font-size:.86rem;color:#fff;background:var(--fui-acc,#C24500)}',
+      '.fui-ich .fui-qadam span{font-size:.94rem;line-height:1.45}',
       '.fui-fon{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;',
       '  justify-content:center;padding:18px;background:rgba(16,14,11,.52);',
       '  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;transition:opacity .2s}',
@@ -177,7 +192,13 @@
         var x = t.tekshir(kir ? kir.value : null);
         if (x) { if (xatoJoy) xatoJoy.textContent = x; if (kir) kir.focus(); return; }
       }
-      yop(typeof t.qiymat === "function" ? t.qiymat(kir ? kir.value : null) : t.qiymat);
+      if (typeof t.qiymat === "function") {
+        var r = t.qiymat(kir ? kir.value : null, oyna);
+        if (r === "qolsin") return;           /* oyna yopilmasin */
+        yop(r);
+        return;
+      }
+      yop(t.qiymat);
     }
 
     fon.addEventListener("click", function (e) {

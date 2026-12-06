@@ -314,6 +314,43 @@
     return b * 2;   /* UTF-16 */
   }
 
+  /* ---------- 25. VAQT ÖLÇOVÇI ----------
+     Kunlik maqsad ("bugun 20 daqiqa öqidim") şu yerdan töladi.
+     Ilova qobiğida ham, kitob sahifasida ham işlaydi (ikkisiga ham yuklanadi).
+     Qoidalari:
+       · faqat ko'rinib turgan oyna sanaladi (visibilitychange);
+       · tegiş/sçroll/tugma bölmasa 90 sekunddan keyin töxtaydi — telefon
+         stolda qolib ketsa, soat aylanmaydi;
+       · her 20 sekundda yoziladi, demak brauzer yopilsa ham yöqolmaydi;
+       · sozlamada öçirilsa (vaqtOlch=false) hech narsa yozilmaydi. */
+  function olchovBoshla() {
+    if (!W.document || !W.addEventListener) return;
+    var TIK = 1000, YOZ = 20, JIM = 90;
+    var yiq = 0, songi = Date.now();
+    function faol() { songi = Date.now(); }
+    ["pointerdown", "keydown", "scroll", "wheel", "touchstart"].forEach(function (e) {
+      try { W.addEventListener(e, faol, { passive: true, capture: true }); } catch (x) {
+        W.addEventListener(e, faol, true);
+      }
+    });
+    function tashla() {
+      if (yiq < 1) return;
+      var n = Math.round(yiq); yiq -= n;
+      if (sozlamaOl("vaqtOlch", true)) kunQosh(0, n);
+    }
+    setInterval(function () {
+      if (W.document.visibilityState === "hidden") return;
+      if (Date.now() - songi > JIM * 1000) return;
+      yiq += TIK / 1000;
+      if (yiq >= YOZ) tashla();
+    }, TIK);
+    W.document.addEventListener("visibilitychange", function () {
+      if (W.document.visibilityState === "hidden") tashla();
+    });
+    W.addEventListener("pagehide", tashla);
+  }
+  try { olchovBoshla(); } catch (e) {}
+
   W.Oquv = {
     bugun: bugun,
     xatlar: xatlar, xatQosh: xatQosh, xatOchir: xatOchir, xatBormi: xatBormi, xatTozala: xatTozala,

@@ -130,7 +130,7 @@ for (const b of BOOKS) {
     '<body>\n<script>try{var t=localStorage.getItem("firdavs:theme");if(t){document.documentElement.setAttribute("data-theme",t);document.documentElement.style.colorScheme=t;}}catch(e){}</script>');
   //    artifact nusxasida </body></html> ikki marta uchraydi — hammasi olib tashlanib, bir marta yopiladi
   html = html.replace(/<\/body>\s*<\/html>\s*/g, "").replace(/\s*$/, "\n") +
-    `<link rel="stylesheet" href="../app/reader.css">\n<link rel="stylesheet" href="../app/kitob.css">\n<script src="../app/ui.js"></script>\n<script src="../app/hisob.js"></script>\n<script src="../app/yoz.js"></script>\n<script defer src="../app/reader.js"></script>\n</body></html>\n`;
+    `<link rel="stylesheet" href="../app/reader.css">\n<link rel="stylesheet" href="../app/kitob.css">\n<script src="../app/oquv.js"></script>\n<script src="../app/ui.js"></script>\n<script src="../app/hisob.js"></script>\n<script src="../app/yoz.js"></script>\n<script defer src="../app/reader.js"></script>\n</body></html>\n`;
 
   // 4. Audio: artifactda audio/<id>/N.mp3 sahifa yonida; ilovada audio/ papkasi ildizda (kitob/ dan bir pog'ona yuqorida)
   if (b.audio) {
@@ -208,21 +208,35 @@ const walk = (dir, pre) => {
 for (const d of ["app", "fonts", "icons", "kitob", "audio"]) walk(path.join(ROOT, d), d + "/");
 const h = crypto.createHash("sha1");
 h.update(fs.readFileSync(path.join(ROOT, "index.html")));
+/* Ikki bosqichli precache.
+   FILES — ilova qobig'i: o'rnatishda yuklanadi, ~1,1 MB.
+   KEYIN — kitob sahifalari, kitob ichidagi shriftlar va lug'at/savol/atama
+   ro'yxatlari (~9,2 MB): birinchi ekranda kerak emas, shuning uchun xizmatchi
+   ularni ishga tushgandan KEYIN, fonda, bittalab yuklaydi. Oflayn imkoniyat
+   yo'qolmaydi, lekin birinchi ochilish 81 sekund kutmaydi.
+   Eski nusxada bor fayl qayta yuklanmaydi: xeshi bir xil bo'lsa ko'chiriladi. */
+const KEYINMI = (f) =>
+  /^\.\/kitob\/.+\.html$/.test(f) ||                       // 12 kitob, 7,6 MB
+  /^\.\/fonts\/(literata|amiri|scheherazadenew)-/.test(f) || // kitob ichidagi shriftlar, 1,0 MB
+  /^\.\/app\/(lugat|savol|atama)\.json$/.test(f);           // #soz / #sinov / #atama ochilganda, 0,57 MB
 // har fayl uchun alohida xesh: o'zgarmagan fayl telefonda qayta yuklanmaydi (sw.js install)
-const files = [];
+const files = [], keyin = [];
 for (const f of list) {
   const p = f === "./" ? path.join(ROOT, "index.html") : path.join(ROOT, f);
   if (!fs.existsSync(p) || !fs.statSync(p).isFile()) continue;
   const buf = fs.readFileSync(p);
   if (f !== "./" && f !== "./index.html") h.update(buf);
-  files.push([f, sha(buf).slice(0, 12)]);
+  (KEYINMI(f) ? keyin : files).push([f, sha(buf).slice(0, 12)]);
 }
 const ver = h.digest("hex").slice(0, 10);
 const built = new Date().toISOString();
 const swTpl = fs.readFileSync(path.join(__dirname, "sw.template.js"), "utf8");
 fs.writeFileSync(path.join(ROOT, "sw.js"),
   swTpl.replace("__VERSION__", ver).replace("__BUILT__", built)
-       .replace("__FILES__", "[\n" + files.map((x) => " " + JSON.stringify(x)).join(",\n") + "\n]"));
+       .replace("__FILES__", "[\n" + files.map((x) => " " + JSON.stringify(x)).join(",\n") + "\n]")
+       .replace("__KEYIN__", "[\n" + keyin.map((x) => " " + JSON.stringify(x)).join(",\n") + "\n]"));
 fs.writeFileSync(path.join(ROOT, "version.json"), JSON.stringify({ version: ver, built: built }));
-const mb = files.reduce((s, [f]) => { const p = f === "./" ? path.join(ROOT, "index.html") : path.join(ROOT, f); return s + fs.statSync(p).size; }, 0) / 1048576;
-console.log("sw.js  versiya " + ver + "  (" + files.length + " fayl, " + mb.toFixed(1) + " MB)");
+const olch = (a) => a.reduce((s, [f]) => { const p = f === "./" ? path.join(ROOT, "index.html") : path.join(ROOT, f); return s + fs.statSync(p).size; }, 0) / 1048576;
+console.log("sw.js  versiya " + ver +
+  "  (darhol: " + files.length + " fayl, " + olch(files).toFixed(1) + " MB" +
+  " · fonda: " + keyin.length + " fayl, " + olch(keyin).toFixed(1) + " MB)");

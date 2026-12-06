@@ -107,7 +107,15 @@ function savollar() {
   return chiq;
 }
 
-/* ---------- 3. ATAMALAR: qoida kitoblaridagi grammatik atamalar ---------- */
+/* ---------- 3. FE'L ŞAKLLARI: qoida kitoblaridagi tasrif jadvallari ----------
+   .gw katakçalari — tasrif jadvalining «arabça + özbekça» xonalari.
+   DIQQAT: ölçandi — 1632 katakdan 194 tasi «هما», 119 tasi «أنتَ» va
+   şunga öxşaş olmoşlar, ya'ni jadval sarlavhalari. Ular luğat emas,
+   şuning uçun taşlanadi. Özbekça tarjimasi arabça bölgan yozuvlar ham
+   (masalan «حذف النون») tuşadi. Qolgani — fe'lning mozi/amr/masdar
+   şakllari, bu haqiqatan foydali. */
+const OLMOSH = /^(هو|هما|هم|هي|هن|انت|انتما|انتم|انتن|انا|نحن)$/;
+const ARABMI = /[\u0620-\u064A\u066E-\u06D3]/;
 function atamalar() {
   const chiq = [];
   const korildi = new Map();
@@ -122,6 +130,9 @@ function atamalar() {
       const ar = tozla((/<span class="ar[^"]*">([\s\S]*?)<\/span>/.exec(m[2]) || [])[1]);
       const uz = tozla((/<span class="gu">([\s\S]*?)<\/span>/.exec(m[2]) || [])[1]);
       if (!ar || !uz) continue;
+      if (OLMOSH.test(sof(ar))) continue;      /* jadval sarlavhasi, luğat emas */
+      if (ARABMI.test(uz)) continue;           /* «tarjimasi» arabça — izoh, tarjima emas */
+      if (uz.length > 60) continue;            /* butun gap tuşib qolgan */
       const k = sof(ar) + "|" + uz.toLowerCase();
       if (korildi.has(k)) continue;
       const d = /^dars-(\d+)$/.exec(sec);

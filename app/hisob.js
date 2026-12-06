@@ -420,6 +420,88 @@
      ============================================================ */
 
   /* ============================================================
+     5b. ISM VA PAROLNI TIKLAŞ KODI
+     Serverimiz yöq — poçtaga xat yuborib bölmaydi. Şuning uçun
+     hisob yaratilganda bir marta tiklaş kodi beriladi. Kodning
+     özi emas, izi (hash) saqlanadi.
+     ============================================================ */
+  function ismAlmash(ism) {
+    var u = foydalanuvchi(); if (!u) return { xato: "Avval kiring." };
+    ism = String(ism || "").trim();
+    if (ism.length < 2) return { xato: "Ismingizni yozing." };
+    if (ism.length > 80) return { xato: "Ism juda uzun." };
+    var all = hisoblar(), h = all[u.email];
+    if (!h) return { xato: "Hisob topilmadi." };
+    h.ism = ism; all[u.email] = h;
+    if (!jset(K.hisoblar, all)) return { xato: "Telefon xotirasi tölgan." };
+    emit();
+    return { ok: true };
+  }
+
+  /* XXXX-XXXX-XXXX — oçiq o'qiladigan belgilar (0/O, 1/I aralaşmasin) */
+  var KODBELGI = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  function kodYasa() {
+    var a = rnd(12), s = "";
+    for (var i = 0; i < 12; i++) {
+      if (i && i % 4 === 0) s += "-";
+      s += KODBELGI.charAt(a[i] % KODBELGI.length);
+    }
+    return s;
+  }
+  function kodNorm(k) { return String(k || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
+
+  function tiklashKodi() {
+    var u = foydalanuvchi(); if (!u) return { xato: "Avval kiring." };
+    if (!C) return { xato: "Bu uçun sayt https orqali oçiliş kerak." };
+    var kod = kodYasa(), salt = b64(rnd(16));
+    var all = hisoblar(), h = all[u.email];
+    if (!h) return { xato: "Hisob topilmadi." };
+    /* kodni sinxron yozib bölmaydi (hash — promise), şuning uçun fonda saqlaymiz */
+    hash(kodNorm(kod), salt, SIYOSAT.pbkdf2demo).then(function (hh) {
+      var a2 = hisoblar(), h2 = a2[u.email];
+      if (!h2) return;
+      h2.kodSalt = salt; h2.kodHash = hh; h2.kodSana = new Date().toISOString();
+      a2[u.email] = h2; jset(K.hisoblar, a2);
+    });
+    return { ok: true, kod: kod };
+  }
+
+  function kodBilanTikla(email, kod, yangiParol) {
+    email = kalit(email);
+    var pe = parolTekshir(yangiParol);
+    if (pe) return Promise.resolve({ xato: pe });
+    var all = hisoblar(), h = all[email];
+    if (!h || !h.kodHash) return Promise.resolve({
+      xato: "Bu hisob uçun tiklaş kodi qöyilmagan." });
+    var k = kodNorm(kod);
+    if (k.length !== 12) return Promise.resolve({ xato: "Kod 12 belgidan iborat böliş kerak." });
+    return hash(k, h.kodSalt, SIYOSAT.pbkdf2demo).then(function (hh) {
+      if (!teng(hh, h.kodHash)) {
+        urinishQosh(email);
+        return { xato: "Kod töğri emas." };
+      }
+      var salt = b64(rnd(16));
+      return hash(yangiParol, salt).then(function (nh) {
+        var a2 = hisoblar(), h2 = a2[email];
+        h2.salt = salt; h2.hash = nh; h2.iter = C ? SIYOSAT.pbkdf2 : 0; h2.zaif = !C;
+        delete h2.kodHash; delete h2.kodSalt;   /* kod bir marta işlaydi */
+        delete h2.sessToken;                    /* boşqa qurilmalardagi sessiya tuşsin */
+        a2[email] = h2;
+        if (!jset(K.hisoblar, a2)) return { xato: "Telefon xotirasi tölgan." };
+        urinishTozala(email);
+        del(K.sessiya);
+        emit();
+        return { ok: true };
+      });
+    });
+  }
+  function kodBormi() {
+    var u = foydalanuvchi(); if (!u) return false;
+    var h = hisoblar()[u.email];
+    return !!(h && h.kodHash);
+  }
+
+  /* ============================================================
      9. TAŞQI YUZA
      ============================================================ */
   window.Firdavs = {
@@ -428,6 +510,8 @@
     kirgan: kirgan, foydalanuvchi: foydalanuvchi,
     kirish: kirish, royxat: royxat, chiqish: chiqish, ochir: ochir,
     parolAlmash: parolAlmash, parolTekshir: parolTekshir, emailTekshir: emailTekshir,
+    ismAlmash: ismAlmash, tiklashKodi: tiklashKodi,
+    kodBilanTikla: kodBilanTikla, kodBormi: kodBormi,
     telNorm: telNorm, telKorinish: telKorinish, telMi: telMi, kalit: kalit,
     qulf: qulf,
     /* narx va sotib oliş */
@@ -436,6 +520,16 @@
     videoOchiq: videoOchiq, videoOchiqJuz: videoOchiqJuz, bosqich: bosqich,
     /* admin */
     adminmi: adminmi, narxYoz: narxYoz, narxTikla: narxTikla,
+    /* admin statistikasi uçun — parol izi berilmaydi */
+    hisoblar: function () {
+      if (!adminmi()) return null;
+      var a = hisoblar(), o = {};
+      Object.keys(a).forEach(function (e) {
+        o[e] = { ism: a[e].ism, rol: a[e].rol || "oquvchi", sotib: a[e].sotib || {},
+                 yaratildi: a[e].yaratildi || null, demo: !!a[e].demo };
+      });
+      return o;
+    },
     /* eski çaqiruvlar — hamma dars bepul */
     darsOchiq: darsOchiq, kitobOchiq: kitobOchiq, imkon: imkon, sabab: sabab,
     xavfsizMi: !!C,

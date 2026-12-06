@@ -1,29 +1,57 @@
 /* Firdavs kitoblari — oflayn xizmatchi. tools/build.js hosil qiladi, qo'lda tahrirlanmaydi. */
-const VERSION = "bc87ca6ff0";
-const BUILT = "2026-12-06T16:29:05.748Z";
+const VERSION = "d568fbbbfa";
+const BUILT = "2026-12-06T16:57:19.774Z";
 const CACHE = "firdavs-" + VERSION;
 const FILES = [
- ["./","8c7c651ae00e"],
- ["./index.html","8c7c651ae00e"],
+ ["./","06de0e40c776"],
+ ["./index.html","06de0e40c776"],
  ["./manifest.webmanifest","c3f8b1b7ba0c"],
  ["./normativ.html","c2221ee3069f"],
- ["./app/atama.json","dfef074d450d"],
  ["./app/books.json","e6c4e6da6fd9"],
- ["./app/hisob.js","7b910a238730"],
+ ["./app/hisob.js","534353a56242"],
  ["./app/kitob.css","c1a25a0d8d67"],
- ["./app/lugat.json","57a34df879bd"],
  ["./app/mundarija.json","d5d24e0cc531"],
  ["./app/narx.json","abbe5f34b74b"],
  ["./app/oflayn.js","424f3af2dfc3"],
  ["./app/oflayn.json","e126333ecc1b"],
- ["./app/oquv.js","b0eaf693edf5"],
+ ["./app/oquv.js","ae466607f5c3"],
  ["./app/reader.css","1f4072954abb"],
  ["./app/reader.js","5b4b6a705776"],
- ["./app/savol.json","3628eb1afad7"],
- ["./app/ui.js","a6073d4ddc22"],
+ ["./app/ui.js","f8e91d05f4d2"],
  ["./app/video.json","f8228745e8d4"],
  ["./app/yoz.js","ef404f2d8664"],
  ["./fonts/Inter-OFL.txt","cdd01b7e68db"],
+ ["./fonts/fonts.css","c9c2353cc4ad"],
+ ["./fonts/inter-var.woff","afefd5bf2d95"],
+ ["./icons/belgi.png","4e744bbe674b"],
+ ["./icons/icon-180.png","f9ecb087e186"],
+ ["./icons/icon-192-maskable.png","0a2d7499181c"],
+ ["./icons/icon-192.png","9b2a0b5eccd0"],
+ ["./icons/icon-512-maskable.png","452fa6f185fb"],
+ ["./icons/icon-512.png","58a0b80b63b9"],
+ ["./icons/muqova/daftar-1.webp","91f4252ba197"],
+ ["./icons/muqova/daftar-2.webp","c3c1a80cdb33"],
+ ["./icons/muqova/daftar-3.webp","b5b2e077d08a"],
+ ["./icons/muqova/daftar-4.webp","fb585a903aff"],
+ ["./icons/muqova/madina-1.webp","016babad6a2b"],
+ ["./icons/muqova/madina-2.webp","94d6be14f5c6"],
+ ["./icons/muqova/madina-3.webp","3c74fd7a59a2"],
+ ["./icons/muqova/madina-4.webp","3cb26b87d979"],
+ ["./icons/muqova/qoida-1.webp","137ffc597178"],
+ ["./icons/muqova/qoida-2.webp","905d619c62d8"],
+ ["./icons/muqova/qoida-3.webp","58df11a818f6"],
+ ["./icons/muqova/qoida-4.webp","bbeb5f104229"],
+ ["./audio/m1/index.json","87ff36a7af66"],
+ ["./audio/m2/index.json","9df8a8859e3b"],
+ ["./audio/m3/index.json","873e23473459"],
+ ["./audio/m4/index.json","3750eca71524"]
+];                 // [yo'l, fayl xeshi] — xesh o'zgarmagan fayl eski keshdan olinadi, qayta yuklanmaydi
+/* KEYIN — kitob sahifalari va Literata: ishga tushgandan keyin fonda yuklanadi.
+   Shunda birinchi ochilish 3,8 MB emas, ~0,8 MB kutadi (sekin 3G: 81 s → ~15 s). */
+const KEYIN = [
+ ["./app/atama.json","964f41b29cee"],
+ ["./app/lugat.json","57a34df879bd"],
+ ["./app/savol.json","3628eb1afad7"],
  ["./fonts/amiri-J7aRnpd8CGxBHpUgtLMA7w.woff2","b53ce82485a1"],
  ["./fonts/amiri-J7aRnpd8CGxBHpUrtLMA7w.woff2","2dfffa914688"],
  ["./fonts/amiri-J7aRnpd8CGxBHpUutLM.woff2","40bf01157d3e"],
@@ -33,8 +61,6 @@ const FILES = [
  ["./fonts/amiri-J7afnpd8CGxBHpUrhL8Y66NL.woff2","e57440e6ee0c"],
  ["./fonts/amiri-J7afnpd8CGxBHpUrhLEY6w.woff2","66b8c448db10"],
  ["./fonts/amiri-J7afnpd8CGxBHpUrhLQY66NL.woff2","a5bfdef4ce1c"],
- ["./fonts/fonts.css","c9c2353cc4ad"],
- ["./fonts/inter-var.woff","afefd5bf2d95"],
  ["./fonts/literata-or3PQ6P12-iJxAIgLa78DkTtAoDhk0oVpaK3YLanFLHpPf2TbLi4J_3WTFCW.woff2","663764f6c5c8"],
  ["./fonts/literata-or3PQ6P12-iJxAIgLa78DkTtAoDhk0oVpaK3YLanFLHpPf2TbLi4J_7WTFCW.woff2","9222063f410d"],
  ["./fonts/literata-or3PQ6P12-iJxAIgLa78DkTtAoDhk0oVpaK3YLanFLHpPf2TbLi4J_HWTA.woff2","a7ad7aeaa1bd"],
@@ -55,48 +81,26 @@ const FILES = [
  ["./fonts/scheherazadenew-4UaerFhTvxVnHDvUkUiHg8jprP4DM79DLl8I-bKn.woff2","c04cfd8fd88c"],
  ["./fonts/scheherazadenew-4UaerFhTvxVnHDvUkUiHg8jprP4DM79DLlEI-Q.woff2","35c3462af426"],
  ["./fonts/scheherazadenew-4UaerFhTvxVnHDvUkUiHg8jprP4DM79DLlQI-bKn.woff2","f5d688e9ff3c"],
- ["./icons/belgi.png","4e744bbe674b"],
- ["./icons/icon-180.png","f9ecb087e186"],
- ["./icons/icon-192-maskable.png","0a2d7499181c"],
- ["./icons/icon-192.png","9b2a0b5eccd0"],
- ["./icons/icon-512-maskable.png","452fa6f185fb"],
- ["./icons/icon-512.png","58a0b80b63b9"],
- ["./icons/muqova/daftar-1.webp","91f4252ba197"],
- ["./icons/muqova/daftar-2.webp","c3c1a80cdb33"],
- ["./icons/muqova/daftar-3.webp","b5b2e077d08a"],
- ["./icons/muqova/daftar-4.webp","fb585a903aff"],
- ["./icons/muqova/madina-1.webp","016babad6a2b"],
- ["./icons/muqova/madina-2.webp","94d6be14f5c6"],
- ["./icons/muqova/madina-3.webp","3c74fd7a59a2"],
- ["./icons/muqova/madina-4.webp","3cb26b87d979"],
- ["./icons/muqova/qoida-1.webp","137ffc597178"],
- ["./icons/muqova/qoida-2.webp","905d619c62d8"],
- ["./icons/muqova/qoida-3.webp","58df11a818f6"],
- ["./icons/muqova/qoida-4.webp","bbeb5f104229"],
- ["./kitob/daftar-1.html","d95f4f665cba"],
- ["./kitob/daftar-2.html","c5095420d47f"],
- ["./kitob/daftar-3.html","a8a0a8b86311"],
- ["./kitob/daftar-4.html","6d24841f9e9d"],
- ["./kitob/madina-1.html","6079d0d97aa8"],
- ["./kitob/madina-2.html","f6f346cd418f"],
- ["./kitob/madina-3.html","ebce11339927"],
- ["./kitob/madina-4.html","45a68005e07f"],
- ["./kitob/qoida-1.html","a30b576d599d"],
- ["./kitob/qoida-2.html","10ef66269b0f"],
- ["./kitob/qoida-3.html","236a9647afbb"],
- ["./kitob/qoida-4.html","d3a9ac849f90"],
- ["./audio/m1/index.json","87ff36a7af66"],
- ["./audio/m2/index.json","9df8a8859e3b"],
- ["./audio/m3/index.json","873e23473459"],
- ["./audio/m4/index.json","3750eca71524"]
-];                 // [yo'l, fayl xeshi] — xesh o'zgarmagan fayl eski keshdan olinadi, qayta yuklanmaydi
+ ["./kitob/daftar-1.html","a94f9b8f3155"],
+ ["./kitob/daftar-2.html","8562a4ed348b"],
+ ["./kitob/daftar-3.html","a1b8668e8c5e"],
+ ["./kitob/daftar-4.html","80512f15e923"],
+ ["./kitob/madina-1.html","b14ba44a2a67"],
+ ["./kitob/madina-2.html","ef6d1c9289f8"],
+ ["./kitob/madina-3.html","86b77394d40d"],
+ ["./kitob/madina-4.html","3d0f5cb3baab"],
+ ["./kitob/qoida-1.html","ebbe24b56f21"],
+ ["./kitob/qoida-2.html","184aebc40dab"],
+ ["./kitob/qoida-3.html","dac0ccd3c6b2"],
+ ["./kitob/qoida-4.html","dd0519b093cd"]
+];
 const MANIFEST = "./__manifest__.json";  // keshdagi yo'l → xesh ro'yxati (serverda bunday fayl yo'q)
 // Kitob audiolari alohida keshda: o'quvchi kitob bo'yicha saqlaydi (app/oflayn.js), ilova yangilanganda o'chmaydi.
 const AUDIO = "firdavs-audio";
 const AUDIO_MAN = "./__oflayn__.json";   // audio keshidagi yo'l (oldida ./ yo'q) → xesh
 
 // precache röyxatidagi yöllar — faqat şular keşga qöşiladi
-const KESHLASA = new Set(FILES.map(([f]) => f.replace(/^\.\//, "")).concat(["", "index.html"]));
+const KESHLASA = new Set(FILES.concat(KEYIN).map(([f]) => f.replace(/^\.\//, "")).concat(["", "index.html"]));
 
 const json = (o) => new Response(JSON.stringify(o), { headers: { "Content-Type": "application/json" } });
 
@@ -120,8 +124,19 @@ self.addEventListener("install", (e) => {
         await c.add(f);
       } catch (err) {}
     }));
+    /* KEYIN: xeshi o'zgarmagan fayl eski keshdan ko'chiriladi — demak ilova
+       yangilanganda kitoblar QAYTA YUKLANMAYDI. Yangi yoki o'zgargan fayl
+       activate dan keyin fonda olinadi. */
+    for (const [f, h] of KEYIN) {
+      try {
+        if (old && oldMan[f] === h) {
+          const r = await old.match(f, { ignoreSearch: true });
+          if (r) await c.put(f, r);
+        }
+      } catch (err) {}
+    }
     const man = {};
-    for (const [f, h] of FILES) man[f] = h;
+    for (const [f, h] of FILES.concat(KEYIN)) man[f] = h;
     await c.put(MANIFEST, json(man));
     // Oldingi nusxalar audioni o'rnatishda yuklab olgan edi: o'sha fayllar audio keshiga ko'chadi —
     // o'quvchi ularni qayta yuklamaydi, kutubxonada «saqlangan» bo'lib ko'rinadi.
@@ -149,12 +164,40 @@ self.addEventListener("activate", (e) => {
     for (const k of await caches.keys())
       if (k !== CACHE && k !== AUDIO && k.startsWith("firdavs-")) await caches.delete(k);
     await self.clients.claim();
+    keyinYukla();          // kutmaymiz: ilova darrov ishlay boshlaydi
   })());
 });
+
+/* Fonda, bittalab: tarmoqni bo'g'masin va o'qishga xalaqit qilmasin.
+   Xato bo'lsa jim o'tadi — keyingi ochilishda yana urinadi (va kitob
+   ochilganda cacheFirst o'zi ham keshlab qo'yadi). */
+let keyinIsh = null;
+function keyinYukla() {
+  if (keyinIsh) return keyinIsh;
+  keyinIsh = (async () => {
+    try {
+      const c = await caches.open(CACHE);
+      let qoldi = 0;
+      for (const [f] of KEYIN) {
+        if (await c.match(f, { ignoreSearch: true })) continue;
+        qoldi++;
+        try { await c.add(f); } catch (err) {}
+        await new Promise((r) => setTimeout(r, 120));
+      }
+      /* hamma vaqt javob beramiz: ilova «fonda saqlanmoqda» deb qotib qolmasin */
+      xabarQil({ turi: "keyin-tugadi", soni: qoldi });
+    } catch (err) {} finally { keyinIsh = null; }
+  })();
+  return keyinIsh;
+}
+async function xabarQil(m) {
+  try { for (const cl of await self.clients.matchAll()) cl.postMessage(m); } catch (err) {}
+}
 
 self.addEventListener("message", (e) => {
   try { if (!e.source || new URL(e.source.url).origin !== location.origin) return; } catch (err) { return; }
   if (e.data === "SKIP_WAITING") self.skipWaiting();
+  else if (e.data === "KEYIN") e.waitUntil(keyinYukla());
   else if (e.data === "VERSION" && e.ports && e.ports[0]) e.ports[0].postMessage({ version: VERSION, built: BUILT });
 });
 

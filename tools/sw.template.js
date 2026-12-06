@@ -3,13 +3,16 @@ const VERSION = "__VERSION__";
 const BUILT = "__BUILT__";
 const CACHE = "firdavs-" + VERSION;
 const FILES = __FILES__;                 // [yo'l, fayl xeshi] — xesh o'zgarmagan fayl eski keshdan olinadi, qayta yuklanmaydi
+/* KEYIN — kitob sahifalari va Literata: ishga tushgandan keyin fonda yuklanadi.
+   Shunda birinchi ochilish 3,8 MB emas, ~0,8 MB kutadi (sekin 3G: 81 s → ~15 s). */
+const KEYIN = __KEYIN__;
 const MANIFEST = "./__manifest__.json";  // keshdagi yo'l → xesh ro'yxati (serverda bunday fayl yo'q)
 // Kitob audiolari alohida keshda: o'quvchi kitob bo'yicha saqlaydi (app/oflayn.js), ilova yangilanganda o'chmaydi.
 const AUDIO = "firdavs-audio";
 const AUDIO_MAN = "./__oflayn__.json";   // audio keshidagi yo'l (oldida ./ yo'q) → xesh
 
 // precache röyxatidagi yöllar — faqat şular keşga qöşiladi
-const KESHLASA = new Set(FILES.map(([f]) => f.replace(/^\.\//, "")).concat(["", "index.html"]));
+const KESHLASA = new Set(FILES.concat(KEYIN).map(([f]) => f.replace(/^\.\//, "")).concat(["", "index.html"]));
 
 const json = (o) => new Response(JSON.stringify(o), { headers: { "Content-Type": "application/json" } });
 
@@ -33,8 +36,19 @@ self.addEventListener("install", (e) => {
         await c.add(f);
       } catch (err) {}
     }));
+    /* KEYIN: xeshi o'zgarmagan fayl eski keshdan ko'chiriladi — demak ilova
+       yangilanganda kitoblar QAYTA YUKLANMAYDI. Yangi yoki o'zgargan fayl
+       activate dan keyin fonda olinadi. */
+    for (const [f, h] of KEYIN) {
+      try {
+        if (old && oldMan[f] === h) {
+          const r = await old.match(f, { ignoreSearch: true });
+          if (r) await c.put(f, r);
+        }
+      } catch (err) {}
+    }
     const man = {};
-    for (const [f, h] of FILES) man[f] = h;
+    for (const [f, h] of FILES.concat(KEYIN)) man[f] = h;
     await c.put(MANIFEST, json(man));
     // Oldingi nusxalar audioni o'rnatishda yuklab olgan edi: o'sha fayllar audio keshiga ko'chadi —
     // o'quvchi ularni qayta yuklamaydi, kutubxonada «saqlangan» bo'lib ko'rinadi.
@@ -62,12 +76,40 @@ self.addEventListener("activate", (e) => {
     for (const k of await caches.keys())
       if (k !== CACHE && k !== AUDIO && k.startsWith("firdavs-")) await caches.delete(k);
     await self.clients.claim();
+    keyinYukla();          // kutmaymiz: ilova darrov ishlay boshlaydi
   })());
 });
+
+/* Fonda, bittalab: tarmoqni bo'g'masin va o'qishga xalaqit qilmasin.
+   Xato bo'lsa jim o'tadi — keyingi ochilishda yana urinadi (va kitob
+   ochilganda cacheFirst o'zi ham keshlab qo'yadi). */
+let keyinIsh = null;
+function keyinYukla() {
+  if (keyinIsh) return keyinIsh;
+  keyinIsh = (async () => {
+    try {
+      const c = await caches.open(CACHE);
+      let qoldi = 0;
+      for (const [f] of KEYIN) {
+        if (await c.match(f, { ignoreSearch: true })) continue;
+        qoldi++;
+        try { await c.add(f); } catch (err) {}
+        await new Promise((r) => setTimeout(r, 120));
+      }
+      /* hamma vaqt javob beramiz: ilova «fonda saqlanmoqda» deb qotib qolmasin */
+      xabarQil({ turi: "keyin-tugadi", soni: qoldi });
+    } catch (err) {} finally { keyinIsh = null; }
+  })();
+  return keyinIsh;
+}
+async function xabarQil(m) {
+  try { for (const cl of await self.clients.matchAll()) cl.postMessage(m); } catch (err) {}
+}
 
 self.addEventListener("message", (e) => {
   try { if (!e.source || new URL(e.source.url).origin !== location.origin) return; } catch (err) { return; }
   if (e.data === "SKIP_WAITING") self.skipWaiting();
+  else if (e.data === "KEYIN") e.waitUntil(keyinYukla());
   else if (e.data === "VERSION" && e.ports && e.ports[0]) e.ports[0].postMessage({ version: VERSION, built: BUILT });
 });
 
