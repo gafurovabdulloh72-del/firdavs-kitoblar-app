@@ -246,7 +246,10 @@
           matn: nom + " audiolari telefondan öçiriladi" + (hajm ? " va " + hajm + " joy böşaydi" : "") +
                 ". Internet bilan ularni yana eşitiş va qaytadan saqlaş mumkin." })
           .then(function (ha) { if (ha) ochir(slug); });
-      } else if (confirm(nom + " audiolari telefondan öçirilsinmi?")) ochir(slug);
+      }
+      /* FUI har doim oflayn.js dan oldin yuklanadi (index.html ham, kitob
+         sahifalari ham). Bo'lmasa — brauzerning confirm() oynasini
+         ko'rsatmaymiz (professional emas), o'chirishni ham qilmaymiz. */
     } else {
       delete xatolar[slug];
       saqla(slug).then(function (x) {
