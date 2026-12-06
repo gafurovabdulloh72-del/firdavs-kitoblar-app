@@ -285,3 +285,330 @@ html.kb-anim .pic-grid .kb-r:nth-child(6).kb-in { transition-delay: 0.16s; }
   .fk-nowplay::after { animation: none; opacity: 1; }
   .row, .pic-grid figure, .pic-grid svg.ic, .topnav a { transition: none; }
 }
+
+/* ============================================================
+   14 — Langar (anchor) ofseti
+   Yuqoridagi yopişqoq panellar sarlavhani yopib qölmasin.
+   --kb-anc ni reader.js ölçab qöyadi; bu yerda zaxira qiymat.
+   ============================================================ */
+:root { --kb-anc: 104px; }
+section[id],
+.sec-title[id],
+h2[id], h3[id], h4[id],
+[id^="dars-"], [id^="bob-"], [id^="qism-"] { scroll-margin-top: var(--kb-anc); }
+
+/* ============================================================
+   15 — QOIDA · dars sarlavhasi
+   ============================================================ */
+.dars-head {
+  border-top: 0 !important;
+  background: var(--kb-surf);
+  border: 1px solid var(--kb-brd);
+  border-radius: var(--kb-r);
+  box-shadow: var(--kb-sh);
+  padding: 16px 18px 15px !important;
+  margin: 4px 0 26px !important;
+}
+.dars-head .dars-no {
+  display: inline-flex; align-items: center;
+  font: 600 .74rem/1 Inter, system-ui, sans-serif;
+  letter-spacing: .07em; text-transform: uppercase;
+  color: var(--kb-acc);
+  background: var(--kb-a9);
+  border-radius: 999px; padding: 6px 12px; margin-bottom: 11px;
+}
+.dars-head .dh-row {
+  display: flex; flex-wrap: wrap; align-items: baseline;
+  justify-content: space-between; gap: 6px 16px;
+}
+.dars-head .dh-row h2 { margin: 0 !important; line-height: 1.22; }
+.dars-head .dars-title-ar { font-size: 1.22rem; line-height: 1.8; opacity: .92; }
+.dars-head .dars-goal {
+  margin: 12px 0 0 !important; padding-top: 11px;
+  border-top: 1px dashed var(--kb-brd);
+  font-size: .92rem; line-height: 1.62;
+}
+
+/* ============================================================
+   16 — QOIDA · bölim sarlavhasi (.sec-title)
+   Özbekça nom — asosiy, arabça — yordamçi. Oldin teskari edi.
+   ============================================================ */
+.sec-title {
+  margin: 34px 0 14px !important;
+  padding: 0 0 9px !important;
+  border-bottom: 0 !important;
+  position: relative;
+  align-items: flex-start !important; text-align: start !important;
+  gap: 3px !important;
+}
+.sec-title::after {
+  content: ""; position: absolute; inset-inline-start: 0; bottom: 0;
+  width: 46px; height: 3px; border-radius: 3px; background: var(--kb-acc);
+}
+.sec-title::before {
+  content: ""; position: absolute; inset-inline-start: 46px; bottom: 1px;
+  right: 0; left: 46px; height: 1px; background: var(--kb-brd);
+}
+.sec-title .su {
+  font: 700 1.14rem/1.3 Inter, system-ui, sans-serif;
+  letter-spacing: -.012em; color: var(--ink); text-transform: none;
+}
+.sec-title .sa {
+  font-size: 1.04rem !important; line-height: 1.85;
+  opacity: .72; font-weight: 400;
+}
+
+/* ============================================================
+   17 — QOIDA · mazmun kartalari
+   ============================================================ */
+.mini {
+  background: var(--kb-surf);
+  border: 1px solid var(--kb-brd);
+  border-radius: var(--kb-r);
+  box-shadow: var(--kb-sh);
+  padding: 14px 16px !important;
+  margin: 14px 0 !important;
+}
+.mini .mh {
+  display: flex; flex-wrap: wrap; align-items: baseline;
+  justify-content: space-between; gap: 4px 14px;
+  padding-bottom: 9px; margin-bottom: 10px;
+  border-bottom: 1px solid var(--kb-brd);
+}
+.mini .mh .muz { font: 700 1rem/1.3 Inter, system-ui, sans-serif; }
+.mini .mh .mar { font-size: 1.04rem; opacity: .8; }
+.mini > p:last-child { margin-bottom: 0; }
+
+.def-row {
+  background: var(--kb-a9) !important;
+  border: 1px solid var(--kb-a18);
+  border-radius: var(--kb-r);
+  padding: 11px 16px !important;
+  display: flex !important; flex-wrap: wrap;
+  align-items: baseline !important;
+  justify-content: space-between; gap: 4px 16px !important;
+  margin: 14px 0;
+}
+.def-row p { margin: 0 !important; font-weight: 600; }
+
+.num-grid { gap: 8px !important; margin: 14px 0 !important; }
+.num-grid .ni {
+  border: 1px solid var(--kb-brd) !important;
+  background: var(--kb-surf) !important;
+  border-radius: 12px !important;
+  padding: 10px 12px 11px !important;
+  align-items: center !important;
+  gap: 2px 9px !important;
+}
+.num-grid .ni .n {
+  flex: 0 0 auto; display: inline-flex;
+  align-items: center; justify-content: center;
+  width: 24px; height: 24px; border-radius: 8px;
+  background: var(--kb-a18); color: var(--kb-acc);
+  font: 700 .82rem/1 Inter, system-ui, sans-serif;
+}
+.num-grid .ni .niar { font-size: 1.06rem; line-height: 1.75; }
+.num-grid .ni .u { flex: 1 0 100%; font-size: .85rem; line-height: 1.5; opacity: .86; }
+
+.ex-grid { gap: 8px !important; margin: 13px 0 !important;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)) !important; }
+.ex-grid .t-ex {
+  background: var(--kb-surf) !important;
+  border: 1px solid var(--kb-brd);
+  border-radius: 12px !important;
+  padding: 9px 14px !important;
+  text-align: center; white-space: normal !important;
+  font-size: 1.1rem; line-height: 1.8;
+  margin-top: 0 !important;
+}
+
+/* ============================================================
+   18 — QOIDA · «noaniq → aniq» özgariş jadvali (.conv)
+   Zebra qatlami uni 1 ustunga tuşirib, bog'lanişni yöqotgan edi.
+   ============================================================ */
+.conv {
+  grid-template-columns: 1fr 66px 1fr !important;
+  gap: 0 !important; margin: 14px 0 !important;
+  align-items: stretch !important;
+  border: 1px solid var(--kb-brd); border-radius: var(--kb-r);
+  background: var(--kb-surf); box-shadow: var(--kb-sh); overflow: hidden;
+}
+.conv > * {
+  display: flex !important; flex-direction: column;
+  align-items: center; justify-content: center; gap: 2px;
+  padding: 11px 7px; text-align: center;
+  border-top: 1px solid var(--kb-brd);
+  background: none; border-radius: 0 !important;
+  min-width: 0; overflow-wrap: anywhere;
+}
+.conv > :nth-child(-n+3) {
+  border-top: 0; background: var(--kb-a9);
+  padding: 9px 6px;
+  border-bottom: 1px solid var(--kb-brd);
+}
+.conv .conv-h { font: 600 .86rem/1.3 Inter, system-ui, sans-serif; }
+.conv .conv-h .cha { font-size: .94rem; opacity: .68; font-weight: 400; }
+.conv .cell.to { background: var(--kb-a9); }
+.conv .cw { font-size: 1.26rem; line-height: 1.7; }
+.conv .cu { font-size: .79rem; line-height: 1.4; opacity: .78; }
+.conv .mid { font-size: .67rem; line-height: 1.3; gap: 1px; padding-inline: 3px; }
+.conv .op { font-size: .95rem; }
+.conv .ar-arrow { font-size: 1rem; opacity: .55; }
+
+/* ============================================================
+   19 — QOIDA · jadval va suhbat
+   ============================================================ */
+.table-scroll {
+  border: 1px solid var(--kb-brd); border-radius: var(--kb-r);
+  background: var(--kb-surf); box-shadow: var(--kb-sh);
+  margin: 14px 0; overflow-x: auto; -webkit-overflow-scrolling: touch;
+}
+.table-scroll .grid-table { margin: 0 !important; }
+.grid-table th { background: var(--kb-a9); }
+
+.dl {
+  background: var(--kb-surf);
+  border: 1px solid var(--kb-brd);
+  border-radius: 14px; box-shadow: var(--kb-sh);
+  padding: 10px 14px !important; margin: 7px 0 !important;
+}
+.dl.b { background: var(--kb-a9); }
+.dl .who { opacity: .72; }
+
+/* ============================================================
+   20 — DAFTAR · öquv rejasi jadvali (telefonda)
+   5 ustunli bosma jadval 414px ga sig'maydi: har vazifa — karta,
+   tagida «sana · tekşirdi · imzo» maydonçalari.
+   ============================================================ */
+.rj-group {
+  border-radius: 12px; overflow: hidden;
+  border-color: var(--kb-brd) !important;
+  margin-bottom: 9px !important;
+}
+@media (max-width: 620px) {
+  .rj-cols { display: none !important; }
+  .rj-group { display: block !important; }
+  .rj-les {
+    flex-basis: auto !important; width: 100%;
+    justify-content: flex-start !important;
+    border-inline-end: 0 !important;
+    border-bottom: 1px solid var(--kb-brd);
+    background: var(--kb-a9);
+    padding: 8px 13px !important; text-align: start !important;
+    font-size: .86rem !important;
+  }
+  .rj-rows { grid-template-columns: 1fr 1fr 1fr !important; }
+  .rj-task {
+    grid-column: 1 / -1; padding: 10px 13px 7px !important;
+    border-top: 1px solid var(--kb-brd) !important; min-height: 0 !important;
+  }
+  .rj-rows > .rj-task:first-child { border-top: 0 !important; }
+  .rj-hint { white-space: normal !important; display: block; margin: 2px 0 0 !important; }
+  .rj-hint::before { content: none !important; }
+  .rj-date, .rj-name, .rj-sign {
+    border-top: 0 !important; border-inline-start: 0 !important;
+    position: relative; min-height: 42px !important;
+    padding: 15px 7px 7px !important;
+  }
+  .rj-name, .rj-sign { border-inline-start: 1px solid var(--kb-brd) !important; }
+  .rj-date::before, .rj-name::before, .rj-sign::before {
+    position: absolute; top: 3px; inset-inline-start: 7px;
+    font: 600 .58rem/1 Inter, system-ui, sans-serif;
+    letter-spacing: .08em; text-transform: uppercase; opacity: .5;
+  }
+  .rj-date::before { content: "Sana"; }
+  .rj-name::before { content: "Tekşirdi"; }
+  .rj-sign::before { content: "Imzo"; }
+  .rj-date::after, .rj-name::after, .rj-sign::after {
+    content: ""; position: absolute; inset-inline: 7px; bottom: 7px; height: 2px;
+    background-image: radial-gradient(circle, currentColor .32px, transparent .55px);
+    background-size: 4px 2px; background-repeat: repeat-x; opacity: .35;
+  }
+}
+
+/* ============================================================
+   21 — DAFTAR · mundarija (muqova ostidagi I–VI röyxat)
+   cqi birliklari telefonda uni mayda qilib tuşirgan edi — px ga ötdi,
+   har qator barmoq bilan bosiladigan kartaga aylandi.
+   ============================================================ */
+.bc-ichi { container-type: normal; }
+.bc-list {
+  width: auto !important; gap: 8px !important;
+  margin: 18px 0 30px; max-width: 760px;
+  margin-inline: auto;
+}
+.bc-li {
+  gap: 13px !important;
+  padding: 13px 15px !important;
+  border-bottom: 0 !important;
+  border: 1px solid var(--kb-brd);
+  border-radius: 14px;
+  background: var(--kb-surf);
+  box-shadow: var(--kb-sh);
+  align-items: center !important;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .14s ease, border-color .14s ease;
+}
+.bc-li:active { transform: scale(.985); border-color: var(--kb-a32); }
+.bc-ln {
+  width: 28px !important; height: 28px; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 9px; background: var(--kb-a18);
+  font: 700 .76rem/1 Inter, system-ui, sans-serif !important;
+  letter-spacing: .04em !important; color: var(--kb-acc) !important;
+}
+.bc-lu {
+  font: 600 1rem/1.3 Inter, system-ui, sans-serif !important;
+  letter-spacing: -.01em;
+}
+.bc-la {
+  font-size: 1.08rem !important; line-height: 1.8;
+  opacity: .72; color: inherit !important;
+}
+
+/* ============================================================
+   22 — DAFTAR · bölim muqovasi (.sec-cover)
+   Arabça sarlavha ekranning yarmini egallagan edi; endi özbekça
+   nom asosiy, arabçasi ustida kiçik sarlavha bölib turadi.
+   ============================================================ */
+.sec-cover {
+  margin: 34px 0 4px !important;
+  padding: 16px 18px 15px;
+  border: 1px solid var(--kb-brd);
+  border-radius: var(--kb-r);
+  background: var(--kb-surf);
+  box-shadow: var(--kb-sh);
+}
+.sec-cover .cv-ar { font-size: 1.34rem !important; line-height: 1.85; opacity: .9; }
+.sec-cover .cv-sub { font-size: .92rem !important; line-height: 1.8; opacity: .62; }
+.sec-cover h2 {
+  font-size: 1.28rem !important;
+  margin: 9px 0 0 !important; padding-top: 10px;
+  border-top: 1px dashed var(--kb-brd);
+}
+.lug-note { margin: 10px 0 18px !important; line-height: 1.55; }
+
+/* ============================================================
+   23 — DAFTAR · husnixat va yozuv varaqlari
+   ============================================================ */
+.hx-head {
+  background: var(--kb-a9); border: 1px solid var(--kb-brd);
+  border-radius: 12px 12px 0 0; padding: 9px 14px !important;
+}
+.hx-box, .im-p { border-radius: 12px; border-color: var(--kb-brd) !important; }
+
+/* ============================================================
+   24 — DAFTAR · lug'at röyxati
+   ============================================================ */
+.lg-item {
+  border-radius: 10px; padding: 8px 11px !important;
+  border: 1px solid var(--kb-brd) !important;
+  background: var(--kb-surf) !important;
+}
+.lg-item .lg-n {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 21px; height: 21px; padding: 0 5px; border-radius: 7px;
+  background: var(--kb-a18); color: var(--kb-acc);
+  font: 700 .72rem/1 Inter, system-ui, sans-serif;
+}
+.lg-item .lg-ar { font-size: 1.1rem; line-height: 1.8; }

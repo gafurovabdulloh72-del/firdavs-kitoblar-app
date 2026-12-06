@@ -259,6 +259,17 @@
   }
   uyYangila();
 
+  /* langar ofseti: yopişqoq panellarning balandligini ölçab qöyamiz */
+  function ancYangila() {
+    var t = topbar ? topbar.getBoundingClientRect().height : 0;
+    var n = document.querySelector(".topnav");
+    var nh = 0;
+    if (n) { var cs = getComputedStyle(n); if (cs.position === "sticky") nh = n.getBoundingClientRect().height; }
+    root.style.setProperty("--kb-anc", Math.round(t + nh + 14) + "px");
+  }
+  ancYangila();
+  window.addEventListener("resize", ancYangila);
+
   xatHolat();
   var xatTimer;
   window.addEventListener("scroll", function () {
@@ -383,7 +394,7 @@
   (function () {
     if (!window.IntersectionObserver || !window.matchMedia) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    var SEL = ".row, .pic-grid figure, .words, .fig, .gtbl, .icon-grid figure";
+    var SEL = ".row, .pic-grid figure, .words, .fig, .gtbl, .icon-grid figure, .mini, .def-row, .num-grid .ni, .ex-grid .t-ex, .conv, .table-scroll, .dl, .bc-li, .sec-cover, .rj-group, .lg-item, .nv-box";
     var els = document.querySelectorAll(SEL);
     if (!els.length || els.length > 900) return;
     root.classList.add("kb-anim");
