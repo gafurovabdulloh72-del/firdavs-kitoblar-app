@@ -13,8 +13,10 @@ Oxirgi yangilanish: 2026-12-06
 | Audio kitob ichida, uzluksiz tinglash | tayyor |
 | Oflayn ishlash (PWA, service worker) | tayyor |
 | Yangi dizayn — ilova yuzi va uchala kitob | tayyor |
-| Hisob, kirish, bepul/pullik tarif | **demo** (serversiz) |
-| Video darslar | yo'q |
+| Hisob, kirish, video sotuvi | **demo** (serversiz) |
+| Daftarda yoziladigan maydonchalar | tayyor |
+| Video bo'limi, pleyer, admin paneli | tayyor |
+| Videoning o'zi (suratga olish) | yo'q |
 | Play Market / App Store | yo'q |
 | To'lov (Payme / Click) | yo'q |
 
@@ -105,20 +107,62 @@ kamida 1 ta arzon Android va 1 ta iPhone.
 
 ## 4. Video darslar
 
-Ilovada joy tayyor: dars ichida 5-qadam ("Video dars"), pullik
-tarifga bog'langan. Hozir bo'sh.
+**Ilovadagi tizim tayyor** (2026-12-06). Qolgani — videoning o'zini
+suratga olish.
 
-Hal qilinadigan savollar:
-1. **Qayerda turadi?** O'z serveringizda video saqlash qimmat.
-   Arzoni — YouTube (yashirin ro'yxat) yoki Vimeo. Lekin YouTube'da
-   "yashirin" degani himoyalangan degani emas.
-2. **Necha dars?** 88 ta dars × 10–15 daqiqa = 15–20 soat video.
-3. **Oflayn yuklab olish?** Audio kabi — lekin video 10–20 barobar
-   katta. 88 ta video ≈ 10–15 GB. Telefonga sig'maydi.
-   Yechim: faqat ko'rilayotgan darsni yuklash.
+### Nima ishlaydi
 
-**Tavsiya:** avval 5 ta dars uchun video qilib ko'ring, odamlar
-qanday qabul qilishini ko'ring, keyin qolganiga vaqt ajrating.
+- **Video bo'limi** (pastdagi 4-tugma) — uchta kitob, har birida
+  dars ro'yxati, qaysi biri ko'rilgani va necha foiz tugagani.
+- **Dars sahifasidagi 4-qadam** to'g'ridan-to'g'ri o'sha darsning
+  videosiga olib boradi.
+- **Har kitobda bitta bepul namuna dars** — sotib olmasdan ko'rsa
+  bo'ladi (hozir 1, 2, 3-kitobning 1-darsi).
+- Sotib olinmagan dars — qulf va narx; hali suratga olinmagan dars —
+  "tez kunda".
+- Ko'rilgan darslar belgilanadi, mp4 bo'lsa qayerda to'xtagani
+  eslanadi va 90% ko'rilsa o'zi "ko'rildi" bo'ladi.
+
+### Video qo'shish (admin panel)
+
+`#admin` → "Video darsliklar" bo'limi. Har dars uchun bitta maydon:
+
+| Nima qo'yiladi | Misol |
+|---|---|
+| YouTube havolasi | `https://youtu.be/AbC123xyz` |
+| YouTube havolasi (uzun) | `https://youtube.com/watch?v=AbC123xyz` |
+| Vimeo havolasi | `https://vimeo.com/123456789` |
+| To'g'ridan-to'g'ri fayl | `https://cdn.sayt.uz/1-dars.mp4` |
+
+Yonidagi kichik maydon — necha daqiqa. **N** tugmasi — shu darsni
+bepul namuna qiladi.
+
+Ikki tugma:
+- **"Shu qurilmada joriy qilish"** — faqat sizning brauzeringizda,
+  sinab ko'rish uchun.
+- **"video.json qilib yuklab olish"** — faylni olib, saytdagi
+  `app/video.json` o'rniga qo'yasiz. Shunda hamma ko'radi.
+
+Fayl `app/video.json` da. Yangi dars qo'shilsa `node tools/build.js`
+uni o'zi ro'yxatga qo'shadi, eskilariga tegmaydi.
+
+### Hal qilinmagan savollar
+
+1. **Qayerda turadi?** Hozir YouTube (yashirin ro'yxat) eng arzoni va
+   tizim shunga tayyor. Lekin "yashirin" degani himoyalangan degani
+   emas — havolani bilgan odam ko'raveradi. Haqiqiy himoya uchun
+   server kerak (1-bo'limga qarang): video qisqa muddatli imzolangan
+   havola bilan beriladi. Bunga Bunny Stream / Cloudflare Stream
+   kabi xizmatlar bor, oyiga ~$5 dan boshlanadi.
+2. **Necha dars?** 88 ta dars x 10-15 daqiqa = 15-20 soat video.
+3. **Oflayn yuklab olish?** Audio kabi — lekin video 10-20 barobar
+   katta. 88 ta video ~ 10-15 GB, telefonga sig'maydi. YouTube'da
+   umuman bo'lmaydi. mp4 ga o'tilsa — faqat ko'rilayotgan darsni
+   yuklash mumkin.
+
+**Tavsiya:** avval 1-kitobning 5 ta darsini suratga oling, namunasini
+bepul qo'ying, odamlar qanday qabul qilishini ko'ring — keyin
+qolganiga vaqt ajrating.
 
 ---
 

@@ -1,9 +1,9 @@
 /* Firdavs kitoblari — oflayn xizmatchi. tools/build.js hosil qiladi, qo'lda tahrirlanmaydi. */
-const VERSION = "e18b454bdf";
-const BUILT = "2026-12-06T14:03:49.700Z";
+const VERSION = "51e12b5b3f";
+const BUILT = "2026-12-06T14:19:29.629Z";
 const CACHE = "firdavs-" + VERSION;
 const FILES = [
- ["./","3383c04a42f6"],
+ ["./","00d19dbb1769"],
  ["./manifest.webmanifest","014ab731d98d"],
  ["./normativ.html","c2221ee3069f"],
  ["./app/books.json","e6c4e6da6fd9"],
@@ -15,6 +15,7 @@ const FILES = [
  ["./app/oflayn.json","e126333ecc1b"],
  ["./app/reader.css","5d09eb5857ac"],
  ["./app/reader.js","3aceabfd5d35"],
+ ["./app/video.json","f8228745e8d4"],
  ["./app/yoz.js","9dd84144197b"],
  ["./fonts/Inter-OFL.txt","cdd01b7e68db"],
  ["./fonts/amiri-J7aRnpd8CGxBHpUgtLMA7w.woff2","b53ce82485a1"],
@@ -198,6 +199,6 @@ self.addEventListener("fetch", (e) => {
   if (e.request.cache === "no-store") return;   // version.json kabi «doim jonli» so'rovlar keshlanmaydi
   if (/\/audio\/.+\.mp3$/.test(url.pathname)) { e.respondWith(audio(e.request)); return; }
   // ro'yxatlar (kitoblar, audio indeksi): avval tarmoq — yangi kitob/audio darrov ko'rinsin, oflayn bo'lsa kesh
-  if (/\/(app\/books\.json|audio\/[^/]+\/index\.json)$/.test(url.pathname)) { e.respondWith(networkFirst(e.request)); return; }
+  if (/\/(app\/(books|narx|video)\.json|audio\/[^/]+\/index\.json)$/.test(url.pathname)) { e.respondWith(networkFirst(e.request)); return; }
   e.respondWith(e.request.mode === "navigate" ? networkFirst(e.request) : cacheFirst(e.request));
 });

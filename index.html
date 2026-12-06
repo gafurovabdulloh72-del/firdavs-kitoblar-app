@@ -266,6 +266,130 @@ a{color:inherit;text-decoration:none}
 .kb .unit .big{border-radius:var(--r2)}
 .kb .unit:has(.ofl:not([hidden])) .big{border-radius:var(--r2) var(--r2) 0 0}
 
+/* ---- video darsliklar ---- */
+.vk{
+  display:flex;align-items:center;gap:15px;width:100%;margin-bottom:11px;
+  padding:14px 16px;border-radius:var(--r2);
+  background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);
+  transition:border-color .16s,transform .12s;
+}
+.vk:active{transform:scale(.988);border-color:var(--audio)}
+.vk.on{border-color:color-mix(in srgb,var(--audio) 45%,var(--line))}
+.vk .bi{
+  flex:none;width:3.4rem;height:4.8rem;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--audio-s);color:var(--audio);
+}
+.vk .bi svg{width:1.6rem;height:1.6rem;stroke-width:2}
+.vk .vx{flex:1;min-width:0}
+.vk .vx b{display:block;font-size:1.05rem;font-weight:700;line-height:1.3}
+.vk .vx .s{display:block;font-size:.85rem;color:var(--mut);margin-top:3px;line-height:1.4}
+.vk .chev{flex:none;width:1.25rem;height:1.25rem;color:var(--mut)}
+.vp{display:block;height:4px;border-radius:99px;background:var(--sunk);margin:8px 0 5px;overflow:hidden}
+.vp span{display:block;height:100%;background:var(--audio)}
+.vb{
+  display:inline-block;margin-top:7px;padding:3px 10px;border-radius:999px;
+  background:var(--audio-s);color:var(--audio);font-size:.8rem;font-weight:700;
+}
+.vk.on .vb{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+
+.vsot{
+  display:flex;align-items:center;gap:13px;flex-wrap:wrap;
+  margin:0 0 16px;padding:14px 16px;border-radius:var(--r2);
+  background:var(--audio-s);border:1px solid color-mix(in srgb,var(--audio) 28%,transparent);
+}
+.vsot>div{flex:1;min-width:150px}
+.vsot b{display:block;font-size:.98rem;font-weight:700}
+.vsot span{display:block;font-size:.84rem;color:var(--mut);margin-top:2px;line-height:1.45}
+.vsot .btn{flex:none;width:auto;margin:0;padding:11px 18px}
+
+.vlist{display:flex;flex-direction:column;gap:7px}
+.vrow{
+  display:flex;align-items:center;gap:12px;padding:12px 14px;
+  border-radius:var(--r2);background:var(--card);border:1px solid var(--line);
+  transition:border-color .16s,transform .12s;
+}
+.vrow:active{transform:scale(.99);border-color:var(--audio)}
+.vrow.oft{opacity:.62}
+.vrow .vn{
+  flex:none;width:2rem;height:2rem;border-radius:50%;background:var(--sunk);color:var(--mut);
+  display:flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:700;
+}
+.vrow.kor .vn{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.vrow .vx{flex:1;min-width:0}
+.vrow .vx b{display:block;font-size:.98rem;font-weight:650;line-height:1.35;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vrow .vx .s{display:block;font-size:.8rem;color:var(--mut);margin-top:2px}
+.vrow .vs{
+  flex:none;width:2rem;height:2rem;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--mut);font-size:.95rem;font-weight:700;
+}
+.vrow .vs.pl{background:var(--audio-s);color:var(--audio)}
+.vrow .vs.pl svg{width:1.05rem;height:1.05rem;fill:currentColor;stroke:none}
+.vrow .vs.ok{color:var(--ok);font-size:1.1rem}
+.vrow .lk{flex:none;width:1.3rem;height:1.3rem;color:var(--mut)}
+.vbep{
+  flex:none;padding:3px 9px;border-radius:999px;font-size:.72rem;font-weight:700;
+  background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok);
+}
+
+.vfr{
+  position:relative;margin:14px 0 0;border-radius:var(--r2);overflow:hidden;
+  background:#000;aspect-ratio:16/9;
+}
+.vfr iframe,.vfr video{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.vfr.hol{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;
+  aspect-ratio:auto;min-height:11rem;padding:26px 20px;text-align:center;
+  background:var(--sunk);border:1px solid var(--line);
+}
+.vfr.hol .bi{
+  width:3.2rem;height:3.2rem;border-radius:16px;display:flex;align-items:center;justify-content:center;
+  background:var(--card);color:var(--mut);
+}
+.vfr.hol .bi svg{width:1.6rem;height:1.6rem;stroke-width:2}
+.vfr.hol b{font-size:1.02rem;font-weight:700}
+.vfr.hol span:not(.bi){font-size:.88rem;color:var(--mut);line-height:1.55;max-width:30rem}
+.vfr.hol .btn{width:auto;margin-top:6px;padding:12px 22px}
+.vfr.hol.qulf .bi{background:var(--audio-s);color:var(--audio)}
+.vizoh{margin:-8px 0 14px;padding:0 2px;font-size:.92rem;color:var(--mut);line-height:1.6}
+.vact{display:flex;gap:9px;flex-wrap:wrap}
+.vact .btn{flex:1;min-width:9rem;margin:0;text-align:center}
+.vfr.hol .vnam{margin-top:2px;font-size:.86rem;font-weight:600;color:var(--audio);text-decoration:underline}
+.jump a{
+  flex:1;padding:11px 6px;border-radius:999px;text-align:center;
+  border:1px solid var(--line);background:var(--card);color:var(--ink);
+  font-size:.86rem;font-weight:600;
+}
+.jump a:active{background:var(--sunk)}
+.big.k-video.kor .bi{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+
+/* ---- admin: video röyxati ---- */
+.adv{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
+.avr{padding:8px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.avr.on{border-color:color-mix(in srgb,var(--audio) 45%,var(--line));background:var(--audio-s)}
+.avt{display:flex;align-items:center;gap:7px}
+.avr .an{
+  flex:none;width:1.75rem;height:1.75rem;border-radius:50%;background:var(--sunk);color:var(--mut);
+  display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;
+}
+.avr.on .an{background:var(--card);color:var(--audio)}
+.avr input{
+  min-width:0;padding:8px 10px;border-radius:9px;font-size:.86rem;
+  border:1px solid var(--line);background:var(--paper);color:var(--ink);
+}
+.avr input:focus{outline:2px solid var(--brand);outline-offset:-1px}
+.avt>input:not(.avm){flex:1}
+.avr .avm{flex:none;width:3.4rem;text-align:center}
+.avr .avn{display:block;width:100%;margin-top:6px;font-size:.8rem}
+.avb{
+  flex:none;width:2rem;height:2rem;border-radius:50%;cursor:pointer;
+  border:1px solid var(--line);background:var(--paper);color:var(--mut);
+  font-size:.78rem;font-weight:800;
+}
+.avb.on{background:var(--ok);border-color:var(--ok);color:#fff}
+
 /* ---- qidiruv ---- */
 .qbox{position:relative;margin:16px 0 4px}
 .qbox input{
@@ -584,6 +708,7 @@ a{color:inherit;text-decoration:none}
   };
   var BOSQ=[{n:1,nom:"1-kitob"},{n:2,nom:"2-kitob"},{n:3,nom:"3-kitob"}];
   var books=[], mund={}, audioN={}, DARS=null;
+  var vKitob=null, vDars=null;   /* video: qaysi kitob / qaysi dars oçiq */
   /* kitob muqovasi — rasm topilmasa arabça raqam qoladi */
   function muqova(b){
     return '<span class="mq"><img src="icons/muqova/'+esc(b.slug)+'.webp" alt="" loading="lazy" '+
@@ -659,6 +784,7 @@ a{color:inherit;text-decoration:none}
     chiq: '<svg viewBox="0 0 24 24"><path d="M14.5 4.5h3.2A1.8 1.8 0 0 1 19.5 6.3v11.4a1.8 1.8 0 0 1-1.8 1.8h-3.2"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h9"/></svg>',
     kalit: '<svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9"/><path d="M17.5 12v3.5"/><path d="M20.5 12v2.5"/></svg>',
     video: '<svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="13" height="13" rx="2.6"/><path d="M15.5 10.5l6-3.2v9.4l-6-3.2z"/></svg>',
+    oynat: '<svg viewBox="0 0 24 24"><path d="M8 5.5l11 6.5-11 6.5z"/></svg>',
     yoq: '<svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>'
   };
   var LOCK = '<span class="lk">' + ic2.qulf + "</span>";
@@ -677,6 +803,79 @@ a{color:inherit;text-decoration:none}
     old.parentNode.replaceChild(d.firstChild, old);
   }
   function som(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so'm"; }
+
+  /* ================= VIDEO DARSLIKLAR =================
+     Röyxat app/video.json da. Admin panelidan tahrirlanadi,
+     özgartirilgani şu qurilmada firdavs:videolar da turadi —
+     fayldagi nusxa yangiroq bölsa, fayl ustun keladi. */
+  var VKEY="firdavs:videolar", VKOR="firdavs:kor", VPOS="firdavs:vpos";
+  var VID={versiya:0,darslar:{}};
+  function vidYukla(){
+    var mah=jget(VKEY,null);
+    return fetch("app/video.json",{cache:"no-cache"}).then(function(r){return r.json()})
+      .then(function(j){
+        VID=(mah&&(mah.versiya||0)>=(j.versiya||0))?mah:j;
+      }).catch(function(){ if(mah) VID=mah; });
+  }
+  function vid(juz,n){ return (VID.darslar||{})[juz+"-"+n]||null; }
+  function vidBor(v){ return !!(v&&v.turi&&v.id); }
+  /* bu kitobning (bosqiçning) video darslari — darslar tartibida */
+  function vidRoyxat(bosq){
+    return darslar().filter(function(d){ return d.bosq===bosq; });
+  }
+  function korilgan(){ return jget(VKOR,null)||{}; }
+  function korBelgi(juz,n,on){
+    var k=korilgan(), key=juz+"-"+n;
+    if(on) k[key]=Date.now(); else delete k[key];
+    try{localStorage.setItem(VKOR,JSON.stringify(k))}catch(e){}
+  }
+  function korildimi(juz,n){ return !!korilgan()[juz+"-"+n]; }
+  function korSoni(bosq){
+    var k=korilgan(), c=0;
+    vidRoyxat(bosq).forEach(function(d){ if(k[d.juz+"-"+d.n]) c++; });
+    return c;
+  }
+  function tayyorSoni(bosq){
+    var c=0;
+    vidRoyxat(bosq).forEach(function(d){ if(vidBor(vid(d.juz,d.n))) c++; });
+    return c;
+  }
+  /* bu darsni körişga ruxsat bormi: namuna dars — hammaga, qolgani — sotib olganga */
+  function vidOchiq(juz,n){
+    var v=vid(juz,n);
+    if(!v) return false;
+    return !!v.bepul||F.videoOchiqJuz(juz);
+  }
+  function daq(sek){
+    sek=Math.round(sek||0);
+    if(!sek) return "";
+    var m=Math.round(sek/60);
+    return m<1?"1 daqiqadan kam":m+" daqiqa";
+  }
+  function vaqtQ(sek){
+    sek=Math.round(sek||0); if(!sek) return "";
+    var m=Math.floor(sek/60), c=sek%60;
+    return m+":"+(c<10?"0":"")+c;
+  }
+  /* havoladan YouTube/Vimeo kodini ajratib olamiz */
+  function manbaOqi(x){
+    x=String(x||"").trim();
+    if(!x) return {turi:"",id:""};
+    var m=/(?:youtube\.com\/(?:watch\?v=|embed\/|live\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/.exec(x);
+    if(m) return {turi:"youtube",id:m[1]};
+    m=/vimeo\.com\/(?:video\/)?(\d{6,})/.exec(x);
+    if(m) return {turi:"vimeo",id:m[1]};
+    if(/^[A-Za-z0-9_-]{8,14}$/.test(x)) return {turi:"youtube",id:x};
+    if(/^\d{6,}$/.test(x)) return {turi:"vimeo",id:x};
+    if(/\.(mp4|m4v|webm|mov)(\?|$)/i.test(x)) return {turi:"mp4",id:x};
+    return {turi:"mp4",id:x};
+  }
+  function manbaHavola(v){
+    if(!vidBor(v)) return "";
+    if(v.turi==="youtube") return "https://youtu.be/"+v.id;
+    if(v.turi==="vimeo") return "https://vimeo.com/"+v.id;
+    return v.id;
+  }
   function sana(iso) {
     if (!iso) return "";
     var d = new Date(iso);
@@ -803,9 +1002,9 @@ a{color:inherit;text-decoration:none}
   /* ---------- 8. VIDEO DARSLIKLAR (sotuv) ---------- */
   function renderTarif(){
     var u=F.foydalanuvchi(), n=F.narxlar(), h="";
-    h+='<button class="back" type="button" data-yol="hisob">'+ic.orqa+"Hisob</button>";
+    h+='<button class="back" type="button" data-yol="video">'+ic.orqa+"Video</button>";
     h+='<div class="dh"><div class="r"><b>Video darsliklar</b></div>'+
-       '<span class="s">Her kitob alohida · bir marta tölanadi</span></div>';
+       '<span class="s">Her kitob alohida · bir marta tölanadi, oylik töv yöq</span></div>';
     h+='<div id="xab"></div>';
     h+='<div class="msg o" style="margin-bottom:16px">Kitoblarning hammasi — matn, ustoz öqişi, '+
        "qoida şarhi va daftar — <b>bepul</b>. Faqat video darsliklar sotiladi.</div>";
@@ -827,12 +1026,13 @@ a{color:inherit;text-decoration:none}
     (n.mahsulotlar||[]).forEach(function(m){ h+=kart(m,false); });
     if(n.toplam) h+='<p class="sh">Yoki birdaniga</p>'+kart(n.toplam,true);
     h+='<p class="pz">Hozir töv tizimi ulanmagan — tugma demo tariqasida darslikni oçadi. '+
-       "Sotib olingan darslik muddatsiz qoladi, oylik töv yöq.</p>";
+       "Sotib olingan darslik muddatsiz qoladi, oylik töv yöq. "+
+       'Her kitobda bitta <b>bepul namuna dars</b> bor — <a href="#video">Video</a> bölimidan körib körişingiz mumkin.</p>';
     return h;
   }
 
   /* ---------- 9. ADMIN PANELI ---------- */
-  var adminNusxa=null;
+  var adminNusxa=null, adminVideo=null, adVKitob=1;
   function renderAdmin(){
     if(!F.adminmi()) return '<button class="back" type="button" data-yol="hisob">'+ic.orqa+
       "Hisob</button><p class=\"bosh\">Bu sahifa faqat administrator uçun.</p>";
@@ -877,6 +1077,41 @@ a{color:inherit;text-decoration:none}
        "Hamma odam körişi uçun: yuklab olingan <b>narx.json</b> ni saytdagi "+
        "<b>app/narx.json</b> örniga qöying.</p>";
 
+    /* --- video darsliklar --- */
+    var V=adminVideo||JSON.parse(JSON.stringify(VID));
+    adminVideo=V;
+    h+='<p class="sh">Video darsliklar · nusxa '+(V.versiya||0)+"</p>";
+    h+='<p class="pz" style="margin-top:-4px">Her darsga havola qöying: YouTube '+
+       "(<b>youtu.be/XXXX</b> yoki <b>youtube.com/watch?v=XXXX</b>), Vimeo havolasi yoki "+
+       "<b>.mp4</b> manzili. Böş qoldirilsa — «tez kunda». «N» tugmasi darsni bepul namuna qiladi.</p>";
+    h+='<div class="adr" style="margin-bottom:10px">'+BOSQ.map(function(B){
+         return '<button type="button" class="adb'+(adVKitob===B.n?" on":"")+
+                '" data-avkitob="'+B.n+'">'+esc(B.nom)+"</button>";
+       }).join("")+"</div>";
+    var VL=vidRoyxat(adVKitob), toldi=0;
+    h+='<div class="adv">';
+    VL.forEach(function(d){
+      var key=d.juz+"-"+d.n, v=(V.darslar||{})[key]||{};
+      if(v.id) toldi++;
+      h+='<div class="avr'+(v.id?" on":"")+'"><div class="avt">'+
+         '<span class="an">'+d.n+"</span>"+
+         '<input type="text" placeholder="havola yoki video kodi" value="'+
+           esc(v.id?manbaHavola(v):"")+'" data-av="'+key+'.manba" spellcheck="false" autocomplete="off">'+
+         '<input type="text" class="avm" inputmode="numeric" placeholder="daq" value="'+
+           (v.vaqt?Math.round(v.vaqt/60):"")+'" data-av="'+key+'.vaqt">'+
+         '<button type="button" class="avb'+(v.bepul?" on":"")+'" data-avbepul="'+key+
+           '" title="Bepul namuna">N</button></div>'+
+         '<input type="text" class="avn" placeholder="darsning nomi (ixtiyoriy)" value="'+
+           esc(v.nom||"")+'" data-av="'+key+'.nom" autocomplete="off"></div>';
+    });
+    h+="</div>";
+    h+='<p class="pz">'+esc(BOSQ[adVKitob-1].nom)+": "+VL.length+" dars, "+toldi+" tasida video bor.</p>";
+    h+='<button class="btn" data-avsaqla="1" type="button">Videolarni şu qurilmada joriy qiliş</button>';
+    h+='<button class="btn sec" data-avyukla="1" type="button" style="margin-top:9px">'+
+       "video.json qilib yuklab oliş</button>";
+    h+='<button class="btn dan" data-avtikla="1" type="button" style="margin-top:9px">'+
+       "Fayldagi asl röyxatga qaytiş</button>";
+
     h+='<p class="sh">Hisoblar (şu qurilmada)</p>';
     var hh=[]; try{ hh=Object.entries(JSON.parse(localStorage.getItem("firdavs:hisoblar")||"{}")); }catch(e){}
     h+='<div class="adt">'+hh.map(function(x){
@@ -886,6 +1121,17 @@ a{color:inherit;text-decoration:none}
         '<span class="c">'+(v.rol==="admin"?"admin · ":"")+(ol.length?ol.join(", "):"—")+"</span></div>";
     }).join("")+"</div>";
     return h;
+  }
+
+  /* video röyxatidagi bitta maydonni yoziş: «1-3.manba» / «1-3.vaqt» / «1-3.nom» */
+  function avYoz(yol,qiymat){
+    var p=yol.split("."), key=p[0], maydon=p[1];
+    if(!adminVideo.darslar) adminVideo.darslar={};
+    var v=adminVideo.darslar[key]||(adminVideo.darslar[key]={bosq:+key.split("-")[0]<=2?+key.split("-")[0]:3,
+                                                             nom:"",turi:"",id:"",vaqt:0,bepul:false});
+    if(maydon==="manba"){ var r=manbaOqi(qiymat); v.turi=r.turi; v.id=r.id; }
+    else if(maydon==="vaqt"){ v.vaqt=Math.round((parseInt(String(qiymat).replace(/\D/g,""),10)||0)*60); }
+    else v.nom=qiymat;
   }
 
   function adYoz(yol,qiymat){
@@ -960,6 +1206,13 @@ a{color:inherit;text-decoration:none}
         var yol = i.getAttribute("data-ad");
         adYoz(yol, i.type === "number" ? (parseInt(i.value, 10) || 0) : i.value);
       });
+      m.addEventListener("input", function (e) {
+        var i = e.target.closest ? e.target.closest("[data-av]") : null;
+        if (!i) return;
+        avYoz(i.getAttribute("data-av"), i.value);
+        var r = i.closest(".avr");
+        if (r) r.className = "avr" + (adminVideo.darslar[i.getAttribute("data-av").split(".")[0]].id ? " on" : "");
+      });
     }
     if ((f = el("frmKir"))) f.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -991,7 +1244,8 @@ a{color:inherit;text-decoration:none}
     });
   }
 
-  var TABS=[["darslar","Darslar",ic.dars],["kitoblar","Kitoblar",ic.kitob],["qidiruv","Qidiruv",ic.qid]];
+  var TABS=[["darslar","Darslar",ic.dars],["kitoblar","Kitoblar",ic.kitob],
+            ["video","Video",ic2.video],["qidiruv","Qidiruv",ic.qid]];
   var tab="darslar", darsOchiq=null;   // {juz,n}
 
   function renderTabs(){
@@ -1073,14 +1327,19 @@ a{color:inherit;text-decoration:none}
                          "Qoidasini örganiş","Özbekça şarh va misollar");
     if(mund["daftar-"+d.juz]) h+=qadam("kitob/daftar-"+d.juz+".html","k-daftar",ic.yoz,
                                        "Daftarda maşq qiliş","Reja, maşq, luğat va imlo");
-    var vOch=F.videoOchiqJuz(d.juz), vM=F.mahsulot("video-"+d.bosq), vTay=vM&&vM.holat==="tayyor";
+    var vV=vid(d.juz,d.n), vTayyor=vidBor(vV), vOch=vidOchiq(d.juz,d.n);
+    var vM=F.mahsulot("video-"+d.bosq), vSot=vM&&vM.holat==="tayyor", vK=korildimi(d.juz,d.n);
+    var vIzoh = !vTayyor ? "Tayyorlanmoqda — matn va audio hozirdan bepul"
+              : !vOch    ? (vSot?("Sotib oliş · "+som(vM.narx)):"Tayyorlanmoqda")
+              : (vV.vaqt?daq(vV.vaqt):"Ustoz bilan video şarh")+
+                (vV.bepul?" · bepul namuna":"")+(vK?" · körildi":"");
     h+='<div class="step"><span class="no">'+(i++)+"</span>"+
-       '<button class="big k-video'+(vOch?"":" lock")+'" type="button" data-video="'+d.bosq+'">'+
+       '<a class="big k-video'+(vTayyor&&vOch?"":" lock")+(vK?" kor":"")+
+       '" href="#kor-'+d.juz+"-"+d.n+'">'+
        '<span class="bi">'+ic2.video+"</span>"+
        '<span class="bx"><span class="t">Video darslik</span><span class="s">'+
-       (vOch?"Sizda bor — tez kunda qöşiladi"
-            :vTay?("Sotib oliş · "+som(vM.narx)):"Tayyorlanmoqda")+"</span></span>"+
-       (vOch?CHEV:LOCK)+"</button></div>";
+       esc(vIzoh)+"</span></span>"+
+       (vTayyor&&vOch?CHEV:LOCK)+"</a></div>";
     h+="</div>";
     var L=darslar(), idx=-1;
     for(var k=0;k<L.length;k++) if(L[k]===d) idx=k;
@@ -1089,6 +1348,152 @@ a{color:inherit;text-decoration:none}
       h+='<div class="jump" style="margin-top:22px">';
       if(oldin) h+='<button type="button" data-dars="'+oldin.juz+"-"+oldin.n+'">‹ '+oldin.n+"-dars</button>";
       if(keyin) h+='<button type="button" data-dars="'+keyin.juz+"-"+keyin.n+'">'+keyin.n+"-dars ›</button>";
+      h+="</div>";
+    }
+    return h;
+  }
+
+  /* ---------- 1b. VIDEO DARSLIKLAR ---------- */
+  function renderVideoHub(){
+    var h='<div class="dh"><div class="r"><b>Video darsliklar</b></div>'+
+      '<span class="s">Ustoz bilan — her darsning video şarhi</span></div>';
+    h+='<div class="msg o" style="margin-bottom:16px">Kitob matni, ustoz öqişi, qoida şarhi '+
+       "va daftar — <b>bepul</b>. Video darsliklar her kitob uçun alohida sotiladi, bir marta tölanadi.</div>";
+    BOSQ.forEach(function(B){
+      var bq=B.n, L=vidRoyxat(bq), tay=tayyorSoni(bq), kor=korSoni(bq);
+      var bor=F.videoOchiq(bq), m=F.mahsulot("video-"+bq);
+      var kitob=bySlug("madina-"+(bq===3?3:bq));
+      var pct=L.length?Math.round(kor/L.length*100):0;
+      h+='<a class="vk'+(bor?" on":"")+'" href="#video-'+bq+'">'+
+         (kitob?muqova(kitob):'<span class="bi">'+ic2.video+"</span>")+
+         '<span class="vx"><b>'+esc(B.nom)+" video darsliklari</b>"+
+         '<span class="s">'+L.length+" dars · "+
+         (tay?tay+" tasi tayyor":"hali suratga olinmagan")+"</span>"+
+         (kor?'<span class="vp"><span style="width:'+pct+'%"></span></span>'+
+              '<span class="s">'+kor+"/"+L.length+" körildi</span>":"")+
+         '<span class="vb">'+(bor?"✓ Sizda bor":m&&m.holat==="tayyor"?som(m.narx):"Tayyorlanmoqda")+"</span>"+
+         "</span>"+CHEV+"</a>";
+    });
+    h+='<p class="pz">Bitta namuna dars her kitobda bepul — sotib olmasdan körib körişingiz mumkin.</p>';
+    return h;
+  }
+
+  /* mp4 pleyer: qayerda töxtagani eslanadi, 90% körilsa özi belgilanadi */
+  function vPlyr(){
+    var p=el("vply"); if(!p||!vDars) return;
+    var key=VPOS+":"+vDars.juz+"-"+vDars.n, j=vDars.juz, n=vDars.n, oxir=0;
+    var t=+get(key)||0;
+    if(t>5) p.addEventListener("loadedmetadata",function(){
+      if(isFinite(p.duration)&&t<p.duration-10) p.currentTime=t;
+    },{once:true});
+    p.addEventListener("timeupdate",function(){
+      var c=p.currentTime||0;
+      if(Math.abs(c-oxir)<4) return;
+      oxir=c; try{localStorage.setItem(key,String(Math.floor(c)))}catch(e){}
+      if(isFinite(p.duration)&&p.duration>0&&c/p.duration>=0.9&&!korildimi(j,n)){ korBelgi(j,n,1); chiz(); }
+    });
+    p.addEventListener("ended",function(){ if(!korildimi(j,n)){ korBelgi(j,n,1); chiz(); } });
+  }
+
+  function renderVideoKitob(bq){
+    var B=BOSQ[bq-1]; if(!B) return '<p class="bosh">Bunday kitob yöq.</p>';
+    var L=vidRoyxat(bq), bor=F.videoOchiq(bq), m=F.mahsulot("video-"+bq), kor=korSoni(bq);
+    var h='<button class="back" type="button" data-yol="video">'+ic.orqa+"Video</button>"+
+      '<div class="dh"><div class="r"><b>'+esc(B.nom)+" videolari</b></div>"+
+      '<span class="s">'+L.length+" dars"+(kor?" · "+kor+" tasi körildi":"")+
+      (bor?" · sizda bor":"")+"</span></div>";
+    h+='<div id="xab"></div>';
+    if(!bor&&m){
+      h+='<div class="vsot"><div><b>'+esc(m.nom)+"</b><span>"+
+         (m.holat==="tayyor"?esc(m.izoh||""):"Tayyorlanmoqda — tayyor bölgaç oçiladi")+"</span></div>"+
+         (m.holat==="tayyor"
+            ? '<button class="btn" type="button" data-yol="tarif">'+som(m.narx)+" · Sotib oliş</button>"
+            : '<button class="btn sec" type="button" disabled>Tez kunda</button>')+"</div>";
+    }
+    h+='<div class="vlist">';
+    L.forEach(function(d){
+      var v=vid(d.juz,d.n), tayyor=vidBor(v), ochiq=vidOchiq(d.juz,d.n), k=korildimi(d.juz,d.n);
+      var holat = !tayyor ? "Tez kunda"
+                : !ochiq  ? "Sotib olinmagan"
+                : (v.vaqt?daq(v.vaqt):"Video dars")+(k?" · körildi":"");
+      h+='<a class="vrow'+(k?" kor":"")+(tayyor&&ochiq?"":" oft")+'" href="#kor-'+d.juz+"-"+d.n+'">'+
+         '<span class="vn">'+d.n+"</span>"+
+         '<span class="vx"><b>'+d.n+"-dars"+
+         (v&&v.nom?" · "+esc(v.nom):"")+"</b>"+
+         '<span class="s">'+esc(holat)+"</span></span>"+
+         (!tayyor?'<span class="vs">—</span>'
+          :!ochiq?LOCK
+          :k?'<span class="vs ok">✓</span>':'<span class="vs pl">'+ic2.oynat+"</span>")+
+         (v&&v.bepul&&!bor?'<span class="vbep">namuna</span>':"")+"</a>";
+    });
+    h+="</div>";
+    return h;
+  }
+
+  function pleyer(v,nom){
+    var t=esc(nom||"Video dars");
+    if(v.turi==="youtube")
+      return '<div class="vfr"><iframe src="https://www.youtube-nocookie.com/embed/'+
+        encodeURIComponent(v.id)+'?rel=0&amp;modestbranding=1&amp;playsinline=1" title="'+t+
+        '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" '+
+        'allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
+    if(v.turi==="vimeo")
+      return '<div class="vfr"><iframe src="https://player.vimeo.com/video/'+
+        encodeURIComponent(v.id)+'?title=0&amp;byline=0&amp;portrait=0" title="'+t+
+        '" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>';
+    return '<div class="vfr"><video id="vply" controls playsinline preload="metadata" '+
+      'src="'+esc(v.id)+'"></video></div>';
+  }
+
+  function renderKor(juz,n){
+    var d=darsTop(juz,n);
+    if(!d) return '<p class="bosh">Bu dars topilmadi.</p>';
+    var v=vid(juz,n), bq=d.bosq, m=F.mahsulot("video-"+bq);
+    var tayyor=vidBor(v), ochiq=vidOchiq(juz,n), k=korildimi(juz,n);
+    var h='<button class="back" type="button" data-yol="video-'+bq+'">'+ic.orqa+
+      esc(BOSQ[bq-1].nom)+" videolari</button>";
+
+    if(tayyor&&ochiq) h+=pleyer(v,n+"-dars video darsligi");
+    else if(!tayyor)
+      h+='<div class="vfr hol"><span class="bi">'+ic2.video+"</span>"+
+         "<b>Hali suratga olinmagan</b><span>Bu darsning videosi tayyor bölgaç şu yerda paydo böladi. "+
+         "Dars matni, ustoz öqişi va qoida şarhi hozirdan bepul oçiq.</span></div>";
+    else
+      h+='<div class="vfr hol qulf"><span class="bi">'+ic2.qulf+"</span>"+
+         "<b>Bu video darslik sotib olinmagan</b><span>"+esc(BOSQ[bq-1].nom)+
+         " videolari bir marta tölanadi va muddatsiz qoladi.</span>"+
+         (m&&m.holat==="tayyor"
+            ? '<button class="btn" type="button" data-yol="tarif">'+som(m.narx)+" · Sotib oliş</button>"
+            : '<button class="btn sec" type="button" disabled>Tayyorlanmoqda</button>')+
+         (function(){
+            var nm=null;
+            vidRoyxat(bq).forEach(function(x){
+              var xv=vid(x.juz,x.n);
+              if(!nm&&xv&&xv.bepul&&vidBor(xv)&&!(x.juz===juz&&x.n===n)) nm=x;
+            });
+            return nm?'<a class="vnam" href="#kor-'+nm.juz+"-"+nm.n+'">Bepul namuna darsni köriş ('+
+                      nm.n+"-dars)</a>":"";
+          })()+"</div>";
+
+    h+='<div class="dh" style="margin-top:16px"><div class="r"><b>'+n+"-dars</b>"+
+       (d.ar?'<span class="a">'+esc(d.ar)+"</span>":"")+"</div>"+
+       '<span class="s">'+esc(BOSQ[bq-1].nom)+" · video darslik"+
+       (v&&v.vaqt?" · "+daq(v.vaqt):"")+(v&&v.bepul?" · bepul namuna":"")+"</span></div>";
+    if(v&&v.nom) h+='<p class="vizoh">'+esc(v.nom)+"</p>";
+
+    h+='<div class="vact">';
+    if(tayyor&&ochiq)
+      h+='<button class="btn '+(k?"sec":"")+'" type="button" data-kordi="'+juz+"-"+n+'">'+
+         (k?"✓ Körilgan — belgini oliş":"Körildi deb belgilaş")+"</button>";
+    h+='<a class="btn sec" href="#dars-'+juz+"-"+n+'">Darsga ötiş</a></div>';
+
+    var L=vidRoyxat(bq), idx=-1;
+    for(var i=0;i<L.length;i++) if(L[i].juz===juz&&L[i].n===n) idx=i;
+    var o=idx>0?L[idx-1]:null, y=idx>=0&&idx+1<L.length?L[idx+1]:null;
+    if(o||y){
+      h+='<div class="jump" style="margin-top:20px">';
+      if(o) h+='<a href="#kor-'+o.juz+"-"+o.n+'">‹ '+o.n+"-dars</a>";
+      if(y) h+='<a href="#kor-'+y.juz+"-"+y.n+'">'+y.n+"-dars ›</a>";
       h+="</div>";
     }
     return h;
@@ -1187,6 +1592,11 @@ a{color:inherit;text-decoration:none}
       s.textContent=darsOchiq.n+"-dars";
     } else if(tab==="darslar"){
       m.innerHTML=renderDarslar(); s.textContent="Hammasi 88 ta dars";
+    } else if(tab==="video"){
+      if(vDars){ m.innerHTML=renderKor(vDars.juz,vDars.n); s.textContent=vDars.n+"-dars · video"; vPlyr(); }
+      else if(vKitob){ m.innerHTML=renderVideoKitob(vKitob);
+                       s.textContent=(BOSQ[vKitob-1]||{}).nom+" videolari"; }
+      else { m.innerHTML=renderVideoHub(); s.textContent="Ustoz bilan video dars"; }
     } else if(tab==="kitoblar"){
       m.innerHTML=renderKitoblar(); s.textContent=books.length+" ta kitob";
       if(window.FirdavsOflayn) window.FirdavsOflayn.paint();
@@ -1229,8 +1639,12 @@ a{color:inherit;text-decoration:none}
     var st=t.closest("[data-sotib]");
     if(st){
       if(!F.kirgan()){ location.hash="#kirish"; return; }
-      var r=F.sotibOl(st.getAttribute("data-sotib"));
-      if(r.ok){ chiz(); xabar("o","<b>"+esc(r.nom)+"</b> oçildi (demo). Bu darslik sizda muddatsiz qoladi."); }
+      var sid=st.getAttribute("data-sotib"), r=F.sotibOl(sid);
+      if(r.ok){
+        var mb=/^video-(\d+)$/.exec(sid);
+        if(mb){ location.hash="#video-"+mb[1]; return; }
+        chiz(); xabar("o","<b>"+esc(r.nom)+"</b> oçildi (demo). Bu darslik sizda muddatsiz qoladi.");
+      }
       else xabar("e",esc(r.xato));
       return;
     }
@@ -1255,6 +1669,43 @@ a{color:inherit;text-decoration:none}
       xabar("o","narx.json yuklab olindi. Uni saytdagi <b>app/narx.json</b> örniga qöying.");
       return;
     }
+    /* --- admin: video darsliklar --- */
+    var avk=t.closest("[data-avkitob]");
+    if(avk){ adVKitob=+avk.getAttribute("data-avkitob"); chiz(); return; }
+    var avb=t.closest("[data-avbepul]");
+    if(avb){
+      var kk=avb.getAttribute("data-avbepul");
+      if(!adminVideo.darslar) adminVideo.darslar={};
+      var vv=adminVideo.darslar[kk]||(adminVideo.darslar[kk]={bosq:1,nom:"",turi:"",id:"",vaqt:0,bepul:false});
+      vv.bepul=!vv.bepul; avb.className="avb"+(vv.bepul?" on":""); return;
+    }
+    if(t.closest("[data-avsaqla]")){
+      var nv=JSON.parse(JSON.stringify(adminVideo));
+      nv.versiya=(nv.versiya||0)+1; nv.yangilandi=new Date().toISOString().slice(0,10);
+      try{ localStorage.setItem(VKEY,JSON.stringify(nv)); }catch(e2){}
+      VID=nv; adminVideo=JSON.parse(JSON.stringify(nv)); chiz();
+      xabar("o","Video röyxati şu qurilmada joriy qilindi (nusxa "+nv.versiya+"). "+
+                "Hamma körişi uçun <b>video.json</b> ni saytga qöying.");
+      return;
+    }
+    if(t.closest("[data-avyukla]")){
+      var jv=JSON.parse(JSON.stringify(adminVideo));
+      jv.versiya=(jv.versiya||0)+1; jv.yangilandi=new Date().toISOString().slice(0,10);
+      var bl2=new Blob([JSON.stringify(jv,null,2)+"\n"],{type:"application/json"});
+      var a3=document.createElement("a");
+      a3.href=URL.createObjectURL(bl2); a3.download="video.json";
+      document.body.appendChild(a3); a3.click(); a3.remove();
+      setTimeout(function(){URL.revokeObjectURL(a3.href)},4000);
+      xabar("o","video.json yuklab olindi. Uni saytdagi <b>app/video.json</b> örniga qöying.");
+      return;
+    }
+    if(t.closest("[data-avtikla]")){
+      if(!confirm("Fayldagi asl video röyxatiga qaytamizmi? Şu qurilmadagi özgarişlar öçadi.")) return;
+      try{ localStorage.removeItem(VKEY); }catch(e3){}
+      adminVideo=null;
+      vidYukla().then(function(){ chiz(); xabar("o","Asl video röyxati tiklandi."); });
+      return;
+    }
     if(t.closest("[data-adtikla]")){
       if(!confirm("Fayldagi asl narxlarga qaytamizmi? Şu qurilmadagi ozgarişlar öçadi.")) return;
       Promise.resolve(F.narxTikla()).then(function(){ adminNusxa=null; chiz();
@@ -1268,12 +1719,11 @@ a{color:inherit;text-decoration:none}
       }
       return;
     }
-    var vd=t.closest("[data-video]");
-    if(vd){
-      var bq=+vd.getAttribute("data-video");
-      if(F.videoOchiq(bq)) alert("Video darsliklar tayyorlanmoqda. Tayyor bölgan sari şu yerda paydo böladi.");
-      else location.hash="#tarif";
-      return;
+    var kd=t.closest("[data-kordi]");
+    if(kd){
+      var pr2=kd.getAttribute("data-kordi").split("-");
+      korBelgi(+pr2[0],+pr2[1],!korildimi(+pr2[0],+pr2[1]));
+      chiz(); return;
     }
     if(t.closest("#qx")){ qMatn=""; var q=el("q"); if(q){q.value="";q.focus()} el("qx").className="qx"; qNatija(); }
   });
@@ -1282,11 +1732,16 @@ a{color:inherit;text-decoration:none}
   function yol(){
     var h=(location.hash||"").replace("#","");
     var m=/^dars-(\d+)-(\d+)$/.exec(h);
-    if(m){ darsOchiq={juz:+m[1],n:+m[2]}; tab="darslar"; chiz(); window.scrollTo(0,0); return; }
+    if(m){ darsOchiq={juz:+m[1],n:+m[2]}; vKitob=vDars=null; tab="darslar"; chiz(); window.scrollTo(0,0); return; }
     darsOchiq=null;
+    var mk=/^kor-(\d+)-(\d+)$/.exec(h);
+    if(mk){ vDars={juz:+mk[1],n:+mk[2]}; vKitob=null; tab="video"; chiz(); window.scrollTo(0,0); return; }
+    var mb=/^video-(\d+)$/.exec(h);
+    if(mb){ vKitob=+mb[1]; vDars=null; tab="video"; chiz(); window.scrollTo(0,0); return; }
+    vKitob=vDars=null;
     if(EKRAN[h]){ tab=h; chiz(); window.scrollTo(0,0); return; }
     if(ESKI[h]) h=ESKI[h];
-    tab=(h==="darslar"||h==="kitoblar"||h==="qidiruv")?h:"darslar";
+    tab=(h==="darslar"||h==="kitoblar"||h==="video"||h==="qidiruv")?h:"darslar";
     chiz(); window.scrollTo(0,0);
   }
   window.addEventListener("hashchange",yol);
@@ -1302,13 +1757,14 @@ a{color:inherit;text-decoration:none}
     paintAv();
     if(window.FirdavsOflayn) window.FirdavsOflayn.paint();
     /* hisob yoki sotib oliş özgardi — ochiq ekran yangilansin (şakl toldirilayotgan bölmasa) */
-    if(darsOchiq||tab==="darslar"||tab==="kitoblar") chiz();
+    if(darsOchiq||tab==="darslar"||tab==="kitoblar"||tab==="video") chiz();
   });
   F.tayyor(function(){ paintAv(); });
   el("main").innerHTML='<p class="bosh">Yuklanmoqda…</p>';
   Promise.all([
     fetch("app/books.json").then(function(r){return r.json()}),
-    fetch("app/mundarija.json").then(function(r){return r.json()}).catch(function(){return {}})
+    fetch("app/mundarija.json").then(function(r){return r.json()}).catch(function(){return {}}),
+    vidYukla()
   ]).then(function(res){
     books=res[0]||[]; mund=res[1]||{};
     yol();

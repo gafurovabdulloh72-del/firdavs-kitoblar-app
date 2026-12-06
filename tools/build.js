@@ -168,6 +168,7 @@ if (!only) {
   fs.writeFileSync(path.join(ROOT, "app", "mundarija.json"), JSON.stringify(MUNDARIJA));
   const jami = Object.values(MUNDARIJA).reduce((s, k) => s + k.boblar.length, 0);
   console.log("app/mundarija.json  " + Object.keys(MUNDARIJA).length + " kitob, " + jami + " bob");
+  require("./video.js")(MUNDARIJA);
 }
 
 // 5. Kitob audiolari — o'rnatishda yuklanmaydi; o'quvchi kitob bo'yicha «Oflayn saqlash» ni bosadi (app/oflayn.js).

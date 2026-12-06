@@ -1,0 +1,711 @@
+{
+  "versiya": 1,
+  "yangilandi": "2026-12-06",
+  "izoh": "Video darsliklar röyxati. «turi»: youtube | mp4 | vimeo | boş (hali suratga olinmagan). «id»: YouTube uçun video kodi (youtu.be/XXXX dagi XXXX), mp4 uçun töliq manzil. «bepul»: true bölsa sotib olmasdan ham körsatiladi (namuna dars). «vaqt»: soniyada. Admin panelidan (#admin) tahrirlanadi.",
+  "darslar": {
+    "1-1": {
+      "bosq": 1,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": true
+    },
+    "1-2": {
+      "bosq": 1,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "1-3": {
+      "bosq": 1,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "1-4": {
+      "bosq": 1,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "1-5": {
+      "bosq": 1,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "1-6": {
+      "bosq": 1,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "1-7": {
+      "bosq": 1,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "1-8": {
+      "bosq": 1,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "1-9": {
+      "bosq": 1,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "1-10": {
+      "bosq": 1,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "1-11": {
+      "bosq": 1,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "1-12": {
+      "bosq": 1,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "1-13": {
+      "bosq": 1,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "1-14": {
+      "bosq": 1,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "1-15": {
+      "bosq": 1,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "1-16": {
+      "bosq": 1,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "1-17": {
+      "bosq": 1,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "1-18": {
+      "bosq": 1,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "1-19": {
+      "bosq": 1,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "1-20": {
+      "bosq": 1,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "1-21": {
+      "bosq": 1,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "1-22": {
+      "bosq": 1,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "1-23": {
+      "bosq": 1,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "2-1": {
+      "bosq": 2,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": true
+    },
+    "2-2": {
+      "bosq": 2,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "2-3": {
+      "bosq": 2,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "2-4": {
+      "bosq": 2,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "2-5": {
+      "bosq": 2,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "2-6": {
+      "bosq": 2,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "2-7": {
+      "bosq": 2,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "2-8": {
+      "bosq": 2,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "2-9": {
+      "bosq": 2,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "2-10": {
+      "bosq": 2,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "2-11": {
+      "bosq": 2,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "2-12": {
+      "bosq": 2,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "2-13": {
+      "bosq": 2,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "2-14": {
+      "bosq": 2,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "2-15": {
+      "bosq": 2,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "2-16": {
+      "bosq": 2,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "2-17": {
+      "bosq": 2,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "2-18": {
+      "bosq": 2,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "2-19": {
+      "bosq": 2,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "2-20": {
+      "bosq": 2,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "2-21": {
+      "bosq": 2,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "2-22": {
+      "bosq": 2,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "2-23": {
+      "bosq": 2,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "2-24": {
+      "bosq": 2,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "2-25": {
+      "bosq": 2,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "2-26": {
+      "bosq": 2,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "2-27": {
+      "bosq": 2,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "2-28": {
+      "bosq": 2,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "2-29": {
+      "bosq": 2,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "2-30": {
+      "bosq": 2,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "2-31": {
+      "bosq": 2,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "3-1": {
+      "bosq": 3,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": true
+    },
+    "3-2": {
+      "bosq": 3,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "3-3": {
+      "bosq": 3,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "3-4": {
+      "bosq": 3,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "3-5": {
+      "bosq": 3,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "3-6": {
+      "bosq": 3,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "3-7": {
+      "bosq": 3,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "3-8": {
+      "bosq": 3,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "3-9": {
+      "bosq": 3,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "3-10": {
+      "bosq": 3,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "3-11": {
+      "bosq": 3,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "3-12": {
+      "bosq": 3,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "3-13": {
+      "bosq": 3,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "3-14": {
+      "bosq": 3,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "3-15": {
+      "bosq": 3,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "4-16": {
+      "bosq": 3,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "4-17": {
+      "bosq": 3,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "4-18": {
+      "bosq": 3,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "4-19": {
+      "bosq": 3,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "4-20": {
+      "bosq": 3,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "4-21": {
+      "bosq": 3,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "4-22": {
+      "bosq": 3,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "4-23": {
+      "bosq": 3,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "4-24": {
+      "bosq": 3,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "4-25": {
+      "bosq": 3,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "4-26": {
+      "bosq": 3,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "4-27": {
+      "bosq": 3,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "4-28": {
+      "bosq": 3,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "4-29": {
+      "bosq": 3,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "4-30": {
+      "bosq": 3,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "4-31": {
+      "bosq": 3,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "4-32": {
+      "bosq": 3,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "4-33": {
+      "bosq": 3,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    },
+    "4-34": {
+      "bosq": 3,
+      "nom": "",
+      "turi": "",
+      "id": "",
+      "vaqt": 0,
+      "bepul": false
+    }
+  }
+}
