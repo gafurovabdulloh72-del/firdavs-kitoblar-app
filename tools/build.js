@@ -60,6 +60,51 @@ function audioIndex(html, b) {
   return { slug: b.slug, uz: b.uz, ar: b.ar, items };
 }
 
+// ---- kitob boblari (qidiruv va «Darslar» ko'rinishi uchun) ----
+// Sahifa ichidagi mundarija havolalaridan olinadi: .topnav (data-spy) va .bc-list (a.bc-li).
+function bobIndex(html, b) {
+  const boblar = [];
+  const korildi = new Set();
+  const qoy = (id, nom, ar, raqam) => {
+    if (!id || korildi.has(id)) return;
+    if (!new RegExp('id="' + id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + '"').test(html)) return;
+    korildi.add(id);
+    // shu bo'limdagi audio soni va davomiyligi
+    const boshi = html.search(new RegExp('id="' + id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + '"'));
+    const keyingi = html.slice(boshi + 1).search(/<section[^>]+id="/);
+    const tan = html.slice(boshi, keyingi > 0 ? boshi + 1 + keyingi : boshi + 60000);
+    const au = [...tan.matchAll(/data-au="\d+" data-dur="(\d+)"/g)];
+    const dars = /^dars-(\d+)$/.test(id) ? +id.slice(5) : null;
+    // arabcha sarlavha berilmagan bo'lsa — bo'lim sarlavhasidagi eng uzun arab bo'lagi
+    if (!ar) {
+      const h2 = /<h2 class="dars-head[^"]*">([\s\S]*?)<\/h2>/.exec(tan);
+      if (h2) {
+        const toza = clean(h2[1].replace(/<span class="(nrm|aud)[\s\S]*?<\/span>/g, " "));
+        const runs = toza.match(/[\u0600-\u06FF][\u0600-\u06FF\u0640-\u065F\s]*/g) || [];
+        runs.sort((x, y) => y.length - x.length);
+        // oxiridagi yolg'iz arab raqamlari (dars nomeri) sarlavhaga kirmasin
+        if (runs[0]) ar = runs[0].replace(/[\u0660-\u0669\s\u0640]+$/, "").trim().slice(0, 40);
+      }
+    }
+    boblar.push({
+      id, nom: clean(nom).slice(0, 60), ar: clean(ar || "").slice(0, 40),
+      raqam: clean(raqam || "").slice(0, 8) || String(boblar.length + 1),
+      dars, n: au.length, dur: au.reduce((s, m) => s + (+m[1] || 0), 0)
+    });
+  };
+  // .topnav — <a href="#id" data-spy>Nom</a>
+  for (const m of html.matchAll(/<a\s+href="#([^"]+)"[^>]*\bdata-spy\b[^>]*>([\s\S]*?)<\/a>/g)) qoy(m[1], m[2], "", "");
+  // .bc-list — <a class="bc-li" href="#id"><span class="bc-ln">..</span><span class="bc-lu">..</span><span class="bc-la">..</span></a>
+  for (const m of html.matchAll(/<a\s+class="bc-li"\s+href="#([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)) {
+    const ich = m[2];
+    const g = (c) => (new RegExp('<span class="' + c + '">([\\s\\S]*?)<\\/span>').exec(ich) || [])[1] || "";
+    qoy(m[1], g("bc-lu") || ich, g("bc-la"), g("bc-ln"));
+  }
+  return { slug: b.slug, uz: b.uz, kind: b.kind, juz: b.juz, audio: b.audio || null, boblar };
+}
+
+const MUNDARIJA = {};
+
 for (const b of BOOKS) {
   if (only && b.slug !== only) continue;
   const inFile = path.join(SRC, b.slug + ".html");
@@ -110,11 +155,20 @@ for (const b of BOOKS) {
     console.log("  audio/" + b.mp3 + "/  " + refs.length + " ta so'zlashuv audiosi");
   }
 
+  MUNDARIJA[b.slug] = bobIndex(html, b);
+
   fs.writeFileSync(path.join(OUT, b.slug + ".html"), html);
   console.log("→ kitob/" + b.slug + ".html  " + (html.length / 1024).toFixed(0) + " KB");
 }
 
 const sha = (buf) => crypto.createHash("sha1").update(buf).digest("hex");
+
+// 4c. Butun kutubxona mundarijasi — qidiruv va «Darslar» ko'rinishi uchun (faqat to'liq qurishda)
+if (!only) {
+  fs.writeFileSync(path.join(ROOT, "app", "mundarija.json"), JSON.stringify(MUNDARIJA));
+  const jami = Object.values(MUNDARIJA).reduce((s, k) => s + k.boblar.length, 0);
+  console.log("app/mundarija.json  " + Object.keys(MUNDARIJA).length + " kitob, " + jami + " bob");
+}
 
 // 5. Kitob audiolari — o'rnatishda yuklanmaydi; o'quvchi kitob bo'yicha «Oflayn saqlash» ni bosadi (app/oflayn.js).
 //    app/oflayn.json: { slug: { files: [[yo'l, xesh, bayt], ...], bytes } }. Kitobning audio papkalari:

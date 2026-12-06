@@ -30,6 +30,8 @@
     pause: '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>',
     loop: '<svg viewBox="0 0 24 24"><path d="M4 9a5 5 0 0 1 5-5h9l-3-3M20 15a5 5 0 0 1-5 5H6l3 3"/></svg>',
     chain: '<svg viewBox="0 0 24 24"><path d="M5 5v14l9-7zM18 5v14"/></svg>',
+    uy: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+    xat: '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>',
     back5: '<svg viewBox="0 0 24 24"><path class="arc" d="M12 6A7 7 0 1 1 5.94 9.5" fill="none" stroke="currentColor" stroke-width="2"/><path class="ah" d="M12.4 2.4V9.6L7.6 6z"/><text x="12" y="16.4" text-anchor="middle">5</text></svg>',
     fwd5: '<svg viewBox="0 0 24 24"><g transform="matrix(-1 0 0 1 24 0)"><path class="arc" d="M12 6A7 7 0 1 1 5.94 9.5" fill="none" stroke="currentColor" stroke-width="2"/><path class="ah" d="M12.4 2.4V9.6L7.6 6z"/></g><text x="12" y="16.4" text-anchor="middle">5</text></svg>'
   };
@@ -196,6 +198,47 @@
     (hasAudio ? '<a class="fk-nrm" href="../normativ.html?kitob=' + esc(slug) + '">' + ic.wave + "<span>Normativ</span></a>" : "");
   document.body.appendChild(bar);
   var prog = bar.querySelector(".fk-prog");
+
+
+  /* ================= 4b. Yuqori panel: çiqiş + xatçöp ================= */
+  var topbar = node("header", "fk-top");
+  topbar.innerHTML =
+    '<a class="fk-out" href="../index.html' + homeHash() + '" aria-label="Kutubxonaga qaytiş">' + ic.uy + "<span>Kutubxona</span></a>" +
+    '<span class="fk-nom" data-fk></span>' +
+    '<button class="fk-xat" type="button" aria-label="Xatçöp"></button>';
+  document.body.insertBefore(topbar, document.body.firstChild);
+  topbar.querySelector(".fk-nom").textContent = (document.title || "").replace(/\s*—.*$/, "");
+
+  var XAT = "firdavs:xat";
+  function xatOq() { try { return JSON.parse(localStorage.getItem(XAT) || "[]"); } catch (e) { return []; } }
+  function xatYoz(v) { try { localStorage.setItem(XAT, JSON.stringify(v)); } catch (e) {} }
+  var xatBtn = topbar.querySelector(".fk-xat");
+  function xatHolat() {
+    var c = current(), list = xatOq(), bor = false;
+    if (c) for (var i = 0; i < list.length; i++) if (list[i].slug === slug && list[i].id === c.id) bor = true;
+    xatBtn.innerHTML = ic.xat;
+    xatBtn.classList.toggle("on", bor);
+    xatBtn.setAttribute("aria-pressed", bor ? "true" : "false");
+    return bor;
+  }
+  xatBtn.addEventListener("click", function () {
+    var c = current(); if (!c) return;
+    var list = xatOq(), chiq = [], bor = false;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].slug === slug && list[i].id === c.id) bor = true; else chiq.push(list[i]);
+    }
+    if (!bor) chiq.unshift({ slug: slug, id: c.id, nom: c.uz || c.id, at: Date.now() });
+    xatYoz(chiq.slice(0, 40));
+    xatHolat();
+    topbar.classList.add("flash");
+    setTimeout(function () { topbar.classList.remove("flash"); }, 450);
+  });
+
+  xatHolat();
+  var xatTimer;
+  window.addEventListener("scroll", function () {
+    clearTimeout(xatTimer); xatTimer = setTimeout(xatHolat, 300);
+  }, { passive: true });
 
   /* ================= 5. Varaq (mundarija / köriniş) ================= */
   var dim = node("div", "fk-dim"), sheet = node("div", "fk-sheet");

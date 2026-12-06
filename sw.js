@@ -1,16 +1,17 @@
 /* Firdavs kitoblari — oflayn xizmatchi. tools/build.js hosil qiladi, qo'lda tahrirlanmaydi. */
-const VERSION = "6aa7c4a8d8";
-const BUILT = "2026-12-06T08:25:13.709Z";
+const VERSION = "73dc140f87";
+const BUILT = "2026-12-06T08:46:20.292Z";
 const CACHE = "firdavs-" + VERSION;
 const FILES = [
- ["./","d74c46b1033d"],
+ ["./","b9555c9f8b0b"],
  ["./manifest.webmanifest","014ab731d98d"],
  ["./normativ.html","c2221ee3069f"],
  ["./app/books.json","e6c4e6da6fd9"],
+ ["./app/mundarija.json","d5d24e0cc531"],
  ["./app/oflayn.js","5d47e3aad774"],
  ["./app/oflayn.json","e126333ecc1b"],
- ["./app/reader.css","487119dbf4c7"],
- ["./app/reader.js","28cc7dbb2550"],
+ ["./app/reader.css","1e641a5a1847"],
+ ["./app/reader.js","d9e67bde83cc"],
  ["./fonts/Inter-OFL.txt","cdd01b7e68db"],
  ["./fonts/amiri-J7aRnpd8CGxBHpUgtLMA7w.woff2","b53ce82485a1"],
  ["./fonts/amiri-J7aRnpd8CGxBHpUrtLMA7w.woff2","2dfffa914688"],
