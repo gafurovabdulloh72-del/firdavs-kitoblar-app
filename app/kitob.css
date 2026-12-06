@@ -771,3 +771,21 @@ html { scroll-behavior: auto !important; }
 
 /* ---- 27.11 audio röyxatidagi 45 ta yopişqoq sarlavha ustma-ust yugurardi ---- */
 .fk-agrp { position: static !important; }
+
+/* ---- 27.12 kitob sekin oçilardi: ekrandan taşqari darslar çizilmaydi ----
+   qoida-4 da 18 ming element bor edi — brauzer hammasini birdan çizib,
+   sahifa 10-16 s qotib turardi. content-visibility bilan faqat körinayotgan
+   dars çiziladi, qolganlari aylantirilganda. "auto 3000px" — hali
+   çizilmagan darsning taxminiy böyi (çizilgandan keyin anigi eslab qolinadi),
+   şunda aylantiriş tasmasi sakramaydi. Eski brauzer bu qoidani tuşunmasa,
+   şunçaki avvalgiday işlayveradi. */
+@supports (content-visibility: auto) {
+  section[id^="dars-"], section.nv-card {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 3000px;
+  }
+}
+/* bosmada hammasi çizilsin */
+@media print {
+  section[id^="dars-"], section.nv-card { content-visibility: visible; }
+}

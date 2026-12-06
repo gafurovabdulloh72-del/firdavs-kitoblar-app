@@ -177,19 +177,59 @@
     clearTimeout(saveTimer); saveTimer = setTimeout(savePos, 400);
   }, { passive: true });
 
+  /* content-visibility (kitob.css 27.12) bilan hali çizilmagan darslarning
+     böyi taxminiy böladi: sahifa renderlangan sari joylar siljiydi. Şuning
+     uçun maqsad joyni bir martalik scrollTo bilan emas, 1.5 s davomida
+     uşlab turamiz — foydalanuvçi özi aylantira boşlasa, darrov töxtaymiz. */
+  var joylTimer = null, joylStop = null;
+  function joyUshla(hisob) {
+    if (joylStop) joylStop();
+    var n = 0, off = false;
+    var TUR = ["wheel", "touchstart", "pointerdown", "keydown"];
+    function stop() {
+      if (off) return; off = true; clearTimeout(joylTimer);
+      for (var i = 0; i < TUR.length; i++) removeEventListener(TUR[i], stop, true);
+      if (joylStop === stop) joylStop = null;
+    }
+    joylStop = stop;
+    for (var i = 0; i < TUR.length; i++) addEventListener(TUR[i], stop, true);
+    (function loop() {
+      if (off || ++n > 25) { stop(); return; }
+      var y = hisob();
+      if (y !== null) {
+        y = Math.max(0, y);
+        if (Math.abs(y - window.scrollY) > 24) window.scrollTo(0, y);
+      }
+      joylTimer = setTimeout(loop, 60);
+    })();
+  }
+  function ankerY(id) {
+    var e = document.getElementById(id);
+    if (!e) return null;
+    var m = parseFloat(getComputedStyle(e).scrollMarginTop) || 0;
+    return e.getBoundingClientRect().top + window.scrollY - m;
+  }
+  function ankerUshla() {
+    var id = ""; try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { id = location.hash.slice(1); }
+    if (!id || !document.getElementById(id)) return;
+    joyUshla(function () { return ankerY(id); });
+  }
+  window.addEventListener("hashchange", ankerUshla);
+
   function restore() {
     if (location.hash || /[?&]tingla=/.test(location.search)) return;
     var p = jget(K.pos);
     if (!p || !p.pct) return;
     var y = anchorY({ id: p.aid, frac: p.frac || 0 });
-    if (y !== null && y > 200) window.scrollTo(0, y);
+    if (y !== null && y > 200)
+      joyUshla(function () { return anchorY({ id: p.aid, frac: p.frac || 0 }); });
   }
   function afterFonts(fn) {
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(fn, 50); });
     else setTimeout(fn, 300);
   }
   afterFonts(function () {
-    applyLead(); restore();
+    applyLead(); restore(); ankerUshla();
     if (prog) prog.style.width = pageProgress() + "%";
     trackRead();          /* "X/Y bölim öqildi" darhol körinsin */
     /* leadEls ni böş paytda oldindan hisoblaymiz: "qator oraliği" ni

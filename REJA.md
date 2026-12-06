@@ -70,15 +70,20 @@ yolg'on "tayyor" demaydi. Yangilanganda kitoblar qayta yuklanmaydi.
 
 CLS: `#kitoblar` 0,2031 → ~0,02; tab paneli 0,0078 → 0.
 
+**2026-12-06, keyinroq qilinganlari:** muqova rasmlari 219 KB → 67 KB
+(248 px balandlikka qayta kodlandi). Kitob sahifalariga
+`content-visibility: auto` qo'yildi (`app/kitob.css` 27.12): 4× sekin
+protsessorda `qoida-4` ochilishi 5,0 s → 2,0 s, aylantirishda qotish
+0 ms. Taxminiy balandliklar renderda siljigani uchun `app/reader.js`
+ga joy-ushlagich qo'shildi: anker va o'qilgan-joyni 1,5 s davomida
+to'g'rilab turadi, foydalanuvchi aylantira boshlasa to'xtaydi
+(tekshirildi: anker, sahifa ichi mundarija, joy tiklash, oxirgi
+darsdagi maydonchalar — 6/6).
+
 **Hali qilinmagan tezlik ishlari** (o'lchangan, ta'siri bilan):
 
 - `fonts/inter-var.woff` 203 KB, eski WOFF1, `unicode-range` yo'q.
   WOFF2 + subset ≈ 100–130 KB tejaydi, **har sahifada**.
-- Muqova rasmlari 224 KB, ekranda 58×82 px ko'rinadi. 176×248 ga
-  qayta kodlash 171 KB tejaydi.
-- Kitob sahifalari sekin telefonda 10–16 s ochiladi, 1,5–3,4 s
-  javobsiz turadi (bir sahifada butun kitob: `qoida-4` da 18 063
-  element). `content-visibility: auto` yoki darslarga bo'lish kerak.
 - Kitob ichidagi imlo pleyeri `cache = {}` ni hech bo'shatmaydi:
   `daftar-3` da 219 ta `Audio` obyekti, ~4,8 MB. LRU kerak.
 - Ikkita arabcha shrift (Amiri + Scheherazade) birga yuklanadi: 324 KB.
