@@ -99,6 +99,15 @@
     var slug = el.getAttribute("data-slug");
     holat(slug).then(function (h) {
       if (!h || !ok()) { el.hidden = true; return; }
+      /* oflayn saqlaş — pullik tarif imkoniyati (app/hisob.js) */
+      var F = window.Firdavs;
+      if (F && !F.imkon("oflayn") && !h.bor && !h.job) {
+        el.querySelector(".ofl-t").innerHTML = "Internetsiz tinglaş · " + mb(h.bayt);
+        el.querySelector(".ofl-t").className = "ofl-t";
+        var b0 = el.querySelector("button");
+        b0.textContent = "Pullik tarifda"; b0.setAttribute("data-act", "tarif"); b0.className = "sokin";
+        el.hidden = false; return;
+      }
       var t = el.querySelector(".ofl-t"), b = el.querySelector("button"), txt, act, btn, cls = "";
       if (h.job) {
         txt = "Yuklanmoqda: " + h.job.done + " / " + h.job.total +
@@ -130,6 +139,7 @@
     var b = e.target.closest && e.target.closest(".ofl[data-slug] button");
     if (!b) return;
     var row = b.parentNode, slug = row.getAttribute("data-slug"), act = b.getAttribute("data-act");
+    if (act === "tarif") { location.href = (/\/kitob\//.test(location.pathname) ? "../" : "") + "index.html#tarif"; return; }
     if (act === "stop") toxtat(slug);
     else if (act === "del") {
       if (confirm((row.getAttribute("data-nom") || "Kitob") + " audiolari telefondan öçirilsinmi? Internet bilan ularni yana eşitiş mumkin.")) ochir(slug);

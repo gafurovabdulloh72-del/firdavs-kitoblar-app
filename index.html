@@ -211,6 +211,7 @@ a{color:inherit;text-decoration:none}
 .k-asl{--c:var(--asl);--cs:var(--asl-s)}
 .k-qoida{--c:var(--qoida);--cs:var(--qoida-s)}
 .k-daftar{--c:var(--daftar);--cs:var(--daftar-s)}
+.k-video{--c:var(--audio);--cs:var(--audio-s)}
 .k-audio{--c:var(--audio);--cs:var(--audio-s)}
 .big .pr{display:block;height:4px;border-radius:99px;background:var(--sunk);margin-top:7px;overflow:hidden}
 .big .pr i{display:block;height:100%;background:var(--c,var(--brand))}
@@ -292,6 +293,167 @@ a{color:inherit;text-decoration:none}
   .toast{left:50%;transform:translateX(-50%);width:616px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ================= HISOB · TARIF ================= */
+.av{
+  flex:none;width:2.3rem;height:2.3rem;border-radius:50%;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.82rem;font-weight:700;letter-spacing:.01em;
+  background:var(--sunk);color:var(--ink);border:1px solid var(--line);
+  transition:border-color .16s,transform .12s;
+}
+.av:active{transform:scale(.93)}
+.av.pro{background:var(--brand);border-color:var(--brand);color:#fff}
+.av svg{width:1.15rem;height:1.15rem;stroke-width:2}
+
+/* qulf nişoni */
+.lk{flex:none;width:1.3rem;height:1.3rem;color:var(--mut);opacity:.75}
+.lk svg{width:100%;height:100%;stroke-width:2}
+.dars.lock,.big.lock{opacity:.62}
+.dars.lock .n{background:var(--sunk);color:var(--mut)}
+.big.lock .bi{background:var(--sunk)!important;color:var(--mut)!important}
+
+/* tarif yorlig'i */
+.tag{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 9px;border-radius:999px;font-size:.72rem;font-weight:700;
+  letter-spacing:.03em;text-transform:uppercase;
+}
+.tag.b{background:var(--sunk);color:var(--mut)}
+.tag.p{background:var(--brand);color:#fff}
+
+/* bölim sarlavhasi */
+.sh{margin:26px 0 10px;font-size:.78rem;font-weight:700;letter-spacing:.07em;
+    text-transform:uppercase;color:var(--mut)}
+.sh:first-child{margin-top:4px}
+
+/* shakl */
+.form{display:flex;flex-direction:column;gap:13px;margin-top:4px}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld label{font-size:.84rem;font-weight:600;color:var(--mut);padding-inline-start:3px}
+.fld input{
+  width:100%;font:inherit;font-size:1.02rem;padding:14px 15px;
+  border-radius:var(--r2);border:1px solid var(--line);background:var(--card);color:var(--ink);
+  -webkit-appearance:none;appearance:none;
+}
+.fld input:focus{outline:2px solid var(--brand);outline-offset:-1px;border-color:var(--brand)}
+.fld .hint{font-size:.78rem;color:var(--mut);line-height:1.45;padding-inline-start:3px}
+.pw{position:relative}
+.pw input{padding-inline-end:58px}
+.pw button{
+  position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);
+  border:0;background:none;color:var(--mut);font:inherit;font-size:.8rem;font-weight:600;
+  padding:8px 9px;border-radius:9px;cursor:pointer;
+}
+.btn{
+  width:100%;font:inherit;font-size:1.02rem;font-weight:700;padding:15px;cursor:pointer;
+  border-radius:var(--r2);border:1px solid transparent;
+  background:var(--brand);color:#fff;transition:transform .12s,opacity .16s;
+}
+.btn:active{transform:scale(.985)}
+.btn[disabled]{opacity:.55;cursor:default}
+.btn.sec{background:var(--card);border-color:var(--line);color:var(--ink)}
+.btn.dan{background:var(--card);border-color:var(--line);color:#C0392B}
+@media(prefers-color-scheme:dark){.btn.dan{color:#FF7A66}}
+[data-theme="dark"] .btn.dan{color:#FF7A66}
+.lnk{
+  display:block;width:100%;text-align:center;padding:13px;margin-top:2px;
+  font-size:.95rem;font-weight:600;color:var(--brand);background:none;border:0;cursor:pointer;
+}
+.msg{
+  padding:12px 14px;border-radius:var(--r2);font-size:.9rem;line-height:1.5;
+  border:1px solid var(--line);background:var(--card);
+}
+.msg.e{border-color:#E0B4AC;background:#FDF0ED;color:#8E2A18}
+.msg.o{border-color:#A9D8C2;background:#EEF8F3;color:#0B6B49}
+@media(prefers-color-scheme:dark){
+  .msg.e{border-color:#6B2A1E;background:#2A1512;color:#FFB4A2}
+  .msg.o{border-color:#1E5742;background:#10211B;color:#7FE0B8}
+}
+[data-theme="dark"] .msg.e{border-color:#6B2A1E;background:#2A1512;color:#FFB4A2}
+[data-theme="dark"] .msg.o{border-color:#1E5742;background:#10211B;color:#7FE0B8}
+
+/* demo hisoblar */
+.demo{
+  border:1px dashed var(--line);border-radius:var(--r2);padding:13px 15px;
+  font-size:.86rem;line-height:1.6;color:var(--mut);background:var(--sunk);
+}
+.demo b{color:var(--ink);font-weight:700}
+.demo button{
+  display:block;width:100%;text-align:start;margin-top:8px;padding:9px 11px;
+  border-radius:11px;border:1px solid var(--line);background:var(--card);color:inherit;
+  font:inherit;font-size:.86rem;cursor:pointer;
+}
+.demo button b{display:block;font-size:.92rem;margin-bottom:1px}
+
+/* tariflar */
+.plan{
+  position:relative;border:1.5px solid var(--line);border-radius:var(--r);
+  background:var(--card);padding:17px 18px;margin-bottom:11px;box-shadow:var(--sh);
+}
+.plan.on{border-color:var(--brand)}
+.plan .ph{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.plan .ph b{font-size:1.12rem;letter-spacing:-.01em}
+.plan .pr{font-size:1.16rem;font-weight:800;white-space:nowrap}
+.plan .pr i{font-style:normal;font-size:.78rem;font-weight:600;color:var(--mut)}
+.plan .ch{
+  display:inline-block;margin-top:5px;padding:2px 8px;border-radius:999px;
+  font-size:.72rem;font-weight:700;background:var(--daftar-s);color:var(--daftar);
+}
+.plan ul{list-style:none;margin:13px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+.plan li{display:flex;gap:9px;align-items:flex-start;font-size:.92rem;line-height:1.45}
+.plan li svg{flex:none;width:1.05rem;height:1.05rem;margin-top:.12rem;stroke-width:2.6;color:var(--ok)}
+.plan li.no{color:var(--mut)}
+.plan li.no svg{color:var(--mut);stroke-width:2.2}
+.plan .btn{margin-top:15px}
+.rib{
+  position:absolute;top:-9px;inset-inline-end:16px;padding:3px 10px;border-radius:999px;
+  background:var(--brand);color:#fff;font-size:.7rem;font-weight:700;letter-spacing:.04em;
+  text-transform:uppercase;
+}
+
+/* profil */
+.prow{
+  display:flex;align-items:center;gap:13px;padding:14px 16px;width:100%;text-align:start;
+  border:1px solid var(--line);border-radius:var(--r2);background:var(--card);
+  box-shadow:var(--sh);margin-bottom:9px;font:inherit;cursor:pointer;color:inherit;
+}
+.prow.flat{cursor:default;box-shadow:none}
+.prow .px{flex:1;min-width:0}
+.prow .px .t{display:block;font-size:1rem;font-weight:600}
+.prow .px .s{display:block;font-size:.84rem;color:var(--mut);margin-top:2px;line-height:1.4}
+.prow .chev{flex:none;width:1.2rem;height:1.2rem;color:var(--mut)}
+.prow .bi{
+  flex:none;width:2.5rem;height:2.5rem;border-radius:12px;display:flex;
+  align-items:center;justify-content:center;background:var(--sunk);color:var(--ink);
+}
+.prow .bi svg{width:1.25rem;height:1.25rem;stroke-width:2}
+
+/* katta profil boshi */
+.me{
+  display:flex;align-items:center;gap:15px;padding:18px;margin-bottom:18px;
+  border:1px solid var(--line);border-radius:var(--r);background:var(--card);box-shadow:var(--sh);
+}
+.me .av{width:3.4rem;height:3.4rem;font-size:1.18rem}
+.me .mx{flex:1;min-width:0}
+.me .mx b{display:block;font-size:1.1rem;line-height:1.3}
+.me .mx span{display:block;font-size:.85rem;color:var(--mut);margin-top:2px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me .mx .tag{margin-top:7px}
+
+/* siyosat matni */
+.pol{font-size:.95rem;line-height:1.65}
+.pol h3{font-size:1rem;margin:22px 0 7px}
+.pol h3:first-child{margin-top:2px}
+.pol p{margin:0 0 10px;color:var(--mut)}
+.pol ul{margin:0 0 12px;padding-inline-start:20px;color:var(--mut)}
+.pol li{margin-bottom:5px}
+.pol .warn{
+  border:1px solid #E6C98A;background:#FDF6E6;color:#7A5A12;
+  border-radius:var(--r2);padding:13px 15px;margin:0 0 14px;font-size:.9rem;line-height:1.55;
+}
+@media(prefers-color-scheme:dark){.pol .warn{border-color:#6A5320;background:#241D0D;color:#E8C97A}}
+[data-theme="dark"] .pol .warn{border-color:#6A5320;background:#241D0D;color:#E8C97A}
 </style>
 </head>
 <body>
@@ -302,6 +464,7 @@ a{color:inherit;text-decoration:none}
     <div class="hx"><b>Firdavs kitoblari</b><span id="hd-s">Madina kitobi — arab tili</span></div>
     <button class="ib" id="size" type="button" aria-label="Harf kattaligi">Aa</button>
     <button class="ib" id="theme" type="button" aria-label="Kunduzgi yoki tungi ko'rinish"></button>
+    <span id="avSlot"></span>
   </div>
 </header>
 
@@ -310,6 +473,7 @@ a{color:inherit;text-decoration:none}
 <nav class="tabs" id="tabs" aria-label="Asosiy bölimlar"></nav>
 <div class="toast" id="toast" hidden><span>Kitoblarning yangi nusxasi bor.</span><button type="button" id="reload">Yangilaş</button></div>
 
+<script src="app/hisob.js"></script>
 <script src="app/oflayn.js"></script>
 <script>
 (function () {
@@ -432,12 +596,292 @@ a{color:inherit;text-decoration:none}
   }
 
   /* ================= bo'limlar ================= */
+
+  /* ================= HISOB · TARIF ================= */
+  var F = window.Firdavs;
+  var ic2 = {
+    qulf: '<svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
+    odam: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg>',
+    qalqon: '<svg viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.6-3.1 8.3-7.5 9.5-4.4-1.2-7.5-4.9-7.5-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>',
+    karta: '<svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.6"/><path d="M2.5 10h19"/></svg>',
+    chiq: '<svg viewBox="0 0 24 24"><path d="M14.5 4.5h3.2A1.8 1.8 0 0 1 19.5 6.3v11.4a1.8 1.8 0 0 1-1.8 1.8h-3.2"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h9"/></svg>',
+    kalit: '<svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9"/><path d="M17.5 12v3.5"/><path d="M20.5 12v2.5"/></svg>',
+    video: '<svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="13" height="13" rx="2.6"/><path d="M15.5 10.5l6-3.2v9.4l-6-3.2z"/></svg>',
+    yoq: '<svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>'
+  };
+  var LOCK = '<span class="lk">' + ic2.qulf + "</span>";
+
+  function bosh(e) { return String(e || "?").trim().charAt(0).toUpperCase(); }
+  function avatar(cls) {
+    var u = F.foydalanuvchi();
+    if (!u) return '<button class="av ' + cls + '" id="hisobBtn" type="button" aria-label="Hisob">' + ic2.odam + "</button>";
+    var i = (u.ism || u.email).trim().split(/\s+/).map(bosh).slice(0, 2).join("");
+    return '<button class="av ' + cls + (u.tarif === "pullik" ? " pro" : "") +
+      '" id="hisobBtn" type="button" aria-label="Hisob: ' + esc(u.ism) + '">' + esc(i) + "</button>";
+  }
+  function paintAv() {
+    var old = el("hisobBtn"); if (!old) return;
+    var d = document.createElement("div"); d.innerHTML = avatar("");
+    old.parentNode.replaceChild(d.firstChild, old);
+  }
+  function som(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so'm"; }
+  function sana(iso) {
+    if (!iso) return "";
+    var d = new Date(iso);
+    if (isNaN(d)) return "";
+    var OY = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul",
+      "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
+    return d.getDate() + "-" + OY[d.getMonth()] + " " + d.getFullYear();
+  }
+
+  /* ---------- 4. HISOB ---------- */
+  function renderHisob() {
+    var u = F.foydalanuvchi(), h = "";
+    if (!u) {
+      h += '<div class="me"><span class="av">' + ic2.odam + "</span>" +
+        '<span class="mx"><b>Siz mehmon sifatida köryapsiz</b>' +
+        "<span>1-kitobning 1–5-darslari oçiq</span></span></div>";
+      h += '<button class="btn" data-yol="kirish" type="button">Hisobga kiriş</button>';
+      h += '<button class="lnk" data-yol="royxat" type="button">Hisob yaratiş — bepul</button>';
+    } else {
+      var i = (u.ism || u.email).trim().split(/\s+/).map(bosh).slice(0, 2).join("");
+      h += '<div class="me"><span class="av' + (u.tarif === "pullik" ? " pro" : "") + '">' + esc(i) + "</span>" +
+        '<span class="mx"><b>' + esc(u.ism) + "</b><span>" + esc(u.email) + "</span>" +
+        '<span class="tag ' + (u.tarif === "pullik" ? "p" : "b") + '">' +
+        (u.tarif === "pullik" ? "Pullik" : "Bepul") + "</span></span></div>";
+      if (u.tugadi) h += '<div class="msg e" style="margin-bottom:12px">Pullik muddat tugagan (' +
+        esc(sana(u.muddat)) + "). Hisobingiz bepul tarifga ötdi.</div>";
+      else if (u.tarif === "pullik") h += '<div class="msg o" style="margin-bottom:12px">Pullik tarif ' +
+        esc(sana(u.muddat)) + " gaça amal qiladi.</div>";
+    }
+
+    h += '<p class="sh">Tarif</p>';
+    var q = F.qoidalar();
+    h += '<button class="prow" data-yol="tarif" type="button"><span class="bi">' + ic2.karta + "</span>" +
+      '<span class="px"><span class="t">' + esc(q.nom) + ' tarif</span><span class="s">' +
+      esc(q.izoh) + "</span></span>" + CHEV + "</button>";
+
+    h += '<p class="sh">Xavfsizlik</p>';
+    h += '<button class="prow" data-yol="xavfsizlik" type="button"><span class="bi">' + ic2.qalqon + "</span>" +
+      '<span class="px"><span class="t">Maxfiylik va xavfsizlik</span>' +
+      '<span class="s">Parol, sessiya va ma’lumotlaringiz</span></span>' + CHEV + "</button>";
+    if (u) {
+      h += '<button class="prow" data-yol="parol" type="button"><span class="bi">' + ic2.kalit + "</span>" +
+        '<span class="px"><span class="t">Parolni almaştiriş</span>' +
+        '<span class="s">Sessiya yangilanadi</span></span>' + CHEV + "</button>";
+      h += '<p class="sh">Hisob</p>';
+      h += '<button class="prow" data-chiqish="1" type="button"><span class="bi">' + ic2.chiq + "</span>" +
+        '<span class="px"><span class="t">Çiqiş</span><span class="s">Bu qurilmadan çiqasiz</span></span></button>';
+      h += '<button class="btn dan" data-ochir="1" type="button" style="margin-top:6px">Hisobni öçiriş</button>';
+    }
+    return h;
+  }
+
+  /* ---------- 5. KIRIŞ ---------- */
+  function renderKirish() {
+    var h = '<button class="back" type="button" data-yol="hisob">' + ic.orqa + "Hisob</button>";
+    h += '<div class="dh"><div class="r"><b>Kiriş</b></div>' +
+      '<span class="s">Pochta va parol bilan</span></div>';
+    h += '<div id="xab"></div>';
+    h += '<form class="form" id="frmKir" novalidate>' +
+      '<div class="fld"><label for="i-e">Pochta</label>' +
+      '<input id="i-e" type="email" inputmode="email" autocomplete="username" ' +
+      'autocapitalize="off" spellcheck="false" placeholder="pochta@misol.uz"></div>' +
+      '<div class="fld"><label for="i-p">Parol</label><div class="pw">' +
+      '<input id="i-p" type="password" autocomplete="current-password" placeholder="Parolingiz">' +
+      '<button type="button" data-kor="i-p">Körsat</button></div></div>' +
+      '<button class="btn" type="submit" id="kirBtn">Kiriş</button></form>';
+    h += '<button class="lnk" data-yol="royxat" type="button">Hisobim yöq — yaratiş</button>';
+    h += '<p class="sh">Sinab köriş uçun</p>';
+    h += '<div class="demo">Demo hisoblar — bosib qöysangiz maydonlar tölanadi:' +
+      '<button type="button" data-demo="bepul@firdavs.uz"><b>Bepul tarif</b>' +
+      "bepul@firdavs.uz · Firdavs2026</button>" +
+      '<button type="button" data-demo="pullik@firdavs.uz"><b>Pullik tarif</b>' +
+      "pullik@firdavs.uz · Firdavs2026</button></div>";
+    return h;
+  }
+
+  /* ---------- 6. RÖYXAT ---------- */
+  function renderRoyxat() {
+    var h = '<button class="back" type="button" data-yol="kirish">' + ic.orqa + "Kiriş</button>";
+    h += '<div class="dh"><div class="r"><b>Hisob yaratiş</b></div>' +
+      '<span class="s">Bepul — 1-kitob tölig’i bilan oçiladi</span></div>';
+    h += '<div id="xab"></div>';
+    h += '<form class="form" id="frmRoy" novalidate>' +
+      '<div class="fld"><label for="r-i">Ismingiz</label>' +
+      '<input id="r-i" type="text" autocomplete="name" placeholder="Masalan: Abdulloh"></div>' +
+      '<div class="fld"><label for="r-e">Pochta</label>' +
+      '<input id="r-e" type="email" inputmode="email" autocomplete="username" ' +
+      'autocapitalize="off" spellcheck="false" placeholder="pochta@misol.uz"></div>' +
+      '<div class="fld"><label for="r-p">Parol</label><div class="pw">' +
+      '<input id="r-p" type="password" autocomplete="new-password" placeholder="Yangi parol">' +
+      '<button type="button" data-kor="r-p">Körsat</button></div>' +
+      '<span class="hint">Kamida ' + F.SIYOSAT.parolMin +
+      " ta belgi, içida harf ham, raqam ham bölsin.</span></div>" +
+      '<button class="btn" type="submit" id="royBtn">Hisob yaratiş</button></form>';
+    h += '<p class="hint" style="margin-top:14px;text-align:center;font-size:.82rem;color:var(--mut);line-height:1.5">' +
+      "Hisob yaratgan bilan <button class=\"lnk\" style=\"display:inline;padding:0;font-size:.82rem\" " +
+      'data-yol="xavfsizlik" type="button">maxfiylik siyosati</button>ga rozilik bildirasiz.</p>';
+    return h;
+  }
+
+  /* ---------- 7. PAROL ALMAŞTIRIŞ ---------- */
+  function renderParol() {
+    var h = '<button class="back" type="button" data-yol="hisob">' + ic.orqa + "Hisob</button>";
+    h += '<div class="dh"><div class="r"><b>Parolni almaştiriş</b></div></div>';
+    h += '<div id="xab"></div>';
+    h += '<form class="form" id="frmPar" novalidate>' +
+      '<div class="fld"><label for="p-e">Eski parol</label><div class="pw">' +
+      '<input id="p-e" type="password" autocomplete="current-password">' +
+      '<button type="button" data-kor="p-e">Körsat</button></div></div>' +
+      '<div class="fld"><label for="p-y">Yangi parol</label><div class="pw">' +
+      '<input id="p-y" type="password" autocomplete="new-password">' +
+      '<button type="button" data-kor="p-y">Körsat</button></div>' +
+      '<span class="hint">Kamida ' + F.SIYOSAT.parolMin + " ta belgi, harf va raqam bilan.</span></div>" +
+      '<button class="btn" type="submit">Saqlaş</button></form>';
+    return h;
+  }
+
+  /* ---------- 8. TARIFLAR ---------- */
+  function renderTarif() {
+    var u = F.foydalanuvchi(), t = F.tarif();
+    var h = '<button class="back" type="button" data-yol="hisob">' + ic.orqa + "Hisob</button>";
+    h += '<div class="dh"><div class="r"><b>Tariflar</b></div>' +
+      '<span class="s">Hozir: ' + esc(F.qoidalar().nom) + "</span></div>";
+    h += '<div id="xab"></div>';
+
+    function sat(ok, txt) {
+      return '<li' + (ok ? "" : ' class="no"') + ">" +
+        (ok ? ic.check : ic2.yoq) + "<span>" + txt + "</span></li>";
+    }
+    h += '<div class="plan' + (t === "bepul" || t === "mehmon" ? " on" : "") + '">' +
+      '<div class="ph"><b>Bepul</b><span class="pr">0 <i>so’m</i></span></div>' +
+      "<ul>" +
+      sat(true, "1-kitob — 23 ta dars, tölig’i bilan") +
+      sat(true, "Matn, ustoz öqişi, qoida va daftar") +
+      sat(false, "2- va 3-kitob (65 ta dars)") +
+      sat(false, "Audiolarni telefonga saqlaş") +
+      sat(false, "Video darslar") +
+      "</ul>" +
+      (t === "bepul" ? '<button class="btn sec" type="button" disabled>Hozirgi tarifingiz</button>'
+        : !u ? '<button class="btn sec" data-yol="royxat" type="button">Bepul hisob yaratiş</button>' : "") +
+      "</div>";
+
+    F.NARX.forEach(function (n) {
+      h += '<div class="plan' + (t === "pullik" ? " on" : "") + '">' +
+        (n.tavsiya ? '<span class="rib">Eng foydali</span>' : "") +
+        '<div class="ph"><b>Pullik · ' + esc(n.nom) + "</b>" +
+        '<span class="pr">' + esc(som(n.som)) + "</span></div>" +
+        (n.chegirma ? '<span class="ch">' + esc(n.chegirma) + "</span>" : "") +
+        "<ul>" +
+        sat(true, "Barça 88 ta dars — 1, 2 va 3-kitob") +
+        sat(true, "Audiolarni telefonga saqlaş (internetsiz)") +
+        sat(true, "Video darslar — tayyor bölgan sari qöşiladi") +
+        sat(true, "Çeksiz xatçöp va belgilar") +
+        "</ul>" +
+        '<button class="btn" data-sotib="' + n.id + '" type="button">' +
+        (t === "pullik" ? "Muddatni uzaytiriş" : "Tanlaş") + "</button>" +
+        "</div>";
+    });
+    h += '<p class="hint" style="margin-top:6px;font-size:.82rem;color:var(--mut);line-height:1.55;text-align:center">' +
+      "Hozir töv tizimi ulanmagan — tugma demo tariqasida tarifni oçadi.</p>";
+    return h;
+  }
+
+  /* ---------- 9. XAVFSIZLIK SIYOSATI ---------- */
+  function renderXavf() {
+    var S = F.SIYOSAT;
+    var h = '<button class="back" type="button" data-yol="hisob">' + ic.orqa + "Hisob</button>";
+    h += '<div class="dh"><div class="r"><b>Maxfiylik va xavfsizlik</b></div></div>';
+    h += '<div class="pol">';
+    h += '<p class="warn"><b>Ochiq aytamiz:</b> hozir sayt serversiz işlaydi. Hisob, parol va ' +
+      "tarif — hammasi şu telefonning özida saqlanadi. Bu <b>demo</b>: brauzer sozlamalarini " +
+      "biladigan odam çeklovni çetlab öta oladi. Haqiqiy töv va himoya uçun server ulanişi kerak.</p>";
+
+    h += "<h3>Parol qanday saqlanadi</h3>";
+    h += "<p>Parolingiz hiç qayerda oçiq yozilmaydi. Undan PBKDF2-SHA256 usulida, " +
+      "har hisobga alohida tasodifiy «tuz» qöşib, " + S.pbkdf2.toLocaleString("ru-RU").replace(/ /g, " ") +
+      " marta takrorlanadigan hisob-kitob bilan iz (hash) olinadi. Saqlanadigani — faqat şu iz. " +
+      "Izdan parolni qaytarib bölmaydi.</p>";
+    if (!F.xavfsizMi) h += '<p class="warn">Bu sahifa <b>https</b> orqali oçilmagani uçun brauzerning ' +
+      "kriptografiya kutubxonasi ulanmadi va zaxira usul işlatilyapti. Saytni https manzilidan oçing.</p>";
+
+    h += "<h3>Parolga qöyilgan talab</h3><ul>" +
+      "<li>Kamida " + S.parolMin + " ta belgi</li>" +
+      "<li>Içida kamida bitta harf va bitta raqam</li>" +
+      "<li>Bir xil belgidan iborat bölmasin</li>" +
+      "<li>Keng tarqalgan parollar qabul qilinmaydi</li></ul>";
+
+    h += "<h3>Kirişni zörlab topişga qarşi</h3>" +
+      "<p>Ketma-ket " + S.urinishMax + " marta noto’ğri parol kiritilsa, kiriş vaqtinça qulflanadi: " +
+      "avval " + S.qulfSoniya[0] + " soniya, keyin " + S.qulfSoniya[1] + " soniya, " +
+      Math.round(S.qulfSoniya[2] / 60) + " daqiqa va " + Math.round(S.qulfSoniya[3] / 60) +
+      " daqiqa. Parol töğri yoki noto’ğriligi bir xil vaqtda tekşiriladi — javob tezligidan " +
+      "hiç narsa bilib bölmaydi.</p>";
+
+    h += "<h3>Sessiya</h3>" +
+      "<p>Kirgandan keyin " + S.sessiyaKun + " kunlik sessiya ochiladi. Muddati ötgaç ö‘zi yopiladi va " +
+      "qaytadan kiriş söraladi. Parolni almaştirsangiz sessiya yangilanadi.</p>";
+
+    h += "<h3>Ma’lumotlaringiz qayerda</h3>" +
+      "<p>Hammasi şu qurilmada: o‘qigan joyingiz, xatçöplar, kunlar, saqlangan audiolar, " +
+      "hisob va tarif. Hiç qanday serverga yuborilmaydi — çunki server yöq. Brauzer " +
+      "ma’lumotlarini tozalasangiz, bularning hammasi öçadi.</p>";
+
+    h += "<h3>Server ulanganda nima o‘zgaradi</h3><ul>" +
+      "<li>Parol va hisob serverda saqlanadi, qurilmada emas</li>" +
+      "<li>Kitob va audio fayllari himoyalangan manzildan, qisqa muddatli token bilan beriladi</li>" +
+      "<li>O‘qigan joyingiz qurilmalar orasida sinxronlanadi</li>" +
+      "<li>Töv Payme yoki Click orqali, tasdiq serverda tekşiriladi</li></ul>";
+    h += "</div>";
+    return h;
+  }
+
+  /* ---------- hisob: hodisalar ---------- */
+  function xabar(k, t) {
+    var x = el("xab"); if (x) x.innerHTML = '<div class="msg ' + k + '" style="margin-bottom:14px">' + t + "</div>";
+    window.scrollTo(0, 0);
+  }
+  function qiymat(id) { var e = el(id); return e ? e.value : ""; }
+
+  function hisobHodisa() {
+    var f;
+    if ((f = el("frmKir"))) f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var b = el("kirBtn"); b.disabled = true; b.textContent = "Tekşirilyapti…";
+      F.kirish(qiymat("i-e"), qiymat("i-p")).then(function (r) {
+        b.disabled = false; b.textContent = "Kiriş";
+        if (r.ok) { location.hash = "#hisob"; return; }
+        if (r.xato === "qulf") xabar("e", "Juda kop uriniş böldi. " + r.soniya + " soniyadan keyin qayta urining.");
+        else if (r.qulf) xabar("e", "Kiriş " + r.qulf + " soniyaga qulflandi.");
+        else xabar("e", "Pochta yoki parol töğri emas." +
+          (r.qoldi <= 2 ? " Yana " + r.qoldi + " ta uriniş qoldi." : ""));
+      });
+    });
+    if ((f = el("frmRoy"))) f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var b = el("royBtn"); b.disabled = true; b.textContent = "Yaratilyapti…";
+      F.royxat(qiymat("r-i"), qiymat("r-e"), qiymat("r-p")).then(function (r) {
+        b.disabled = false; b.textContent = "Hisob yaratiş";
+        if (r.ok) { location.hash = "#hisob"; return; }
+        xabar("e", esc(r.xato));
+      });
+    });
+    if ((f = el("frmPar"))) f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      F.parolAlmash(qiymat("p-e"), qiymat("p-y")).then(function (r) {
+        if (r.ok) { xabar("o", "Parol almaştirildi."); f.reset(); }
+        else xabar("e", esc(r.xato));
+      });
+    });
+  }
+
   var TABS=[["darslar","Darslar",ic.dars],["kitoblar","Kitoblar",ic.kitob],["qidiruv","Qidiruv",ic.qid]];
   var tab="darslar", darsOchiq=null;   // {juz,n}
 
   function renderTabs(){
     el("tabs").innerHTML=TABS.map(function(t){
-      return '<button type="button" data-tab="'+t[0]+'"'+(tab===t[0]?' class="on"':"")+
+      return '<button type="button" data-tab="'+t[0]+'"'+(tab===t[0]&&!EKRAN[tab]?' class="on"':"")+
         ' aria-label="'+t[1]+'">'+t[2]+"<span>"+t[1]+"</span></button>";
     }).join("");
   }
@@ -475,8 +919,8 @@ a{color:inherit;text-decoration:none}
         h+='<div class="grp" id="b-'+bosq+'"><b>'+esc(BOSQ[bosq-1].nom)+"</b><span>"+son+" ta dars</span></div>"+
            '<div class="list">';
       }
-      var ok=oqildi(d);
-      h+='<button class="dars'+(ok?" done":"")+'" type="button" data-dars="'+d.juz+"-"+d.n+'">'+
+      var ok=oqildi(d), yop=!F.darsOchiq(d.juz,d.n);
+      h+='<button class="dars'+(ok?" done":"")+(yop?" lock":"")+'" type="button" data-dars="'+d.juz+"-"+d.n+'">'+
          '<span class="n">'+d.n+"</span>"+
          '<span class="dx"><span class="t"><span>'+d.n+"-dars</span>"+
          (d.ar?'<span class="a">'+esc(d.ar)+"</span>":"")+"</span>"+
@@ -485,7 +929,7 @@ a{color:inherit;text-decoration:none}
            (d.audio?'<i>'+ic.quloq+d.audio+"</i>":"")+
            (d.sharh?'<i>'+ic.lampa+"şarh</i>":"")+
          "</span></span>"+
-         (ok?'<span class="ok">'+ic.check+"</span>":CHEV)+"</button>";
+         (yop?LOCK:ok?'<span class="ok">'+ic.check+"</span>":CHEV)+"</button>";
     });
     if(bosq) h+="</div>";
     return h;
@@ -495,6 +939,7 @@ a{color:inherit;text-decoration:none}
   function renderDars(juz,n){
     var d=darsTop(juz,n);
     if(!d) return '<p class="bosh">Bu dars topilmadi.</p>';
+    if(!F.darsOchiq(juz,n)) return renderYopiq(d);
     var bq=BOSQ[d.bosq-1].nom;
     var h='<button class="back" type="button" data-orqa="1">'+ic.orqa+"Darslar</button>"+
       '<div class="dh"><div class="r"><b>'+d.n+"-dars</b>"+
@@ -515,6 +960,12 @@ a{color:inherit;text-decoration:none}
                          "Qoidasini örganiş","Özbekça şarh va misollar");
     if(mund["daftar-"+d.juz]) h+=qadam("kitob/daftar-"+d.juz+".html","k-daftar",ic.yoz,
                                        "Daftarda maşq qiliş","Reja, maşq, luğat va imlo");
+    h+='<div class="step"><span class="no">'+(i++)+"</span>"+
+       '<button class="big k-video'+(F.imkon("video")?"":" lock")+'" type="button" data-video="1">'+
+       '<span class="bi">'+ic2.video+"</span>"+
+       '<span class="bx"><span class="t">Video dars</span><span class="s">'+
+       (F.imkon("video")?"Tez kunda — tayyorlanmoqda":"Pullik tarifda")+"</span></span>"+
+       (F.imkon("video")?CHEV:LOCK)+"</button></div>";
     h+="</div>";
     var L=darslar(), idx=-1;
     for(var k=0;k<L.length;k++) if(L[k]===d) idx=k;
@@ -526,6 +977,24 @@ a{color:inherit;text-decoration:none}
       h+="</div>";
     }
     return h;
+  }
+
+  function renderYopiq(d){
+    var sb=F.sabab(d.juz,d.n), kir=sb==="kiring";
+    return '<button class="back" type="button" data-orqa="1">'+ic.orqa+"Darslar</button>"+
+      '<div class="dh"><div class="r"><b>'+d.n+"-dars</b>"+
+      (d.ar?'<span class="a">'+esc(d.ar)+"</span>":"")+"</div>"+
+      '<span class="s">'+esc(BOSQ[d.bosq-1].nom)+" · Madina kitobi</span></div>"+
+      '<div class="me" style="flex-direction:column;text-align:center;gap:10px;padding:26px 20px">'+
+      '<span class="av" style="width:3.2rem;height:3.2rem">'+ic2.qulf+"</span>"+
+      '<span class="mx" style="flex:none"><b>Bu dars hozir yopiq</b>'+
+      "<span style=\"white-space:normal;margin-top:5px;line-height:1.5\">"+
+      (kir?"Birinçi kitobning hamma darsi bepul hisob bilan oçiladi."
+          :"Bu dars pullik tarifga kiradi. 1-kitob esa bepul.")+"</span></span></div>"+
+      (kir?'<button class="btn" data-yol="royxat" type="button">Bepul hisob yaratiş</button>'+
+           '<button class="lnk" data-yol="kirish" type="button">Hisobim bor — kiriş</button>'
+          :'<button class="btn" data-yol="tarif" type="button">Tariflarni köriş</button>'+
+           '<button class="lnk" data-orqa="1" type="button">Darslarga qaytiş</button>');
   }
 
   /* ---------- 2. KITOBLAR ---------- */
@@ -601,8 +1070,20 @@ a{color:inherit;text-decoration:none}
   }
 
   /* ================= chizish va yo'l ================= */
+  var EKRAN={
+    hisob:   [renderHisob, "Hisobingiz"],
+    kirish:  [renderKirish, "Hisobga kiriş"],
+    royxat:  [renderRoyxat, "Yangi hisob"],
+    parol:   [renderParol, "Parolni almaştiriş"],
+    tarif:   [renderTarif, "Bepul va pullik"],
+    xavfsizlik:[renderXavf, "Maxfiylik va xavfsizlik"]
+  };
   function chiz(){
     var m=el("main"), s=el("hd-s");
+    if(EKRAN[tab]){
+      m.innerHTML=EKRAN[tab][0](); s.textContent=EKRAN[tab][1];
+      hisobHodisa(); renderTabs(); paintAv(); return;
+    }
     if(darsOchiq){
       m.innerHTML=renderDars(darsOchiq.juz,darsOchiq.n);
       s.textContent=darsOchiq.n+"-dars";
@@ -629,6 +1110,44 @@ a{color:inherit;text-decoration:none}
     if(t.closest("[data-orqa]")){ location.hash="#darslar"; return; }
     var j=t.closest("[data-bosq]");
     if(j){ var g=el("b-"+j.getAttribute("data-bosq")); if(g) g.scrollIntoView({block:"start",behavior:"smooth"}); return; }
+    var y=t.closest("[data-yol]");
+    if(y){ location.hash="#"+y.getAttribute("data-yol"); return; }
+    if(t.closest("#hisobBtn")){ location.hash="#hisob"; return; }
+    var kor=t.closest("[data-kor]");
+    if(kor){
+      var inp=el(kor.getAttribute("data-kor"));
+      if(inp){ var gizli=inp.type==="password"; inp.type=gizli?"text":"password";
+               kor.textContent=gizli?"Yaşir":"Körsat"; inp.focus(); }
+      return;
+    }
+    var dm=t.closest("[data-demo]");
+    if(dm){
+      var e2=el("i-e"), p2=el("i-p");
+      if(e2) e2.value=dm.getAttribute("data-demo");
+      if(p2) p2.value="Firdavs2026";
+      if(p2) p2.focus();
+      return;
+    }
+    var st=t.closest("[data-sotib]");
+    if(st){
+      if(!F.kirgan()){ location.hash="#kirish"; return; }
+      var r=F.tolov(st.getAttribute("data-sotib"));
+      if(r.ok){ chiz(); xabar("o","Pullik tarif oçildi (demo). Muddat: "+esc(sana(r.muddat))+"."); }
+      else xabar("e",esc(r.xato));
+      return;
+    }
+    if(t.closest("[data-chiqish]")){ F.chiqish(); location.hash="#hisob"; chiz(); return; }
+    if(t.closest("[data-ochir]")){
+      if(confirm("Hisobingiz va undagi hamma narsa bu qurilmadan öçiriladi. Davom etasizmi?")){
+        F.ochir(); location.hash="#hisob"; chiz();
+      }
+      return;
+    }
+    if(t.closest("[data-video]")){
+      if(!F.imkon("video")) location.hash="#tarif";
+      else alert("Video darslar tayyorlanmoqda. Tayyor bölgan sari şu yerda paydo böladi.");
+      return;
+    }
     if(t.closest("#qx")){ qMatn=""; var q=el("q"); if(q){q.value="";q.focus()} el("qx").className="qx"; qNatija(); }
   });
 
@@ -638,6 +1157,7 @@ a{color:inherit;text-decoration:none}
     var m=/^dars-(\d+)-(\d+)$/.exec(h);
     if(m){ darsOchiq={juz:+m[1],n:+m[2]}; tab="darslar"; chiz(); window.scrollTo(0,0); return; }
     darsOchiq=null;
+    if(EKRAN[h]){ tab=h; chiz(); window.scrollTo(0,0); return; }
     if(ESKI[h]) h=ESKI[h];
     tab=(h==="darslar"||h==="kitoblar"||h==="qidiruv")?h:"darslar";
     chiz(); window.scrollTo(0,0);
@@ -650,6 +1170,9 @@ a{color:inherit;text-decoration:none}
 
   /* ================= yuklash ================= */
   applyTheme(); applySize(); renderTabs();
+  el("avSlot").innerHTML=avatar("");
+  F.onChange(function(){ paintAv(); if(window.FirdavsOflayn) window.FirdavsOflayn.paint(); });
+  F.tayyor(function(){ paintAv(); });
   el("main").innerHTML='<p class="bosh">Yuklanmoqda…</p>';
   Promise.all([
     fetch("app/books.json").then(function(r){return r.json()}),
