@@ -1230,6 +1230,15 @@ main:focus{outline:none}
 .sx1{padding:7px 16px;border-radius:999px;font-weight:650;font-size:.93rem}
 .sx1.yax{background:var(--daftar-s);color:var(--daftar)}
 .sx1.xa{background:var(--qoida-s);color:var(--qoida)}
+.sxat{margin:4px 0 18px;text-align:start}
+.sxat .sxh{font-size:.82rem;font-weight:700;color:var(--mut);text-transform:uppercase;
+  letter-spacing:.05em;margin:0 0 9px}
+.sxq{border:1px solid var(--line);border-radius:12px;padding:10px 13px;margin-bottom:8px;
+  background:var(--paper)}
+.sxq .sxs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;line-height:1.5}
+.sxq .sa{font-family:"Scheherazade New","Amiri",serif;font-size:1.5em;line-height:1.55}
+.sxq .strel{color:var(--mut)}
+.sxq .sxz{display:block;margin-top:3px;color:var(--qoida);font-size:.85rem}
 .sres p{color:var(--mut);margin:8px 0 0}
 .sres .btn,.xerr .btn{display:block;text-align:center;box-sizing:border-box}
 .sres .btn{max-width:22rem;margin-inline:auto}
@@ -3017,6 +3026,7 @@ main:focus{outline:none}
     clearInterval(sinovTik);
     var c = sinov.savollar[sinov.i];
     sinov.javob = i;
+    c.berilgan = i;              /* natijada xatolarni körsatiş uçun */
     var md = c.muddat || 20;
     sinov.sarf += Math.min(md, Math.max(0, md - (sinov.muddatT - Date.now()) / 1000));
     var ok = i === c.togri;
@@ -3032,6 +3042,24 @@ main:focus{outline:none}
       }
       if (tab === "sinov") chiz();
     }, ok ? 900 : 2000);
+  }
+  function sinovXatolar(){
+    var x = sinov.savollar.filter(function(q){ return q.berilgan !== q.togri; });
+    if (!x.length) return "";
+    function arab(m){ return '<span class="sa" lang="ar" dir="rtl">'+esc(m)+"</span>"; }
+    var h = '<div class="sxat"><p class="sxh">Xato qilingan savollar</p>';
+    for (var i = 0; i < x.length; i++) {
+      var q = x[i];
+      var sav = q.tur === 0 ? arab(q.soz.ar) : "\u00AB"+esc(q.soz.uz)+"\u00BB";
+      var tg = q.tur === 0 ? "<b>"+esc(q.v[q.togri])+"</b>" : "<b>"+arab(q.v[q.togri])+"</b>";
+      var siz = q.berilgan === -1
+        ? "vaqt tugagan edi"
+        : "sizning javobingiz: "+(q.tur === 0 ? esc(q.v[q.berilgan]) : arab(q.v[q.berilgan]));
+      h += '<div class="sxq"><div class="sxs">'+sav+
+           ' <span class="strel">\u2192</span> '+tg+"</div>"+
+           '<span class="sxz">'+siz+"</span></div>";
+    }
+    return h + "</div>";
   }
   function renderSinov(juz, n){
     var h = '<a class="back" href="#dars-'+juz+"-"+n+'">'+ic.orqa+n+"-dars</a>";
@@ -3076,6 +3104,7 @@ main:focus{outline:none}
         "</div>"+
         "<p>"+baho+"</p>"+
         '<p class="pz" style="margin:0 0 16px">Sarflangan vaqt: '+vaqtKor(sinov.sarf)+"</p>"+
+        sinovXatolar()+
         '<button class="btn" type="button" data-sbosh="'+juz+"-"+n+'">Yana sinaş</button>'+
         '<a class="btn sec" href="#dars-'+juz+"-"+n+'" style="margin-top:9px">Darsga qaytiş</a>'+
         '<a class="lnk" href="#soz">Söz kartoçkalari bilan takrorlaş</a>'+
