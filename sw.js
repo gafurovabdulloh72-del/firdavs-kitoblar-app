@@ -1,12 +1,13 @@
 /* Firdavs kitoblari — oflayn xizmatchi. tools/build.js hosil qiladi, qo'lda tahrirlanmaydi. */
-const VERSION = "ca7e6e501b";
-const BUILT = "2026-12-06T21:07:33.952Z";
+const VERSION = "49d4c5b08e";
+const BUILT = "2026-12-07T05:38:00.133Z";
 const CACHE = "firdavs-" + VERSION;
 const FILES = [
- ["./","4ebc535061c9"],
- ["./index.html","4ebc535061c9"],
+ ["./","6bb33e4b81d8"],
+ ["./index.html","6bb33e4b81d8"],
  ["./manifest.webmanifest","c3f8b1b7ba0c"],
  ["./normativ.html","c2221ee3069f"],
+ ["./app/ai.js","961e2e17d309"],
  ["./app/books.json","e6c4e6da6fd9"],
  ["./app/hisob.js","534353a56242"],
  ["./app/kitob.css","7972dc0403d2"],
@@ -49,9 +50,9 @@ const FILES = [
 /* KEYIN — kitob sahifalari va Literata: ishga tushgandan keyin fonda yuklanadi.
    Shunda birinchi ochilish 3,8 MB emas, ~0,8 MB kutadi (sekin 3G: 81 s → ~15 s). */
 const KEYIN = [
- ["./app/atama.json","964f41b29cee"],
- ["./app/lugat.json","57a34df879bd"],
- ["./app/savol.json","3628eb1afad7"],
+ ["./app/atama.json","2b982c68a976"],
+ ["./app/lugat.json","a8b577543190"],
+ ["./app/savol.json","aae4eeb36ca6"],
  ["./fonts/amiri-J7aRnpd8CGxBHpUgtLMA7w.woff2","b53ce82485a1"],
  ["./fonts/amiri-J7aRnpd8CGxBHpUrtLMA7w.woff2","2dfffa914688"],
  ["./fonts/amiri-J7aRnpd8CGxBHpUutLM.woff2","40bf01157d3e"],

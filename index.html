@@ -1144,6 +1144,53 @@ main:focus{outline:none}
 /* "Administrator" belgisi: .me .mx span qoidasi .tag.p ustidan ötib ketgan edi (1.42:1) */
 .me .mx .tag.p{color:#fff}
 .me .mx .tag{color:var(--ink)}
+/* ---- 31. AI USTOZ ---- */
+.chat{display:flex;flex-direction:column;gap:10px;min-height:180px;max-height:56vh;
+  overflow-y:auto;overscroll-behavior:contain;padding:4px 2px;margin-bottom:12px}
+.cmsg{display:flex}
+.cmsg.men{justify-content:flex-end}
+.cmsg .cw{max-width:88%;padding:10px 14px;border-radius:15px;line-height:1.6;
+  font-size:.95rem;overflow-wrap:anywhere}
+.cmsg.men .cw{background:var(--brand-d);color:#fff;border-bottom-right-radius:5px}
+.cmsg.ai .cw{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:5px;box-shadow:var(--sh)}
+.cmsg.ai.xat .cw{background:var(--qoida-s);border-color:transparent;color:var(--qoida)}
+.cw .aiar{font-family:var(--ar);font-size:1.3em;line-height:1.5;unicode-bidi:isolate;margin-inline:2px}
+.cmsg .dots{display:inline-flex;gap:4px;padding:3px 2px}
+.cmsg .dots i{width:7px;height:7px;border-radius:50%;background:var(--mut);opacity:.4;
+  animation:aid 1.2s infinite}
+.cmsg .dots i:nth-child(2){animation-delay:.2s}
+.cmsg .dots i:nth-child(3){animation-delay:.4s}
+@keyframes aid{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+.cbosh{color:var(--mut);text-align:center;margin:auto 0;padding:18px 8px;font-size:.95rem}
+.aisavlar{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.aisav{min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;
+  background:var(--card);color:var(--ink);font:inherit;font-size:.92rem;text-align:start;cursor:pointer}
+.aisav:active{background:var(--sunk)}
+.aiyoz{display:flex;gap:8px;align-items:flex-end}
+.aiyoz textarea{flex:1;min-height:48px;max-height:120px;resize:none;padding:12px 14px;
+  border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);
+  font:inherit;font-size:.95rem;line-height:1.45}
+.aiyoz textarea:focus{outline:none;border-color:var(--brand)}
+.aiyoz button{flex:none;width:48px;height:48px;border:none;border-radius:14px;
+  background:var(--brand);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.aiyoz button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;
+  stroke-linecap:round;stroke-linejoin:round}
+.aiyoz button:disabled{opacity:.5;cursor:default}
+.aipast{display:flex;justify-content:space-between;align-items:center;gap:10px;
+  margin-top:8px;color:var(--mut);font-size:.84rem}
+.aipast .lnk{margin:0;padding:6px 0;font-size:.84rem}
+.aipast span{white-space:nowrap}
+.aictx{display:flex;align-items:center;gap:8px;background:var(--asl-s);color:var(--asl);
+  border-radius:12px;padding:9px 12px;margin-bottom:10px;font-size:.9rem}
+.aictx b{font-weight:650}
+.aictx svg{width:1.15rem;height:1.15rem;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round}
+.aictx button{margin-inline-start:auto;border:none;background:none;color:inherit;
+  font:inherit;cursor:pointer;min-height:28px;padding:2px 6px;text-decoration:underline}
+.aistat{display:flex;align-items:center;gap:8px;font-size:.92rem;margin:0 0 8px}
+.aistat .nuq{width:9px;height:9px;border-radius:50%;flex:none}
+.aistat.ok .nuq{background:var(--ok)}
+.aistat.yoq .nuq{background:var(--qoida)}
 </style>
 </head>
 <body>
@@ -1170,6 +1217,7 @@ main:focus{outline:none}
 <script src="app/oquv.js"></script>
 <script src="app/ui.js"></script>
 <script src="app/hisob.js"></script>
+<script src="app/ai.js"></script>
 <script src="app/oflayn.js"></script>
 <script>
 (function () {
@@ -1393,7 +1441,8 @@ main:focus{outline:none}
     oynat: '<svg viewBox="0 0 24 24"><path d="M8 5.5l11 6.5-11 6.5z"/></svg>',
     yoq: '<svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>',
     sozl: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M4.5 12H1.9M22.1 12h-2.6M6.7 6.7L4.9 4.9M19.1 19.1l-1.8-1.8M17.3 6.7l1.8-1.8M4.9 19.1l1.8-1.8"/></svg>',
-    yuklab: '<svg viewBox="0 0 24 24"><path d="M12 3.5v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4.5 19.5h15"/></svg>'
+    yuklab: '<svg viewBox="0 0 24 24"><path d="M12 3.5v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4.5 19.5h15"/></svg>',
+    ai: '<svg viewBox="0 0 24 24"><path d="M11 4.5l1.9 4.6 4.6 1.9-4.6 1.9L11 17.5l-1.9-4.6-4.6-1.9 4.6-1.9z"/><path d="M18.5 14.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg>'
   };
   var LOCK = '<span class="lk" role="img" aria-label="Qulflangan — sotib oliş kerak">' +
              ic2.qulf + "</span>";
@@ -1525,6 +1574,8 @@ main:focus{outline:none}
     h += '<p class="sh">Ilova</p>';
     h += '<a class="nav" href="#sozlama" style="margin-top:0">' + ic2.sozl +
       '<span><b>Sozlamalar</b><span>Köriniş, öquv, oflayn, zaxira</span></span>' + CHEV + "</a>";
+    h += '<a class="nav" href="#ai">' + ic2.ai +
+      '<span><b>AI ustoz</b><span>Arab tili böyiça yordamçi · video olganlarga</span></span>' + CHEV + "</a>";
 
     var olingan = F.sotibOlganlar();
     h += '<p class="sh">Video darsliklar</p>';
@@ -1644,7 +1695,8 @@ main:focus{outline:none}
        '<span class="s">Her kitob alohida · bir marta tölanadi, oylik töv yöq</span></div>';
     h+='<div id="xab"></div>';
     h+='<div class="msg o" style="margin-bottom:16px">Kitoblarning hammasi — matn, ustoz öqişi, '+
-       "qoida şarhi va daftar — <b>bepul</b>. Faqat video darsliklar sotiladi.</div>";
+       "qoida şarhi va daftar — <b>bepul</b>. Faqat video darsliklar sotiladi. "+
+       "Video darslik olganlarga <b>AI ustoz</b> ham oçiladi.</div>";
 
     function kart(m, katta){
       if(!m) return "";
@@ -1666,6 +1718,178 @@ main:focus{outline:none}
        "Sotib olingan darslik muddatsiz qoladi, oylik töv yöq. "+
        'Her kitobda bitta <b>bepul namuna dars</b> bor — <a href="#video">Video</a> bölimidan körib körişingiz mumkin.</p>';
     return h;
+  }
+
+  /* ---------- 8b. AI USTOZ (Gemini — kalit faqat serverda, api/ai.js) ---------- */
+  var aiCtx;            /* {juz,n} — darsdan kelinganda; undefined = öqilmagan */
+  function aiCtxOl(){
+    if(aiCtx===undefined){
+      try{ aiCtx=JSON.parse(sessionStorage.getItem("firdavs:ai:ctx")||"null"); }
+      catch(e){ aiCtx=null; }
+    }
+    return aiCtx;
+  }
+  function aiCtxYoz(c){
+    aiCtx=c||null;
+    try{
+      if(c) sessionStorage.setItem("firdavs:ai:ctx",JSON.stringify(c));
+      else sessionStorage.removeItem("firdavs:ai:ctx");
+    }catch(e){}
+  }
+  /* AI matnini xavfsiz HTMLga: esc -> arabça qismlar RTL öramga -> **qalin** -> qatorlar */
+  function aiMatn(t){
+    var h=esc(String(t||""));
+    h=h.replace(/[\u0600-\u06FF][\u0600-\u06FF\s\u064B-\u0652\u060C\u061B\u061F]*/g,function(m){
+      /* oxiridagi böşliq öram içida qolsa, keyingi lotin söz yopişib qolardi */
+      var oz=m.replace(/\s+$/,"");
+      return '<span class="aiar" lang="ar" dir="rtl">'+oz+"</span>"+m.slice(oz.length);
+    });
+    h=h.replace(/\*\*([^*\n]{1,300}?)\*\*/g,"<b>$1</b>");
+    h=h.replace(/^\* /gm,"\u2022 ");
+    return h.replace(/\n/g,"<br>");
+  }
+  function aiPufak(rol,matn,sinf){
+    return '<div class="cmsg '+rol+(sinf?" "+sinf:"")+'"><span class="cw">'+matn+"</span></div>";
+  }
+  function renderAi(){
+    var h='<button class="back" type="button" data-yol="hisob">'+ic.orqa+"Hisob</button>";
+    h+='<div class="dh"><div class="r"><h1>AI ustoz</h1></div>'+
+       '<span class="s">Arab tili böyiça şaxsiy yordamçi · beta</span></div>';
+    var r=window.FAI?FAI.ruxsat():"kirish";
+    if(r==="kirish"){
+      h+='<p class="bosh">AI ustoz bilan suhbatlaşiş uçun hisobga kiring.</p>';
+      h+='<button class="btn" data-yol="kirish" type="button" style="max-width:20rem;margin:0 auto">Hisobga kiriş</button>';
+      return h;
+    }
+    if(r==="tarif"){
+      h+='<div class="msg o">AI ustoz — <b>video darslik olgan</b> öquvçilarga oçiladigan imkoniyat. '+
+         "U savollaringizga Madina kitoblari böyiça, özbekça javob beradi: qoida tuşuntiradi, "+
+         "jumlangizni tekşiradi, misollar keltiradi.</div>";
+      h+='<a class="nav" href="#tarif">'+ic2.video+
+         '<span><b>Video darsliklar</b><span>Birini olsangiz AI ustoz ham oçiladi</span></span>'+CHEV+"</a>";
+      return h;
+    }
+    h+='<div id="aihol"></div>';
+    /* server holati — javob kelganda faqat şu ekran turgan bölsa yoziladi */
+    if(window.FAI) FAI.holat().then(function(st){
+      var e=el("aihol"); if(!e) return;
+      if(!st||!st.ok)
+        e.innerHTML='<div class="msg e">AI serveriga ulanib bölmadi. '+
+          (navigator.onLine===false?"Internet yöq — AI faqat onlaynda işlaydi.":"Birozdan söng urinib köring.")+"</div>";
+      else if(!st.faol)
+        e.innerHTML='<div class="msg e">AI hali sozlanmagan'+
+          (F.adminmi()?" — Admin panelidagi «AI ustoz» bölimiga qarang.":" — tez orada işga tuşadi.")+"</div>";
+    });
+    var c=aiCtxOl();
+    if(c && !DB.lugat) dbYukla("lugat");   /* sözlar birinçi savolga ulgursin */
+    if(c) h+='<div class="aictx">'+ic2.ai+'<span>Suhbat <b>'+c.juz+"-jild, "+c.n+
+             '-dars</b> böyiça</span><button type="button" data-aictxyoq="1">Umumiy</button></div>';
+    var su=FAI.suhbat();
+    h+='<div class="chat" id="aichat" aria-live="polite">';
+    if(!su.length){
+      h+='<div class="cbosh">Assalomu alaykum! Arab tili böyiça istalgan savolingizni yozing '+
+         "— qoida, tarjima, yoki özingiz tuzgan jumlani tekşiriş.";
+      h+='<div class="aisavlar">'+
+        '<button class="aisav" type="button" data-aisav="Tanvin nima? Oddiy misollar bilan tuşuntir.">Tanvin nima? Misollar bilan tuşuntir</button>'+
+        '<button class="aisav" type="button" data-aisav="'+
+          (c?"Şu darsning asosiy qoidasini sodda qilib tuşuntirib ber.":
+             "هَذَا بَيْتٌ جَمِيلٌ jumlasini tahlil qilib ber.")+'">'+
+          (c?"Şu darsning qoidasini tuşuntir":"Jumla tahlilini körsat")+"</button>"+
+        '<button class="aisav" type="button" data-aisav="Men tuzgan jumlani tekşir: ">Men tuzgan jumlani tekşir…</button>'+
+        "</div></div>";
+    } else su.forEach(function(x){ h+=aiPufak(x.rol==="men"?"men":"ai",aiMatn(x.matn)); });
+    h+="</div>";
+    h+='<div class="aiyoz"><textarea id="aiq" rows="1" maxlength="1500" '+
+       'placeholder="Savolingizni yozing…" aria-label="AI ustozga savol" '+
+       'autocomplete="off" enterkeyhint="send"></textarea>'+
+       '<button type="button" data-aiyub="1" aria-label="Yuboriş">'+
+       '<svg viewBox="0 0 24 24"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></svg></button></div>';
+    h+='<div class="aipast"><span id="aiqold">'+aiQoldMatn()+"</span>"+
+       (su.length?'<button class="lnk" type="button" data-aitoz="1">Suhbatni tozalaş</button>':"")+"</div>";
+    h+='<p class="pz" style="margin-top:14px">AI xato qilişi mumkin — muhim örinlarda kitobning özini '+
+       "tekşiring. Suhbat faqat şu qurilmada saqlanadi va serverda qolmaydi.</p>";
+    setTimeout(function(){ var b=el("aichat"); if(b) b.scrollTop=b.scrollHeight; },0);
+    return h;
+  }
+  function aiQoldMatn(){
+    var q=window.FAI?FAI.qoldiq():0;
+    return q>100?"Çeklanmagan (admin)":"Bugun qoldi: "+q+" ta";
+  }
+  function aiSozlar(c){
+    if(!DB.lugat){ dbYukla("lugat"); return ""; }
+    return arrOnly(DB.lugat.sozlar)
+      .filter(function(x){ return x.j===c.juz && x.d===c.n; }).slice(0,40)
+      .map(function(x){ return x.ar+"="+x.uz; }).join("; ");
+  }
+  var aiBand=false;
+  function aiYubor(){
+    if(aiBand||!window.FAI) return;
+    var q=el("aiq"); if(!q) return;
+    var matn=q.value.trim(); if(!matn) return;
+    var c=aiCtxOl(), ctx=null;
+    if(c){ ctx={dars:c.juz+"-jild, "+c.n+"-dars"}; var w=aiSozlar(c); if(w) ctx.sozlar=w; }
+    aiBand=true; q.value="";
+    var tug=document.querySelector("[data-aiyub]"); if(tug) tug.disabled=true;
+    var box=el("aichat");
+    if(box){
+      var bs=box.querySelector(".cbosh"); if(bs) bs.remove();
+      box.insertAdjacentHTML("beforeend",
+        aiPufak("men",aiMatn(matn))+
+        aiPufak("ai",'<span class="dots" aria-label="Javob yozilmoqda"><i></i><i></i><i></i></span>',"kut"));
+      box.scrollTop=box.scrollHeight;
+    }
+    FAI.yubor(matn,ctx).then(function(j){
+      aiBand=false;
+      var tug2=document.querySelector("[data-aiyub]"); if(tug2) tug2.disabled=false;
+      var b2=el("aichat"); if(!b2) return;      /* ekran almaşgan */
+      var k=b2.querySelector(".kut"); if(k) k.remove();
+      b2.insertAdjacentHTML("beforeend",
+        j.ok?aiPufak("ai",aiMatn(j.javob)):aiPufak("ai",esc(j.xato),"xat"));
+      b2.scrollTop=b2.scrollHeight;
+      var qd=el("aiqold"); if(qd) qd.textContent=aiQoldMatn();
+    });
+  }
+  function adminAi(){
+    return '<p class="sh">AI ustoz (Gemini)</p>'+
+           '<div class="ad" id="aiadm"><p class="pz" style="margin:0">Server holati tekşirilmoqda…</p></div>';
+  }
+  function adminAiTold(){
+    if(!window.FAI) return;
+    FAI.holat(true).then(function(st){
+      var e=el("aiadm"); if(!e) return;
+      var h="";
+      if(!st||!st.ok)
+        h+='<p class="aistat yoq"><span class="nuq"></span>Server funksiyasi javob bermadi</p>'+
+           '<p class="pz" style="margin:0">Bu nusxada <code>/api/ai</code> yöq yoki internet uzilgan. '+
+           "Vercel'ga joylangan saytda işlaydi.</p>";
+      else if(!st.faol){
+        h+='<p class="aistat yoq"><span class="nuq"></span>Kalit sozlanmagan — AI öçiq</p>';
+        h+='<p class="pz" style="margin:0 0 8px">Yoqiş uçun (bir marta):</p>'+
+           '<p class="pz" style="margin:0">1. <b>aistudio.google.com/apikey</b> dan Gemini API kaliti oling.<br>'+
+           "2. Vercel → loyiha → <b>Settings → Environment Variables</b> ga "+
+           "<code>GEMINI_API_KEY</code> nomi bilan qöying.<br>"+
+           "3. <b>Redeploy</b> bosing. Kalit faqat serverda turadi — ilovaga tuşmaydi.</p>";
+      }else{
+        h+='<p class="aistat ok"><span class="nuq"></span>Işlayapti · model: '+esc(st.model||"")+"</p>";
+        h+='<p class="pz" style="margin:0 0 10px">Video darslik olgan öquvçilarga va adminlarga oçiq. '+
+           "Her öquvçiga kuniga "+(window.FAI?FAI.KUNLIK:40)+" ta savol; serverda her IP uçun "+
+           "daqiqasiga 10 ta çegara bor. Öçiriş: Vercel'da <code>AI_FAOL=0</code>.</p>";
+        h+='<button class="adb" type="button" data-aisinov="1">Sinov savoli yuboriş</button>';
+      }
+      e.innerHTML=h;
+    });
+  }
+  function aiSinov(){
+    if(window.FUI) FUI.xabar("Yuborilmoqda…","info",2000);
+    fetch("api/ai",{method:"POST",cache:"no-store",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({xabarlar:[{rol:"men",matn:"Assalomu alaykum! Bir jumlada: sen kimsan?"}]})})
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if(window.FUI) FUI.ogoh({sarlavha:j.ok?"AI javobi":"Xatolik",
+          matn:j.ok?j.javob:(j.xato||"Nomalum xato"),belgi:j.ok?"ok":"dan"});
+      })
+      .catch(function(){ if(window.FUI) FUI.ogoh({sarlavha:"Xatolik",matn:"Serverga ulanib bölmadi.",belgi:"dan"}); });
   }
 
   /* ---------- 9. ADMIN PANELI ---------- */
@@ -1763,6 +1987,8 @@ main:focus{outline:none}
         (ol.length?esc(ol.join(", ")):"—")+"</span></div>";
     }).join("")+"</div>";
 
+    h += adminAi();
+    adminAiTold();
     h += adminStat();
     h += adminZaxira();
     return h;
@@ -2023,6 +2249,8 @@ main:focus{outline:none}
         (sOld ? "Oxirgi natija: "+sOld.t+" / "+sOld.j : "Daftardagi tekşiruv savollari")+
         "</span></span>"+CHEV+"</a>";
     }
+    h += '<a class="nav" href="#ai" data-aidars="'+d.juz+"-"+d.n+'">'+ic2.ai+
+      '<span><b>AI ustozdan söraş</b><span>Şu dars böyiça savol-javob · beta</span></span>'+CHEV+"</a>";
     h += '<button class="lnk" type="button" data-ulash="dars-'+d.juz+"-"+d.n+'">'+
          "Bu darsni ulaşiş</button>";
     return h;
@@ -3207,6 +3435,12 @@ main:focus{outline:none}
       nishon.focus({ preventScroll: true });
     } catch (e) {}
   }
+  /* AI yoziş maydonida Enter — yuboriş (Shift+Enter yangi qator) */
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Enter" && !e.shiftKey && e.target && e.target.id === "aiq") {
+      e.preventDefault(); aiYubor();
+    }
+  });
   document.addEventListener("keydown", function(e){
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     var t = e.target, nazar = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" ||
@@ -3267,6 +3501,7 @@ main:focus{outline:none}
     xat:     [renderXat, "Xatçöplar va izohlar"],
     osish:   [renderOsish, "Mening ösişim"],
     soz:     [renderSoz, "Söz kartoçkalari"],
+    ai:      [renderAi, "AI ustoz"],
     atama:   [renderAtama, "Fe\u2019l şakllari"],
     oflayn:  [renderOflayn, "Oflayn markazi"],
     kirish:  [renderKirish, "Hisobga kiriş"],
@@ -3721,6 +3956,29 @@ main:focus{outline:none}
       }).catch(function(){ if (window.FUI) FUI.xabar("Tozalab bölmadi", "xato"); });
       return;
     }
+
+    /* --- AI ustoz --- */
+    if (t.closest("[data-aiyub]")) { aiYubor(); return; }
+    a = t.closest("[data-aisav]");
+    if (a) {
+      var sv = a.getAttribute("data-aisav") || "";
+      var qi = el("aiq");
+      if (/: $/.test(sv) && qi) { qi.value = sv; qi.focus(); return; }
+      if (qi) { qi.value = sv; aiYubor(); }
+      return;
+    }
+    if (t.closest("[data-aitoz]")) {
+      FUI.tasdiq({ sarlavha: "Suhbat tozalansinmi?", xavf: true, ha: "Tozalaş", yoq: "Qolsin",
+        matn: "AI bilan yozişmalaringiz şu qurilmadan öçadi." })
+        .then(function (ha) { if (ha && window.FAI) { FAI.tozala(); chiz(); } });
+      return;
+    }
+    if (t.closest("[data-aictxyoq]")) { aiCtxYoz(null); chiz(); return; }
+    a = t.closest("[data-aidars]");
+    if (a) aiCtxYoz({ juz: +a.getAttribute("data-aidars").split("-")[0],
+                      n: +a.getAttribute("data-aidars").split("-")[1] });
+    /* data-aidars havolaning özi #ai ga olib ötadi — return qilmaymiz */
+    if (t.closest("[data-aisinov]")) { aiSinov(); return; }
 
     /* --- hisob: ism, tiklaş kodi --- */
     if (t.closest("[data-ism]"))     { ismSora(); return; }

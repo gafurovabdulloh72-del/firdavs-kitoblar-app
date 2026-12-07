@@ -98,6 +98,55 @@ belgisiga izoh. Kontrast 320px / 414px, kunduz va tungi, oddiy va
 
 ---
 
+## 0c. 2026-12-07: AI ustoz (Gemini)
+
+Pullik o'quvchilar uchun AI bilan o'rganish tizimi qo'shildi.
+
+**Qanday ishlaydi.** Ilovada yangi «AI ustoz» ekrani (#ai): suhbat
+ko'rinishida arab tili bo'yicha savol-javob. Dars sahifasidan kirilsa,
+suhbat o'sha dars kontekstida boradi — darsning lug'ati (40 tagacha
+so'z) so'rov bilan birga Gemini'ga yuboriladi, AI aynan shu darsga mos
+javob beradi. Kimga ochiq: video darslik sotib olganlar va adminlar;
+qolganlarga tushuntirish + tarif havolasi ko'rsatiladi. Har o'quvchiga
+kuniga 40 savol; suhbat tarixi faqat telefonda (localStorage)
+saqlanadi, serverda qolmaydi.
+
+**Kalit qayerda (muhim!).** Gemini API kaliti brauzerga TUSHMAYDI.
+So'rovlar o'z saytimizning `/api/ai` manziliga boradi — bu Vercel
+serverless funksiyasi (`api/ai.js`), kalit esa Vercel'ning muhit
+o'zgaruvchisida turadi. «Kalitni admin paneliga yozib qo'yish»
+varianti ataylab QILINMADI: statik saytda admin panelidagi kalit (a)
+faqat adminning o'z telefonida qolardi, boshqa foydalanuvchilarga
+yetib bormasdi, (b) tarqatilsa — istalgan o'quvchi DevTools'dan
+ko'chirib olardi. CSP (`connect-src 'self'`) ham brauzerdan to'g'ri
+Google'ga chiqishni bloklaydi.
+
+**Admin sozlashi (bir marta):**
+1. aistudio.google.com/apikey dan kalit olish.
+2. Vercel -> loyiha -> Settings -> Environment Variables:
+   `GEMINI_API_KEY` = kalit. Ixtiyoriy: `GEMINI_MODEL`
+   (gemini-2.5-flash / flash-lite / pro), `AI_FAOL=0` (o'chirish).
+3. Redeploy. Holatni ilovadagi Admin paneli «AI ustoz» bo'limi
+   ko'rsatadi (ishlayapti / kalit sozlanmagan), sinov savoli ham bor.
+
+**Server himoyalari** (`api/ai.js`): model oq ro'yxati; har IP uchun
+daqiqasiga 10, kuniga 400 so'rov; 24 tagacha xabar, har biri <=1500
+belgi; javob <=1024 token; Google xatolari o'quvchiga matnsiz
+(turkumlab) qaytadi, kalit izi chiqmaydi; tizim ko'rsatmasi faqat
+arab tili mavzusi bilan cheklaydi, fatvo bermaydi.
+
+**Halol cheklov:** «pullikmi» tekshiruvi hozircha mijoz tomonida
+(1-bo'limdagi umumiy muammo) — texnik bilimli odam uni aylanib o'tib
+AI'ga ham kira oladi. Server tomonidagi IP-chegaralar suiiste'molni
+arzonlashtiradi, lekin to'liq yopmaydi; to'liq yechim — 1-bo'limdagi
+haqiqiy server/hisob tizimi. Kunlik 40 talik hisoblagich ham
+localStorage'da — tozalasa qayta ochiladi.
+
+**Sinovdan o'tgani:** haqiqiy Gemini bilan 17/17 UI-test (anonim/
+videosiz/pullik yo'llari, suhbat, kontekst, lug'at yuborilishi,
+tarix, admin bo'limi, cheklovlar) + server funksiyasining o'zi
+(holat, bo'sh xabar, tezlik chegarasi, kalitsiz rejim) + t50 48/48.
+
 ## 1. Eng muhimi: server kerak
 
 Hozirgi pullik tarif **ko'rinishdagi cheklov**. Sayt statik — hamma
