@@ -278,9 +278,9 @@
   /* ---------- özini sinaş natijalari ---------- */
   function sinovlar() { return obj(K.sinov); }
   function sinov(juz, n) { return sinovlar()[kalit(juz, n)] || null; }
-  function sinovYoz(juz, n, togri, jami) {
+  function sinovYoz(juz, n, togri, jami, soniya) {
     var a = sinovlar();
-    a[kalit(juz, n)] = { t: +togri || 0, j: +jami || 0, at: Date.now() };
+    a[kalit(juz, n)] = { t: +togri || 0, j: +jami || 0, s: +soniya || 0, at: Date.now() };
     yoz(K.sinov, a); xabar("sinov");
   }
 

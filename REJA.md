@@ -98,6 +98,23 @@ belgisiga izoh. Kontrast 320px / 414px, kunduz va tungi, oddiy va
 
 ---
 
+## 0c-1. 2026-12-07: «O'zini sinash» endi haqiqiy test
+
+Avval daftar savollari ko'rsatilib, «bildim / takrorlashim kerak»
+deb o'zini baholash edi (u savollarning yozma javobi yo'q edi).
+Endi 4 variantli (a-d) test: material — shu darsning lug'ati,
+ar→uz va uz→ar savollar aralash, 3 ta chalg'ituvchi avval o'sha
+guruhdagi so'zlardan (ot savoliga qoida atamasi aralashmaydi),
+bir so'zning boshqa tarjimasi chalg'ituvchi bo'lolmaydi (ikkita
+to'g'ri javob chiqmasin). 10 tagacha savol, **har biriga 20
+soniya** — chiziq va sanoq ko'rinib turadi, vaqt tugasa savol
+noto'g'ri hisoblanib keyingisiga o'tadi. Javob bosilganda darhol
+yashil/qizil belgilanadi, noto'g'risida to'g'ri javob aytiladi.
+Oxirida natija: foiz, X/10, baho, sarflangan vaqt, «yana sinash».
+Natija (vaqt bilan) saqlanadi va dars sahifasida ko'rinadi.
+Klaviaturada 1-4 bilan ham javob berish mumkin. Sinov: 21/21
+avtomatik tekshiruv + t50 49/49.
+
 ## 0c. 2026-12-07: AI ustoz (Gemini)
 
 Pullik o'quvchilar uchun AI bilan o'rganish tizimi qo'shildi.
