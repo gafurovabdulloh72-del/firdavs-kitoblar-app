@@ -106,8 +106,8 @@ Endi 4 variantli (a-d) test: material — shu darsning lug'ati,
 ar→uz va uz→ar savollar aralash, 3 ta chalg'ituvchi avval o'sha
 guruhdagi so'zlardan (ot savoliga qoida atamasi aralashmaydi),
 bir so'zning boshqa tarjimasi chalg'ituvchi bo'lolmaydi (ikkita
-to'g'ri javob chiqmasin). 10 tagacha savol, vaqt **darajali:
-1-3-savolga 25 soniya, 4-6-ga 20, qolganlariga 15** — chiziq va
+to'g'ri javob chiqmasin). 15 tagacha savol, vaqt **darajali:
+1-5-savolga 25 soniya, 6-10-ga 20, qolganlariga 15** — chiziq va
 sanoq ko'rinib turadi, vaqt tugasa savol noto'g'ri hisoblanib
 keyingisiga o'tadi. Arabcha so'z savol kartasida katta va aniq
 Scheherazade New shriftida (Amiri mayda harakatlarda o'qish qiyin

@@ -2932,7 +2932,7 @@ main:focus{outline:none}
      javobi aniq söz boyligi testi: ar→uz va uz→ar, 3 ta çalg'ituvçi bilan. */
   var sinov = null;        /* {juz,n,savollar,i,togri,javob,muddatT,sarf} */
   var sinovKut = 0, sinovTik = 0;
-  var SINOV_SONI = 10;     /* köpi bilan şunça savol */
+  var SINOV_SONI = 15;     /* köpi bilan şunça savol */
 
   function sinovAralash(a){
     a = a.slice();
@@ -2983,7 +2983,7 @@ main:focus{outline:none}
     }).filter(Boolean);
     /* darajali vaqt: boşida öyla'b oliş uçun köproq, keyin kamayadi */
     for (var ri = 0; ri < royxat.length; ri++)
-      royxat[ri].muddat = ri < 3 ? 25 : ri < 6 ? 20 : 15;
+      royxat[ri].muddat = ri < 5 ? 25 : ri < 10 ? 20 : 15;
     return royxat.length ? royxat : null;
   }
   function vaqtKor(sn){
