@@ -1199,7 +1199,7 @@ main:focus{outline:none}
 .stime span{font-variant-numeric:tabular-nums;color:var(--mut);font-size:.9rem;min-width:2.6em;text-align:end}
 .scard{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);
   padding:20px 16px;margin:0 0 14px;box-shadow:var(--sh);text-align:center}
-.scard .sa{font-family:var(--ar);font-size:2.1rem;line-height:1.7;display:block}
+.scard .sa{font-family:"Scheherazade New","Amiri",serif;font-size:3rem;line-height:2;display:block}
 .scard .suz{font-size:1.25rem;font-weight:650;display:block}
 .scard p{margin:7px 0 0;color:var(--mut);font-size:.92rem}
 .svlist{display:flex;flex-direction:column;gap:9px}
@@ -1208,7 +1208,7 @@ main:focus{outline:none}
   font:inherit;font-size:.98rem;text-align:start;cursor:pointer}
 .sv .shrf{flex:none;width:28px;height:28px;border-radius:50%;background:var(--sunk);
   color:var(--mut);display:flex;align-items:center;justify-content:center;font-weight:650;font-size:.85rem}
-.sv .sa{font-family:var(--ar);font-size:1.35em;line-height:1.5}
+.sv .sa{font-family:"Scheherazade New","Amiri",serif;font-size:1.7em;line-height:1.75}
 .sv:disabled{cursor:default}
 .sv.tg{border-color:var(--ok);background:var(--daftar-s)}
 .sv.tg .shrf{background:var(--ok);color:#fff}
@@ -1218,7 +1218,7 @@ main:focus{outline:none}
 .sjav{min-height:1.6em;margin:12px 0 0;text-align:center;font-weight:600}
 .sjav.yax{color:var(--ok)}
 .sjav.xat{color:var(--qoida)}
-.sjav .sa{font-family:var(--ar);font-size:1.3em}
+.sjav .sa{font-family:"Scheherazade New","Amiri",serif;font-size:1.55em;line-height:1.6}
 .sres{text-align:center;background:var(--card);border:1px solid var(--line);
   border-radius:var(--r);padding:28px 18px;box-shadow:var(--sh)}
 .sres .sfoiz{display:block;font-size:2.8rem;font-weight:760;letter-spacing:-.02em;line-height:1.1}
@@ -2932,7 +2932,6 @@ main:focus{outline:none}
      javobi aniq söz boyligi testi: ar→uz va uz→ar, 3 ta çalg'ituvçi bilan. */
   var sinov = null;        /* {juz,n,savollar,i,togri,javob,muddatT,sarf} */
   var sinovKut = 0, sinovTik = 0;
-  var SINOV_MUDDAT = 20;   /* her savolga soniya */
   var SINOV_SONI = 10;     /* köpi bilan şunça savol */
 
   function sinovAralash(a){
@@ -2982,6 +2981,9 @@ main:focus{outline:none}
       if (v.length < 4) return null;
       return { tur: tur, soz: soz, v: v, togri: v.indexOf(togri) };
     }).filter(Boolean);
+    /* darajali vaqt: boşida öyla'b oliş uçun köproq, keyin kamayadi */
+    for (var ri = 0; ri < royxat.length; ri++)
+      royxat[ri].muddat = ri < 3 ? 25 : ri < 6 ? 20 : 15;
     return royxat.length ? royxat : null;
   }
   function vaqtKor(sn){
@@ -3000,7 +3002,8 @@ main:focus{outline:none}
       if (!bar) { clearInterval(sinovTik); return; }   /* ekran almaşgan */
       var qoldi = (sinov.muddatT - Date.now()) / 1000;
       if (qoldi <= 0) { clearInterval(sinovTik); sinovJavob(-1); return; }
-      bar.style.width = Math.min(100, qoldi / SINOV_MUDDAT * 100) + "%";
+      var md = sinov.savollar[sinov.i].muddat || 20;
+      bar.style.width = Math.min(100, qoldi / md * 100) + "%";
       if (qoldi <= 5) bar.className = "oz";
       if (son) son.textContent = vaqtKor(qoldi);
     }, 200);
@@ -3010,8 +3013,8 @@ main:focus{outline:none}
     clearInterval(sinovTik);
     var c = sinov.savollar[sinov.i];
     sinov.javob = i;
-    sinov.sarf += Math.min(SINOV_MUDDAT,
-      Math.max(0, SINOV_MUDDAT - (sinov.muddatT - Date.now()) / 1000));
+    var md = c.muddat || 20;
+    sinov.sarf += Math.min(md, Math.max(0, md - (sinov.muddatT - Date.now()) / 1000));
     var ok = i === c.togri;
     if (ok) sinov.togri++;
     if (tab === "sinov") chiz();
@@ -3041,10 +3044,10 @@ main:focus{outline:none}
         "Qöşni darslarning testini sinab köring.</p>"+
         '<a class="btn sec" href="#dars-'+juz+"-"+n+'">Darsga qaytiş</a></div>';
       var q0 = O(), oldin = q0 && q0.sinov(juz, n);
-      h += '<div class="xerr"><b>'+Math.min(SINOV_SONI, soni)+" ta savol · her biriga "+
-        SINOV_MUDDAT+" soniya</b>"+
+      h += '<div class="xerr"><b>'+Math.min(SINOV_SONI, soni)+" ta savol · vaqt darajali: 25 → 20 → 15 soniya</b>"+
         "<p>Şu darsning sözlaridan test: 4 variantdan (a-d) tög'risini tanlaysiz. "+
-        "Vaqt tugasa, savol notög'ri hisoblanadi. Klaviaturada 1-4 tugmalari ham işlaydi.</p>"+
+        "Dastlabki savollarga 25 soniya, örtadagilariga 20, oxirgilariga 15 soniya "+
+        "beriladi; vaqt tugasa savol notög'ri hisoblanadi. Klaviaturada 1-4 ham işlaydi.</p>"+
         (oldin ? '<p class="pz">Oxirgi natija: '+oldin.t+" / "+oldin.j+
                  (oldin.s ? " · "+vaqtKor(oldin.s) : "")+"</p>" : "")+
         '<button class="btn" type="button" data-sbosh="'+juz+"-"+n+'">Boşlaş</button></div>';
@@ -3073,7 +3076,7 @@ main:focus{outline:none}
 
     /* ---- savol ---- */
     if (sinov.javob === null) {
-      if (!sinov.muddatT) sinov.muddatT = Date.now() + SINOV_MUDDAT * 1000;
+      if (!sinov.muddatT) sinov.muddatT = Date.now() + (c.muddat || 20) * 1000;
       setTimeout(sinovTikBoshla, 0);    /* ekranga qaytilganda ham davom etsin */
     }
     h += '<div class="kprog"><i style="width:'+Math.round(sinov.i / jami * 100)+'%"></i></div>'+
@@ -3081,7 +3084,7 @@ main:focus{outline:none}
     var qoldi = sinov.javob === null ? (sinov.muddatT - Date.now()) / 1000 : 0;
     h += '<div class="stime"><div class="yol"><i id="stbar"'+
       (qoldi > 0 && qoldi <= 5 ? ' class="oz"' : "")+' style="width:'+
-      (sinov.javob === null ? Math.min(100, qoldi / SINOV_MUDDAT * 100) : 0)+
+      (sinov.javob === null ? Math.min(100, qoldi / (c.muddat || 20) * 100) : 0)+
       '%"></i></div><span id="stson">'+vaqtKor(sinov.javob === null ? qoldi : 0)+"</span></div>";
     h += c.tur === 0
       ? '<div class="scard"><span class="sa" lang="ar" dir="rtl">'+esc(c.soz.ar)+"</span>"+
