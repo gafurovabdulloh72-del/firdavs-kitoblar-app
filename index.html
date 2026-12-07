@@ -1226,6 +1226,10 @@ main:focus{outline:none}
 .sres .sfoiz.ora{color:var(--brand-d)}
 .sres .sfoiz.past{color:var(--qoida)}
 .sres>b{font-size:1.1rem;display:block;margin-top:6px}
+.sxul{display:flex;justify-content:center;gap:10px;margin-top:12px}
+.sx1{padding:7px 16px;border-radius:999px;font-weight:650;font-size:.93rem}
+.sx1.yax{background:var(--daftar-s);color:var(--daftar)}
+.sx1.xa{background:var(--qoida-s);color:var(--qoida)}
 .sres p{color:var(--mut);margin:8px 0 0}
 .sres .btn,.xerr .btn{display:block;text-align:center;box-sizing:border-box}
 .sres .btn{max-width:22rem;margin-inline:auto}
@@ -3066,6 +3070,10 @@ main:focus{outline:none}
       return h + '<div class="sres">'+
         '<span class="sfoiz '+(f >= 80 ? "yax" : f >= 60 ? "ora" : "past")+'">'+f+"%</span>"+
         "<b>"+sinov.togri+" / "+jami+" tög'ri</b>"+
+        '<div class="sxul">'+
+        '<span class="sx1 yax">'+sinov.togri+" tög'ri</span>"+
+        '<span class="sx1 xa">'+(jami - sinov.togri)+" xato</span>"+
+        "</div>"+
         "<p>"+baho+"</p>"+
         '<p class="pz" style="margin:0 0 16px">Sarflangan vaqt: '+vaqtKor(sinov.sarf)+"</p>"+
         '<button class="btn" type="button" data-sbosh="'+juz+"-"+n+'">Yana sinaş</button>'+
