@@ -2856,11 +2856,22 @@ main:focus{outline:none}
   function kartVariant(){
     var S = sozlarDb(), c = kart.royxat[kart.i];
     if (!c) return;
+    var tz = function(m){ return String(m == null ? "" : m).replace(/\s+/g, " ").trim(); };
+    var arC = tz(c.ar);
+    /* şu arabça sözning HAMMA tarjimalari taqiqda — ikkita tög'ri javob çiqmasin */
+    var taqiq = {};
+    taqiq[tz(c.uz).toLowerCase()] = 1;
+    S.forEach(function(x){ if (tz(x.ar) === arC) taqiq[tz(x.uz).toLowerCase()] = 1; });
     var v = [c.uz], urin = 0;
-    while (v.length < 4 && urin < 200) {
+    while (v.length < 4 && urin < 300) {
       urin++;
       var x = S[Math.floor(Math.random() * S.length)];
-      if (x && x.uz && v.indexOf(x.uz) < 0) v.push(x.uz);
+      if (!x || !x.uz) continue;
+      if (tz(x.ar) === arC) continue;
+      var k = tz(x.uz).toLowerCase();
+      if (taqiq[k]) continue;
+      taqiq[k] = 1;
+      v.push(x.uz);
     }
     for (var i = v.length - 1; i > 0; i--) {
       var j = Math.floor(Math.random()*(i+1)), t = v[i]; v[i] = v[j]; v[j] = t;
@@ -2872,12 +2883,14 @@ main:focus{outline:none}
     var jami = kart.royxat.length;
     if (!c) {
       var f = jami ? Math.round(kart.togri / jami * 100) : 0;
+      var qn = O(), nv = qn ? (qn.sozHisob().navbat || 0) : 0;
       return '<div class="kdone"><b>'+(kart.rejim==="test" ? kart.togri+" / "+jami : "Tugadi")+"</b>"+
         "<p>"+(kart.rejim==="test"
           ? (f>=80?"Juda yaxşi!":f>=50?"Yaxşi — xato qilganlar yana so'raladi.":"Bu sözlarni yana takrorlaş kerak.")
           : "Bilmagan sözlar ertaga yana so'raladi.")+"</p>"+
-        '<button class="btn" type="button" data-kbosh="navbat">Yana takrorlaş</button>'+
-        '<button class="btn sec" type="button" data-kyop="1" style="margin-top:9px">Röyxatga qaytiş</button></div>';
+        (nv ? '<button class="btn" type="button" data-kbosh="navbat">Yana takrorlaş ('+nv+")</button>" : "")+
+        '<button class="btn'+(nv ? " sec" : "")+'" type="button" data-kyop="1"'+
+        (nv ? ' style="margin-top:9px"' : "")+">Röyxatga qaytiş</button></div>";
     }
     var h = '<div class="kprog"><i style="width:'+Math.round(kart.i/jami*100)+'%"></i></div>'+
       '<p class="kmeta">'+(kart.i+1)+" / "+jami+

@@ -138,6 +138,16 @@ avtomatik tekshiruv + t50 49/49.
 
 Tekshiruvlar: fix-t 19/19, sinov 26/26, t50 49/49.
 
+Shu kuni topilgan boshqa tuzatishlar: kitob ichida darsga sakrab
+borilganda xatcho'p (va o'qish statistikasi) oldingi darsga yozilardi
+(90px vs 112px scroll-margin — endi o'lchab olinadi); kitob eng
+boshida xatcho'p bosilsa jim qolardi (endi birinchi bo'limga yoziladi);
+kartochka testida bir so'zning boshqa tarjimasi chalg'ituvchi bo'lib
+chiqishi mumkin edi (117 ta ko'p tarjimali so'z bor — endi taqiqlanadi);
+so'z ro'yxati 3000 ga to'lsa yangi so'z indamay tushmay qolardi (endi
+eng eskisi chiqariladi); kart testi tugaganda «Yana takrorlash» navbat
+bo'sh bo'lsa ko'rinmaydi. Tekshiruv: reader-t 6/6.
+
 ## 0c. 2026-12-07: AI ustoz (Gemini)
 
 Pullik o'quvchilar uchun AI bilan o'rganish tizimi qo'shildi.

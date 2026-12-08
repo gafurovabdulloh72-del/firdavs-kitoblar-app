@@ -122,8 +122,15 @@
     var b = i + 1 < toc.length ? top(toc[i + 1].id) : document.documentElement.scrollHeight;
     return [a, b];
   }
+  /* bölim sarlavhasi sakraşda scroll-margin-top (≈112px) pastda turadi;
+     90px bilan qaralsa, sakrab borilgan dars "hali oldingisi" deb çiqardi */
+  var curOfset = 0;
   function current() {
-    var y = window.scrollY + 90, best = null;
+    if (!curOfset) {
+      var e0 = toc.length && document.getElementById(toc[0].id);
+      curOfset = (e0 ? parseFloat(getComputedStyle(e0).scrollMarginTop) || 80 : 80) + 12;
+    }
+    var y = window.scrollY + curOfset, best = null;
     for (var i = 0; i < toc.length; i++) { var t = top(toc[i].id); if (t !== null && t <= y) best = i; }
     return best === null ? null : toc[best];
   }
@@ -278,7 +285,7 @@
   function xatYoz(v) { try { localStorage.setItem(XAT, JSON.stringify(v)); } catch (e) {} }
   var xatBtn = topbar.querySelector(".fk-xat");
   function xatHolat() {
-    var c = current(), list = xatOq(), bor = false;
+    var c = current() || toc[0], list = xatOq(), bor = false;
     if (c) for (var i = 0; i < list.length; i++) if (list[i].slug === slug && list[i].id === c.id) bor = true;
     xatBtn.innerHTML = ic.xat;
     xatBtn.classList.toggle("on", bor);
@@ -286,7 +293,7 @@
     return bor;
   }
   xatBtn.addEventListener("click", function () {
-    var c = current(); if (!c) return;
+    var c = current() || toc[0]; if (!c) return;
     var list = xatOq(), chiq = [], bor = false;
     for (var i = 0; i < list.length; i++) {
       if (list[i].slug === slug && list[i].id === c.id) bor = true; else chiq.push(list[i]);

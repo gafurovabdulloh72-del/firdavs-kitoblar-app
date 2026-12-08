@@ -156,7 +156,9 @@
     for (var i = 0; i < L.length; i++) if (L[i].id === id) return L[i];
     var s = { id: id, ar: ar, uz: uz, manba: manba || "", daraja: 0,
               keyingi: Date.now(), qoshildi: Date.now(), togri: 0, xato: 0 };
-    L.push(s); yoz(K.soz, L.slice(0, 3000)); xabar("soz"); return s;
+    L.push(s);
+    if (L.length > 3000) L.splice(0, L.length - 3000);  /* tölsa eng eskisi çiqadi */
+    yoz(K.soz, L); xabar("soz"); return s;
   }
   function sozOchir(id) {
     yoz(K.soz, sozlar().filter(function (s) { return s.id !== id; })); xabar("soz");
