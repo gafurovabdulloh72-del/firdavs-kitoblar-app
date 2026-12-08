@@ -2720,12 +2720,17 @@ main:focus{outline:none}
       qadam += q.qadamSoni(d.juz, d.n);
     });
     var sh = q.sozHisob(), k = q.ketma(), b = q.kunBugun();
+    var sv = q.sinovlar ? q.sinovlar() : {}, svn = 0, svf = 0;
+    for (var svk in sv) if (sv[svk] && sv[svk].j) { svf += sv[svk].t / sv[svk].j; svn++; }
+    var svo = svn ? Math.round(svf / svn * 100) : 0;
     h += '<div class="stats">'+
       stat(bajar + " / " + L.length, "dars tugatildi") +
       stat(k + (k === 1 ? " kun" : " kun"), "ketma-ket") +
       stat(oqishFoizi() + "%", "kitoblar öqildi") +
       stat(String(sh.jami || 0), "söz röyxatda") +
       stat(String(korSoniHammasi()), "video körildi") +
+      stat(String(svn), "dars testi işlandi") +
+      stat(svn ? svo + "%" : "\u2014", "testlar örtaçasi") +
       stat(Math.round((b.s||0)/60) + " daq", "bugun öqildi") +
       "</div>";
 
@@ -2983,9 +2988,25 @@ main:focus{outline:none}
       }
     return out;
   }
+  /* darsning öz lug'ati 10 tadan kam bölsa, oldingi darslardan töldiramiz */
+  function sinovManba(juz, n){
+    var oz = sinovSozlar(juz, n);
+    if (!oz.length) return null;
+    var takror = 0, dars = oz;
+    if (dars.length < 10) {
+      var old = [];
+      for (var d = n - 1; d >= 1 && old.length < 30; d--)
+        old = old.concat(sinovSozlar(juz, d));
+      old = sinovAralash(old).slice(0, 10 - dars.length);
+      takror = old.length;
+      dars = dars.concat(old);
+    }
+    return { sozlar: dars, takror: takror };
+  }
   function sinovTuz(juz, n){
-    var dars = sinovSozlar(juz, n);
-    if (!dars.length) return null;
+    var m0 = sinovManba(juz, n);
+    if (!m0) return null;
+    var dars = m0.sozlar;
     var royxat = sinovAralash(dars).slice(0, SINOV_SONI).map(function(soz, idx){
       var tur = idx % 2;                         /* 0: ar→uz, 1: uz→ar */
       var maydon = tur === 0 ? "uz" : "ar";
@@ -3007,6 +3028,52 @@ main:focus{outline:none}
     clearTimeout(sinovKut); clearInterval(sinovTik);
     sinovKut = sinovTik = 0;
   }
+  /* yarmida qolgan test qurilmada saqlanadi: yangilansa ham yöqolmaydi */
+  var SINOV_SKL = "firdavs:sinov:yarim";
+  function sinovSaqla(){
+    try {
+      if (!sinov) return;
+      if (sinov.i >= sinov.savollar.length) { localStorage.removeItem(SINOV_SKL); return; }
+      localStorage.setItem(SINOV_SKL, JSON.stringify({
+        juz: sinov.juz, n: sinov.n, i: sinov.i, togri: sinov.togri,
+        sarf: sinov.sarf, qoldiMs: sinov.qoldiMs || null,
+        savollar: sinov.savollar, at: Date.now() }));
+    } catch (e) {}
+  }
+  function sinovOqi(){
+    try {
+      var v = JSON.parse(localStorage.getItem(SINOV_SKL) || "null");
+      if (!v || !v.savollar || !v.savollar.length) return null;
+      if (Date.now() - (v.at || 0) > 216e5) return null;   /* 6 soatdan keyin eskiradi */
+      if (!(v.i >= 0 && v.i < v.savollar.length)) return null;
+      var c = v.savollar[v.i];
+      if (!c || !c.v || c.v.length !== 4 || !c.soz) return null;
+      return v;
+    } catch (e) { return null; }
+  }
+  /* ekrandan çetga çiqilganda soat töxtaydi — telefonda qöng'iroq
+     kelsa yoki boşqa ilovaga ötilsa savol kuyib ketmasin */
+  function sinovPauza(){
+    if (sinov && sinov.javob === null && sinov.muddatT) {
+      sinov.qoldiMs = Math.max(1000, sinov.muddatT - Date.now());
+      sinov.muddatT = 0;
+      clearInterval(sinovTik);
+    }
+    sinovSaqla();
+  }
+  function sinovDavom(){
+    var v = sinovOqi();
+    if (!v) { chiz(); return; }
+    sinovToxta();
+    sinov = { juz: v.juz, n: v.n, savollar: v.savollar, i: v.i, togri: v.togri,
+              javob: null, muddatT: 0, sarf: v.sarf || 0, qoldiMs: v.qoldiMs || null };
+    if (tab === "sinov") chiz();
+  }
+  document.addEventListener("visibilitychange", function(){
+    if (document.visibilityState === "hidden") { if (tab === "sinov") sinovPauza(); }
+    else if (tab === "sinov" && sinov && sinov.javob === null && !sinov.muddatT) chiz();
+  });
+  window.addEventListener("pagehide", function(){ sinovPauza(); });
   function sinovTikBoshla(){
     clearInterval(sinovTik);
     sinovTik = setInterval(function(){
@@ -3034,12 +3101,13 @@ main:focus{outline:none}
     if (tab === "sinov") chiz();
     sinovKut = setTimeout(function(){
       if (!sinov) return;
-      sinov.javob = null; sinov.muddatT = 0; sinov.i++;
+      sinov.javob = null; sinov.muddatT = 0; sinov.qoldiMs = null; sinov.i++;
       if (sinov.i >= sinov.savollar.length) {
         var q = O();
         if (q) q.sinovYoz(sinov.juz, sinov.n, sinov.togri, sinov.savollar.length,
                           Math.round(sinov.sarf));
       }
+      sinovSaqla();
       if (tab === "sinov") chiz();
     }, ok ? 900 : 2000);
   }
@@ -3059,6 +3127,14 @@ main:focus{outline:none}
            ' <span class="strel">\u2192</span> '+tg+"</div>"+
            '<span class="sxz">'+siz+"</span></div>";
     }
+    var q = O(), qolgan = 0;
+    if (q) x.forEach(function(s){
+      if (s.soz && s.soz.ar && s.soz.uz && !q.sozBormi(s.soz.ar, s.soz.uz)) qolgan++;
+    });
+    if (q) h += qolgan
+      ? '<button class="btn sec" type="button" data-sxqosh="1" style="margin:2px 0 0">'+
+        "Xato sözlarni takrorlaşga qöşiş ("+qolgan+")</button>"
+      : '<p class="pz" style="margin:2px 0 0">'+"Xato sözlar takrorlaş röyxatida \u2713</p>";
     return h + "</div>";
   }
   function renderSinov(juz, n){
@@ -3075,14 +3151,31 @@ main:focus{outline:none}
         "<p>Bu darsning alohida lug'ati yöq, şuning uçun test tuzilmaydi. "+
         "Qöşni darslarning testini sinab köring.</p>"+
         '<a class="btn sec" href="#dars-'+juz+"-"+n+'">Darsga qaytiş</a></div>';
+      var manba = sinovManba(juz, n);
+      var soniT = Math.min(SINOV_SONI, manba.sozlar.length);
+      var vq = soniT > 10 ? "vaqt darajali: 25 → 20 → 15 soniya"
+             : soniT > 5 ? "vaqt darajali: 25 → 20 soniya"
+             : "har savolga 25 soniya";
       var q0 = O(), oldin = q0 && q0.sinov(juz, n);
-      h += '<div class="xerr"><b>'+Math.min(SINOV_SONI, soni)+" ta savol · vaqt darajali: 25 → 20 → 15 soniya</b>"+
+      var yarim = sinovOqi();
+      if (yarim && !(yarim.juz === juz && yarim.n === n)) yarim = null;
+      h += '<div class="xerr"><b>'+soniT+" ta savol · "+vq+"</b>"+
         "<p>Şu darsning sözlaridan test: 4 variantdan (a-d) tög'risini tanlaysiz. "+
-        "Dastlabki savollarga 25 soniya, örtadagilariga 20, oxirgilariga 15 soniya "+
-        "beriladi; vaqt tugasa savol notög'ri hisoblanadi. Klaviaturada 1-4 ham işlaydi.</p>"+
+        (soniT > 5 ? "Dastlabki savollarga 25 soniya, keyingilariga kamroq vaqt beriladi; "
+                   : "Har savolga 25 soniya beriladi; ")+
+        "vaqt tugasa savol notög'ri hisoblanadi. Klaviaturada 1-4 ham işlaydi.</p>"+
+        (manba.takror ? '<p class="pz">'+"Bu darsning öz lug'ati kiçik — oldingi darslardan "+
+                        manba.takror+" ta takror söz qöşildi.</p>" : "")+
         (oldin ? '<p class="pz">Oxirgi natija: '+oldin.t+" / "+oldin.j+
                  (oldin.s ? " · "+vaqtKor(oldin.s) : "")+"</p>" : "")+
-        '<button class="btn" type="button" data-sbosh="'+juz+"-"+n+'">Boşlaş</button></div>';
+        (yarim
+          ? '<p class="pz" style="margin-top:2px">'+"Yarmida qolgan testingiz bor: "+
+            yarim.i+" / "+yarim.savollar.length+" savol ötilgan."+"</p>"+
+            '<button class="btn" type="button" data-sdavom="1">Davom etiş</button>'+
+            '<button class="btn sec" type="button" data-sbosh="'+juz+"-"+n+
+            '" style="margin-top:9px">Yangidan boşlaş</button>'
+          : '<button class="btn" type="button" data-sbosh="'+juz+"-"+n+'">Boşlaş</button>')+
+        "</div>";
       return h;
     }
 
@@ -3113,8 +3206,12 @@ main:focus{outline:none}
 
     /* ---- savol ---- */
     if (sinov.javob === null) {
-      if (!sinov.muddatT) sinov.muddatT = Date.now() + (c.muddat || 20) * 1000;
-      setTimeout(sinovTikBoshla, 0);    /* ekranga qaytilganda ham davom etsin */
+      if (!sinov.muddatT) {
+        var qolM = sinov.qoldiMs != null ? sinov.qoldiMs : (c.muddat || 20) * 1000;
+        sinov.qoldiMs = null;
+        sinov.muddatT = Date.now() + qolM;
+      }
+      setTimeout(sinovTikBoshla, 0);    /* çetga çiqilganda pauza bölgan edi */
     }
     h += '<div class="kprog"><i style="width:'+Math.round(sinov.i / jami * 100)+'%"></i></div>'+
       '<p class="kmeta">'+(sinov.i + 1)+" / "+jami+" · tög'ri "+sinov.togri+"</p>";
@@ -3160,7 +3257,8 @@ main:focus{outline:none}
     var S = sinovTuz(juz, n);
     if (!S) { sinov = null; if (tab === "sinov") chiz(); return; }
     sinov = { juz: juz, n: n, savollar: S, i: 0, togri: 0,
-              javob: null, muddatT: 0, sarf: 0 };
+              javob: null, muddatT: 0, sarf: 0, qoldiMs: null };
+    sinovSaqla();
     if (tab === "sinov") chiz();
   }
 
@@ -4135,6 +4233,22 @@ main:focus{outline:none}
     a = t.closest("[data-sbosh]");
     if (a) { var pb = String(a.getAttribute("data-sbosh")).split("-");
              sinovBoshla(+pb[0], +pb[1]); return; }
+    a = t.closest("[data-sdavom]");
+    if (a) { sinovDavom(); return; }
+    a = t.closest("[data-sxqosh]");
+    if (a && sinov && q) {
+      var qx = 0;
+      sinov.savollar.forEach(function(sq){
+        if (sq.berilgan !== sq.togri && sq.soz && sq.soz.ar && sq.soz.uz &&
+            !q.sozBormi(sq.soz.ar, sq.soz.uz)) {
+          q.sozQosh(sq.soz.ar, sq.soz.uz, sinov.n + "-dars testi"); qx++;
+        }
+      });
+      if (window.FUI) FUI.xabar(qx ? qx + " ta söz takrorlaşga qöşildi"
+                                   : "Bu sözlar allaqaçon röyxatda", qx ? "ok" : "info", 2200);
+      chiz();
+      return;
+    }
     a = t.closest("[data-sv]");
     if (a && sinov) { sinovJavob(+a.getAttribute("data-sv")); return; }
 
@@ -4260,6 +4374,7 @@ main:focus{outline:none}
 
   var ESKI={madina:"kitoblar",qoida:"kitoblar",daftar:"kitoblar",audio:"kitoblar",kutubxona:"kitoblar",bugun:"darslar"};
   function yol(){
+    if (tab === "sinov") sinovPauza();
     var h=(location.hash||"").replace("#","");
     var m=/^dars-(\d+)-(\d+)$/.exec(h);
     if(m){ darsOchiq={juz:+m[1],n:+m[2]}; vKitob=vDars=null; tab="darslar"; chiz(); window.scrollTo(0,0); return; }

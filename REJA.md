@@ -118,6 +118,26 @@ Natija (vaqt bilan) saqlanadi va dars sahifasida ko'rinadi.
 Klaviaturada 1-4 bilan ham javob berish mumkin. Sinov: 21/21
 avtomatik tekshiruv + t50 49/49.
 
+2026-12-08 da qo'shilganlari (integratsiya tekshiruvidan keyin):
+
+- Natijada xato qilingan savollar ro'yxati: savol, to'g'ri javob
+  va sizning (noto'g'ri) javobingiz yoki «vaqt tugagan edi».
+- **Pauza**: test ekranidan chiqilsa (boshqa bo'lim, qo'ng'iroq,
+  boshqa ilova) soat to'xtaydi, qaytilganda qolgan vaqtdan davom
+  etadi. Avval chetda turgan vaqt ham sanalib, savol kuyib ketardi.
+- **Davom etish**: yarmida qolgan test qurilmada saqlanadi
+  (`firdavs:sinov:yarim`, 6 soat amal qiladi). Sahifa yangilansa
+  ham kirish ekranida «Davom etish / Yangidan boshlash» chiqadi.
+- **Xato so'zlar → kartochkalar**: natijadagi tugma xato so'zlarni
+  takrorlash ro'yxatiga qo'shadi (manba: «N-dars testi»).
+- **Kichik lug'atli darslar** (9 ta dars, 1-3 so'z): oldingi
+  darslardan takror so'zlar bilan 10 savolgacha to'ldiriladi,
+  kirish ekranida buning izohi va to'g'ri vaqt matni chiqadi.
+- **«Mening o'sishim»da test statistikasi**: nechta dars testi
+  ishlangani va o'rtacha natija foizi.
+
+Tekshiruvlar: fix-t 19/19, sinov 26/26, t50 49/49.
+
 ## 0c. 2026-12-07: AI ustoz (Gemini)
 
 Pullik o'quvchilar uchun AI bilan o'rganish tizimi qo'shildi.
