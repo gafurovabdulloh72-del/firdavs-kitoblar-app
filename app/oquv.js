@@ -112,9 +112,16 @@
     Object.keys(o).forEach(function (k) { d += o[k].d || 0; s += o[k].s || 0; if (o[k].s || o[k].d) kun++; });
     return { dars: d, soniya: s, kun: kun };
   }
-  function maqsad() { var v = parseInt(oq(K.maqsad, 15), 10); return (v > 0 && v <= 600) ? v : 15; }
+  /* Chegara sozlamalar ekranidagi yozuv bilan BIR XIL (5...240 daqiqa):
+     ilgari kod 600 ni qabul qilardi, ekranda esa max=240 deb turardi. */
+  var MAQ_MIN = 5, MAQ_MAX = 240;
+  function maqsad() {
+    var v = parseInt(oq(K.maqsad, 15), 10);
+    if (!(v > 0)) return 15;
+    return Math.max(MAQ_MIN, Math.min(MAQ_MAX, v));
+  }
   function maqsadYoz(daqiqa) {
-    daqiqa = Math.max(1, Math.min(600, parseInt(daqiqa, 10) || 15));
+    daqiqa = Math.max(MAQ_MIN, Math.min(MAQ_MAX, parseInt(daqiqa, 10) || 15));
     yoz(K.maqsad, daqiqa); xabar("maqsad"); return daqiqa;
   }
   function maqsadFoiz() {
@@ -209,8 +216,12 @@
     K.qadam, K.sinov, K.qiyin, K.imlo,
     "firdavs:kor", "firdavs:hisoblar", "firdavs:sessiya", "firdavs:narx", "firdavs:videolar",
     "madina-nrm", "daftar-nv"];
-  /* hisob va parol izi — ulaşmaslik kerak bölgan maydonlar */
-  var MAXFIY = ["firdavs:hisoblar", "firdavs:sessiya"];
+  /* Ulaşmaslik kerak bölgan maydonlar: hisob va parol izidan taşqari
+     ADMIN ma'lumoti ham — narxlar va video röyxati. Video röyxatida
+     pullik darslarning mp4 havolalari turadi: "hisobsiz" zaxira
+     ulaşiş uçun xavfsiz deb aytiladi, demak u yerda bölmasin.
+     (Server rejimida bular umuman telefonda saqlanmaydi.) */
+  var MAXFIY = ["firdavs:hisoblar", "firdavs:sessiya", "firdavs:narx", "firdavs:videolar"];
   /* hisobsiz — faqat öqiş holati (ulaşiş xavfsiz).
      töliq — hisoblar va parol izi ham kiradi (faylni ulaşmaslik kerak). */
   function hamma(toliq) {
@@ -230,11 +241,24 @@
     chiq.n = Object.keys(chiq.malumot).length;
     return chiq;
   }
+  /* Fayl hisob va parol izini ölş içida saqlaydimi? Tasdiq oynasida
+     odamga aytiş uçun kerak. */
+  function hisobliMi(paket) {
+    var d = (paket && paket.malumot) || {};
+    for (var i = 0; i < MAXFIY.length; i++) if (d[MAXFIY[i]] != null) return true;
+    return false;
+  }
   function tikla(paket, qoshib) {
     if (!paket || !paket.malumot || typeof paket.malumot !== "object") return { xato: "Fayl toğri emas." };
     var n = 0, xato = 0;
+    /* HISOB va PAROL IZI faqat "töliq" zaxiradan tiklanadi. Ilgari her
+       qanday fayl ularni yoza olardi: begona odam yuborgan "zaxira"
+       içiga söxta admin hisobini yoki özining sessiyasini solib qöyişi
+       mumkin edi, odam esa buni bilmasdi. */
+    var toliq = paket.turi === "toliq";
     Object.keys(paket.malumot).forEach(function (k) {
       if (!/^(firdavs:|madina-nrm|daftar-nv)/.test(k)) return;       /* begona kalitlarni olmaymiz */
+      if (!toliq && MAXFIY.indexOf(k) >= 0) return;
       if (qoshib && localStorage.getItem(k) != null) return;
       try { localStorage.setItem(k, String(paket.malumot[k])); n++; } catch (e) { xato++; }
     });
@@ -368,7 +392,7 @@
     sinov: sinov, sinovYoz: sinovYoz, sinovlar: sinovlar,
     qiyinlar: qiyinlar, qiyinBormi: qiyinBormi, qiyinBelgi: qiyinBelgi,
     imlolar: imlolar, imloYoz: imloYoz, imloOchir: imloOchir,
-    hamma: hamma, tikla: tikla, tozala: tozala, joy: joy,
+    hamma: hamma, tikla: tikla, hisobliMi: hisobliMi, tozala: tozala, joy: joy,
     onChange: function (f) { subs.push(f); }
   };
 })(window);

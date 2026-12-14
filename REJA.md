@@ -407,6 +407,49 @@ TOPILGAN KAMCHILIKLAR (hammasi tuzatildi):
    degan javob olardi). 50 ta qilindi va xabar nima qilish kerakligini
    aytadi.
 
+2026-12-14 (sozlamalar, zaxira va oflayn sinovi): brauzerda 74 ta
+tekshiruv. Oflayn audio HAQIQIY fayllar bilan sinaldi: daftar-3 ning
+219 ta mp3 fayli (4.6 MB) saqlandi, keshda borligi tekshirildi,
+tarmoq uzilgan holatda ham keshdan o'qildi, keyin o'chirildi.
+
+Ishlaydigani: tema, harf kattaligi, qator oralig'i va audio tezligi
+saqlanadi va sahifa yangilangach ham qoladi; belgilagichlar va kunlik
+maqsad saqlanadi; zaxira fayli sana va yozuvlar soni bilan tushadi;
+buzuq, bo'sh va begona fayllar sababi bilan rad etiladi; begona
+kalitlar olinmaydi; «zaxira → tozalash → tiklash» aylanmasi to'liq
+ishlaydi; tozalashda faqat belgilangani o'chadi; oflayn markazida
+jarayon ko'rsatiladi, xato bo'lsa «Davom ettiriş» taklif qilinadi.
+
+TOPILGAN KAMCHILIKLAR (hammasi tuzatildi):
+
+1. Demo rejimida «ulashish xavfsiz» deb atalgan zaxira ichida PULLIK
+   VIDEO HAVOLALARI va narxlar bor edi (firdavs:videolar, firdavs:narx).
+   Ustoz o'z zaxirasini birovga bersa, havolalar ham ketardi. Endi ular
+   hisob va parol izi bilan bir qatorda — faqat «to'liq» zaxirada.
+
+2. Zaxira fayli orqali hisob almashtirib bo'lardi: faylga soxta admin
+   hisobini yoki o'z sessiyasini solib qo'ysa, tiklaganda ular yozilardi.
+   Eksportda bu maydonlar chiqarib tashlanardi-yu, importda tekshirilmasdi.
+   Endi hisob maydonlari faqat «to'liq» zaxiradan tiklanadi va tasdiq
+   oynasi faylda hisob borligini aytadi.
+
+3. «Hammasini saqlash» internetsiz bosilsa JIM qolardi: qatorlar
+   o'zgarmasdi, hech qanday xabar yo'q edi — odam «bosdim, hech narsa
+   bo'lmadi» deb qolardi. Sabab: tugma saqla() ni chaqirib, natijasini
+   tekshirmasdi. Endi bitta umumiy xabar beriladi (joy tugadi / internet
+   uzildi / N kitobda fayl yuklanmadi / hammasi saqlandi) va qatorlar
+   xatoni ko'rsatadi.
+
+4. Kunlik maqsad: ekranda max=240 deb turardi, kod esa 600 ni qabul
+   qilardi. Endi ikkisi bir xil — 5 dan 240 daqiqagacha.
+
+5. «Yangilanishni tekshirish» tarmoq yo'q bo'lsa javobsiz qolishi
+   mumkin edi (r.update() osilib turadi). Endi 12 soniyadan keyin
+   «tekshirib bo'lmadi — internetni tekshiring» deyiladi.
+
+6. Imlo: «Tölov» so'zi 10 joyda «Töv» deb yozilgan ekan — tarif
+   kartochkasida, to'lov oynasida va maxfiylik sahifasida. Tuzatildi.
+
 Bitta kamchilik topildi va tuzatildi: birinchi javobdan keyin
 «Suhbatni tozalaş» tugmasi ekran qayta chizilmaguncha paydo
 bo'lmasdi — ya'ni suhbatni boshlagan odam uni darhol tozalay olmasdi.

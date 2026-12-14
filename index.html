@@ -1395,7 +1395,7 @@ main:focus{outline:none}
   var vKitob=null, vDars=null;   /* video: qaysi kitob / qaysi dars oçiq */
   var sinovDars=null;            /* özini sinaş: {juz,n} */
   /* Döqon (Play/App Store) qobiği rejimi: start_url ga ?dokon=1 qöşiladi.
-     Apple 3.1.1 va Google qoidasi: raqamli kontentni ilova içida taşqi töv
+     Apple 3.1.1 va Google qoidasi: raqamli kontentni ilova içida taşqi tölov
      bilan sotib bölmaydi — şu rejimda sotiş tugmalari va narxlar yaşiriladi,
      xarid saytda qilinadi, hisob orqali oçiladi («reader» yöli). */
   var DOKON=false;
@@ -1869,7 +1869,7 @@ main:focus{outline:none}
     h+='<button class="back" type="button" data-yol="video">'+ic.orqa+"Video</button>";
     h+='<div class="dh"><div class="r"><h1>Video darsliklar</h1></div>'+
        '<span class="s">'+(DOKON?"Her kitob alohida darslik töplami"
-                                :"Her kitob alohida · bir marta tölanadi, oylik töv yöq")+"</span></div>";
+                                :"Her kitob alohida · bir marta tölanadi, oylik tölov yöq")+"</span></div>";
     h+='<div id="xab"></div>';
     h+='<div class="msg o" style="margin-bottom:16px">Kitoblarning hammasi — matn, ustoz öqişi, '+
        "qoida şarhi va daftar — <b>bepul</b>. "+(DOKON
@@ -1901,8 +1901,8 @@ main:focus{outline:none}
         ? "Bu ilovada xarid qilinmaydi. Video darslik hisobingizda bölsa, kirganingizda özi oçiladi."
         : srv&&srv.faol
         ? "Tölov Payme yoki Click orqali — tölov tasdiği serverda tekşiriladi va darslik özi oçiladi."
-        : "Hozir töv tizimi ulanmagan — tugma demo tariqasida darslikni oçadi.")+
-       " Sotib olingan darslik muddatsiz qoladi, oylik töv yöq. "+
+        : "Hozir tölov tizimi ulanmagan — tugma demo tariqasida darslikni oçadi.")+
+       " Sotib olingan darslik muddatsiz qoladi, oylik tölov yöq. "+
        'Her kitobda bitta <b>bepul namuna dars</b> bor — <a href="#video">Video</a> bölimidan körib körişingiz mumkin.</p>';
     return h;
   }
@@ -2263,7 +2263,7 @@ main:focus{outline:none}
     else
       h += '<p class="warn"><b>Ochiq aytamiz:</b> hozir sayt serversiz işlaydi. Hisob, parol va ' +
         "tarif — hammasi şu telefonning özida saqlanadi. Bu <b>demo</b>: brauzer sozlamalarini " +
-        "biladigan odam çeklovni çetlab öta oladi. Haqiqiy töv va himoya uçun server ulanişi kerak.</p>";
+        "biladigan odam çeklovni çetlab öta oladi. Haqiqiy tölov va himoya uçun server ulanişi kerak.</p>";
 
     var srvX=F.server&&F.server().faol;
     h += "<h2>Parol qanday saqlanadi</h2>";
@@ -2301,8 +2301,8 @@ main:focus{outline:none}
         "<p>Serverda: hisobingiz (poçta/telefon, ism, parol izi), sotib olingan darsliklar, " +
         "buyurtmalar, video ostidagi izoh va like belgilaringiz. Şu qurilmada: o‘qigan joyingiz, " +
         "xatçöplar, kunlar, saqlangan audiolar — bular serverga yuborilmaydi.</p>";
-      h += "<h2>Töv</h2><ul>" +
-        "<li>Töv Payme yoki Click orqali — tasdiq serverda tekşiriladi</li>" +
+      h += "<h2>Tölov</h2><ul>" +
+        "<li>Tölov Payme yoki Click orqali — tasdiq serverda tekşiriladi</li>" +
         "<li>Karta ma’lumotlari bizning serverga umuman kelmaydi — faqat tölov tizimida qoladi</li>" +
         "<li>Video havolalari serverda turadi va faqat sotib olganlarga beriladi</li></ul>";
       h += '<p>Töliq bayon: <a href="maxfiylik.html" style="color:var(--brand);font-weight:600">maxfiylik siyosati</a>.</p>';
@@ -2316,7 +2316,7 @@ main:focus{outline:none}
         "<li>Parol izi va hisob serverda saqlanadi, qurilmada emas</li>" +
         "<li>Video darslik havolalari serverda turadi va faqat sotib olganlarga beriladi " +
         "(kitob va audio ataylab bepul-oçiq qoladi)</li>" +
-        "<li>Töv Payme yoki Click orqali, tasdiq serverda tekşiriladi</li></ul>";
+        "<li>Tölov Payme yoki Click orqali, tasdiq serverda tekşiriladi</li></ul>";
     }
     h += "</div>";
     return h;
@@ -3826,11 +3826,22 @@ main:focus{outline:none}
           matn:"Bu faylda tiklanadigan ma’lumot yöq." });
         return;
       }
+      /* Fayl içida hisob/parol izi bölsa — odamga aytamiz. Begona odam
+         yuborgan "zaxira" söxta hisob bilan kelişi mumkin. */
+      var hisobli = q.hisobliMi && q.hisobliMi(p), toliq = p.turi === "toliq";
       FUI.tasdiq({ sarlavha:"Tiklansinmi?", ha:"Ustiga yoziş", yoq:"Qolsin", xavf:true,
         xavfsizHTML:true,
         matn:"Faylda <b>"+n+"</b> ta yozuv bor"+
              (p.sana ? " ("+esc(String(p.sana).slice(0,10))+")" : "")+
-             ".<br><br>Hozirgi öqigan joy, xatçöp va daftar yozuvlari <b>ustiga yoziladi</b>."
+             ".<br><br>Hozirgi öqigan joy, xatçöp va daftar yozuvlari <b>ustiga yoziladi</b>."+
+             (hisobli
+               ? (toliq
+                   ? "<br><br><b>Diqqat:</b> bu faylda hisob ma’lumoti ham bor — "+
+                     "tiklasangiz hozirgi hisobingiz almaşadi. Faylni özingiz olganingizga "+
+                     "işonç hosil qiling."
+                   : "<br><br>Faylda hisob ma’lumoti ham bor, lekin u <b>olinmaydi</b> — "+
+                     "zaxira fayli orqali hisob almaştirib bölmaydi.")
+               : "")
       }).then(function(ha){
         if (!ha) return;
         var x = q.tikla(p, false);
@@ -4670,12 +4681,23 @@ main:focus{outline:none}
       if (window.FUI) FUI.xabar("Tekşirilmoqda…", "info", 1800);
       navigator.serviceWorker.getRegistration().then(function(r){
         if (!r) { if (window.FUI) FUI.xabar("Oflayn rejim oçilmagan", "info"); return; }
+        /* r.update() tarmoq yöq bölsa UMRBOD osilib turişi mumkin — ilgari
+           odam "Tekşirilmoqda…" ni körib, keyin hiç qanday javob olmasdi.
+           12 soniya kutamiz, keyin halol aytamiz. */
+        var javobBerildi = false;
+        function javob(matn, turi){
+          if (javobBerildi) return; javobBerildi = true;
+          if (window.FUI) FUI.xabar(matn, turi || "ok", 3600);
+        }
+        setTimeout(function(){
+          javob("Tekşirib bölmadi — internetni tekşirib yana urining", "xato");
+        }, 12000);
         return r.update().then(function(){
           setTimeout(function(){
-            if (window.FUI) FUI.xabar(r.waiting ? "Yangi nusxa bor — «Yangilaş» ni bosing"
-                                                : "Eng yangi nusxa turibdi", "ok", 3600);
+            javob(r.waiting ? "Yangi nusxa bor — «Yangilaş» ni bosing"
+                            : "Eng yangi nusxa turibdi");
           }, 700);
-        });
+        }, function(){ javob("Tekşirib bölmadi", "xato"); });
       }).catch(function(){ if (window.FUI) FUI.xabar("Tekşirib bölmadi", "xato"); });
       return;
     }
@@ -4826,7 +4848,22 @@ main:focus{outline:none}
           matn:"Taxminan 181 MB yuklanadi. Mobil internetda qimmat tuşişi mumkin — "+
                "Wi-Fi da qiliş tavsiya qilinadi." }).then(function(ha){
           if (!ha) return;
-          (oflSlug || []).forEach(function(sl){ window.FirdavsOflayn.saqla(sl); });
+          /* boshla() xatoni eslab qoladi va qatorni yangilaydi; oxirida
+             bitta umumiy xabar beramiz — har kitob uçun alohida emas. */
+          var OF = window.FirdavsOflayn;
+          var ish = (oflSlug || []).map(function(sl){ return OF.boshla(sl); });
+          if (!ish.length) return;
+          Promise.all(ish).then(function(nat){
+            var joy = nat.some(function(x){ return x && x.turi === "joy"; });
+            var net = nat.some(function(x){ return x && x.turi === "internet"; });
+            var qism = nat.filter(function(x){ return x && x.turi === "qism"; }).length;
+            if (joy) FUI.ogoh({ sarlavha:"Telefonda joy tugadi", belgi:"xato",
+              matn:"Hamma audio sig'madi. Keraksiz fayllarni öçirib yana urining — "+
+                   "saqlangan qism joyida qoladi." });
+            else if (net) FUI.xabar("Internet uzildi — saqlangan qism joyida, keyin davom ettiring","xato",4600);
+            else if (qism) FUI.xabar(qism+" ta kitobda ba'zi fayllar yuklanmadi — «Davom ettiriş» ni bosing","xato",4600);
+            else FUI.xabar("Hamma audio saqlandi — endi internetsiz eşitiladi","ok",4000);
+          });
         });
       } else {
         FUI.tasdiq({ sarlavha:"Hamma audio öçsinmi?", xavf:true, ha:"Öçiriş", yoq:"Qolsin",

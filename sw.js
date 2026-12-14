@@ -1,22 +1,22 @@
 /* Firdavs kitoblari — oflayn xizmatchi. tools/build.js hosil qiladi, qo'lda tahrirlanmaydi. */
-const VERSION = "a550e66fa0";
-const BUILT = "2026-12-14T16:20:57.747Z";
+const VERSION = "7a775c489d";
+const BUILT = "2026-12-14T16:45:54.875Z";
 const CACHE = "firdavs-" + VERSION;
 const FILES = [
- ["./","73153d187675"],
- ["./index.html","73153d187675"],
+ ["./","4e27022b3f8c"],
+ ["./index.html","4e27022b3f8c"],
  ["./manifest.webmanifest","c3f8b1b7ba0c"],
  ["./normativ.html","0d8ec6184b90"],
  ["./maxfiylik.html","273cee6599cb"],
  ["./app/ai.js","1aace9f7d771"],
  ["./app/books.json","e6c4e6da6fd9"],
- ["./app/hisob.js","6ddc0875e4d6"],
+ ["./app/hisob.js","0ee3bda8ebdd"],
  ["./app/kitob.css","7972dc0403d2"],
  ["./app/mundarija.json","d5d24e0cc531"],
  ["./app/narx.json","abbe5f34b74b"],
- ["./app/oflayn.js","269b368f4323"],
+ ["./app/oflayn.js","dc8c13f8b95a"],
  ["./app/oflayn.json","e126333ecc1b"],
- ["./app/oquv.js","2542c957b9d8"],
+ ["./app/oquv.js","b3650ecfe493"],
  ["./app/reader.css","1f4072954abb"],
  ["./app/reader.js","dbfa01a0b514"],
  ["./app/ui.js","f8e91d05f4d2"],

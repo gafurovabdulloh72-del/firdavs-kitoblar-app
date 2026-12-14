@@ -25,7 +25,7 @@
      daftar — BEPUL va hisobsiz ham oçiq.
      Sotiladigan narsa faqat bitta: VIDEO DARSLIKLAR.
 
-     Töv — oylik obuna emas: her kitobning videosi alohida sotiladi,
+     Tölov — oylik obuna emas: her kitobning videosi alohida sotiladi,
      bir marta tölanadi va umrbod qoladi. Narxlar app/narx.json da,
      admin panelidan (#admin) tahrirlanadi.
      ============================================================ */
@@ -94,7 +94,7 @@
   /* ============================================================
      2b. SERVER KO'PRIGI (api/hisob.js, api/tolov.js)
 
-     Server (Upstash ombori) sozlangan bölsa hisob, tarif va töv
+     Server (Upstash ombori) sozlangan bölsa hisob, tarif va tölov
      SERVERDA yaşaydi — telefon faqat sessiya tokenini va hisobning
      nusxasini (firdavs:men) saqlaydi. Server sozlanmagan bölsa
      (GitHub Pages nusxasi, lokal oçiş) ESKI demo yöl işlayveradi —

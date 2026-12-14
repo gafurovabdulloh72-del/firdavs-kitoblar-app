@@ -227,6 +227,20 @@
       el.hidden = false;
     });
   }
+  /* Saqlaşni BOŞLAŞ: xatoni eslab qolamiz va qatorni qayta çizamiz.
+     "Hammasini saqlaş" tugmasi ham şuni çaqiradi — ilgari u saqla() ni
+     töğridan çaqirardi va natijani tekşirmasdi: internetsiz bosilsa
+     ekranda hiç narsa özgarmasdi, odam "bosdim, hiç narsa bölmadi" deb
+     qolardi. */
+  function boshla(slug) {
+    delete xatolar[slug];
+    paint(slug);
+    return saqla(slug).then(function (x) {
+      if (x) xatolar[slug] = x;
+      paint(slug);
+      return x || null;
+    }, function () { return null; });
+  }
   function paint(slug) {
     var rows = document.querySelectorAll(".ofl[data-slug" + (slug ? '="' + slug + '"' : "") + "]");
     for (var i = 0; i < rows.length; i++) paintRow(rows[i]);
@@ -251,10 +265,7 @@
          sahifalari ham). Bo'lmasa — brauzerning confirm() oynasini
          ko'rsatmaymiz (professional emas), o'chirishni ham qilmaymiz. */
     } else {
-      delete xatolar[slug];
-      saqla(slug).then(function (x) {
-        if (x) xatolar[slug] = x;
-        paint(slug);
+      boshla(slug).then(function (x) {
         if (x && x.turi === "joy" && window.FUI)
           FUI.ogoh({ sarlavha: "Telefonda joy tugadi", belgi: "xato",
             matn: "Brauzer boşqa saqlaşga ruxsat bermadi. Boşqa kitob audiosini yoki "+
@@ -267,7 +278,7 @@
   });
 
   window.FirdavsOflayn = {
-    manifest: manifest, holat: holat, saqla: saqla, toxtat: toxtat, ochir: ochir, mb: mb, paint: paint,
+    manifest: manifest, holat: holat, saqla: saqla, boshla: boshla, toxtat: toxtat, ochir: ochir, mb: mb, paint: paint,
     tozalaOrfan: tozalaOrfan,
     onChange: function (f) { subs.push(f); }
   };
