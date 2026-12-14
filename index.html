@@ -2569,6 +2569,11 @@ main:focus{outline:none}
         try{localStorage.setItem("firdavs:vtez",String(r))}catch(e){}
       });
     }
+    /* Manba yuklanmasligi mumkin: admin havolani xato yozgan, fayl
+       ko'chgan, tarmoq uzilgan. Ilgari pleyer jim qora quti bo'lib
+       qolardi — o'quvchi nima bo'lganini bilmasdi. Endi xabar beramiz,
+       sifat almashtirishda esa ishlab turgan oldingi manbaga qaytamiz. */
+    var ishMan=p.getAttribute("src")||"", ishSif=sSif?sSif.value:"", almashdi=false;
     if(sSif){
       sSif.addEventListener("change",function(){
         var v=vid(j,n); if(!v||!v.sifat) return;
@@ -2576,15 +2581,30 @@ main:focus{outline:none}
         /* joy, tezlik va ijro holatini saqlab manbani almaştiramiz */
         var joy=p.currentTime||0, tez=p.playbackRate||1, oynar=!p.paused&&!p.ended;
         try{localStorage.setItem("firdavs:vsifat",sSif.value)}catch(e){}
-        p.src=u;
+        almashdi=true; p.src=u;
         p.addEventListener("loadedmetadata",function(){
           if(isFinite(p.duration)&&joy<p.duration) p.currentTime=joy;
           p.playbackRate=tez;
+          almashdi=false; ishMan=u; ishSif=sSif.value;
           if(oynar) p.play().catch(function(){});
         },{once:true});
         p.load();
       });
     }
+    p.addEventListener("error",function(){
+      if(almashdi&&ishMan){
+        almashdi=false;
+        var joy=p.currentTime||0, tez=p.playbackRate||1;
+        if(sSif){ sSif.value=ishSif; try{localStorage.setItem("firdavs:vsifat",ishSif)}catch(e){} }
+        p.src=ishMan;
+        p.addEventListener("loadedmetadata",function(){
+          if(isFinite(p.duration)&&joy<p.duration) p.currentTime=joy;
+          p.playbackRate=tez;
+        },{once:true});
+        p.load();
+        FUI.xabar("Bu sifat yuklanmadi — "+ishSif+"p ga qaytdik.","xato");
+      }else FUI.xabar("Video yuklanmadi. Internetni tekşirib, sahifani yangilang.","xato");
+    });
     if(bPip&&document.pictureInPictureEnabled&&p.requestPictureInPicture){
       bPip.hidden=false;
       bPip.addEventListener("click",function(){

@@ -318,6 +318,40 @@ yuborilmaydi; kunlik chegara, «band» va «sozlanmagan» xatolari alohida
 pufakda ko'rsatiladi; tarmoq uzilsa ham osilib qolmaydi va tugma
 qulflanmaydi.
 
+2026-12-14 (video pleyer sinovi): pleyer haqiqiy mp4 bilan sinaldi —
+ffmpeg bilan ikkita 40 soniyalik sinov darsi tayyorlandi (640x360 va
+1280x720, ekranga soniya yozilgan), ular HTTPS serverdan Range
+so'rovlari bilan berildi, ya'ni surish-orqaga olish brauzerda
+haqiqatdan ishladi. Jami 32 ta tekshiruv.
+
+Ishlaydigani: video o'ynaydi; ±10 soniya (boshida manfiyga tushmaydi,
+oxirida duration dan oshmaydi); tezlik 0.5x-2x va u qurilmada eslanadi;
+sifat almashtirishda joy ANIQ saqlanadi (18.00s → 18.00s), tezlik ham,
+o'ynayotgan bo'lsa to'xtamaydi, tanlov eslanadi; sahifadan chiqib
+qaytganda to'xtagan joydan davom etadi; 90 % ko'rilgach dars o'zi
+«körilgan» bo'ladi, qo'lda ham belgilash va qaytarish ishlaydi; PiP
+tugmasi faqat brauzer qo'llab-quvvatlasa ko'rinadi; har bir boshqaruvda
+ekran o'quvchi uchun nom bor va barchasi 44 px.
+
+Like va izoh: like bosiladi va qaytariladi, izoh yoziladi, o'chirishdan
+oldin tasdiq so'raladi, o'chadi; HTML qochiriladi (izohga
+`<img onerror>` yozib ko'rildi — ishlamadi); kunlik 20 ta izoh
+chegarasi ishlaydi; izoh ostida boshqa o'quvchining POCHTASI
+KO'RINMAYDI (faqat admin moderatsiya uchun ko'radi); mehmonga «hisobga
+kiring», sotib olmaganga «izoh ko'ra oladiganlar uchun» deyiladi.
+
+Sotib olmagan odam: pleyer umuman chizilmaydi, mp4 havolasi sahifa
+HTML'ida ham yo'q (DevTools ochib ham topilmaydi), sabab tushuntirilib
+bepul namunaga havola beriladi, namuna esa haqiqatan ochiq.
+
+TOPILGAN KAMCHILIK (tuzatildi): sifat havolasi yuklanmasa — admin
+havolani xato yozsa, fayl ko'chsa yoki tarmoq uzilsa — pleyer JIM QORA
+QUTI bo'lib qolardi; o'quvchi nima bo'lganini bilmasdi va orqaga
+qaytolmasdi. Endi `video` ning `error` hodisasi tinglanadi: sifat
+almashtirishda ishlab turgan oldingi manbaga o'zi qaytadi va «Bu sifat
+yuklanmadi — 480p ga qaytdik» deb aytadi, boshqa holatda esa
+«Video yuklanmadi, internetni tekshiring» deb xabar beradi.
+
 Bitta kamchilik topildi va tuzatildi: birinchi javobdan keyin
 «Suhbatni tozalaş» tugmasi ekran qayta chizilmaguncha paydo
 bo'lmasdi — ya'ni suhbatni boshlagan odam uni darhol tozalay olmasdi.
