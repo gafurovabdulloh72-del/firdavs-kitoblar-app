@@ -122,6 +122,34 @@ async function kimSorayapti(req) {
   return { email, f, token: m[1], rol: rol(email, f), admin: rol(email, f) === "admin" };
 }
 
+/* Hisob o'chirilganda undan iz qolmasin: like va izohlari ham ketsin.
+   Maxfiylik sahifasida "o'z izohingizni istalgan payt o'chira olasiz"
+   deyilgan — hisob o'chgandan keyin odam buni qila olmaydi, demak
+   o'chirishning o'zi tozalashi kerak. Qaysi darsga tegilgani alohida
+   ro'yxatda turadi (lku:/izu:), aks holda butun darslar ro'yxatini
+   aylanib chiqishga to'g'ri kelardi va funksiya vaqti yetmasdi. */
+async function izlariniTozala(email) {
+  const lk = (await kv.cmd("SMEMBERS", "lku:" + email)) || [];
+  const b = lk.map((d) => ["SREM", "lk:" + d, email]);
+  b.push(["DEL", "lku:" + email]);
+  await kv.pipe(b);
+  const iz = ((await kv.cmd("SMEMBERS", "izu:" + email)) || []).slice(0, 200);
+  let ochdi = 0;
+  for (const d of iz) {
+    const xom = (await kv.cmd("LRANGE", "iz:" + d, 0, 199)) || [];
+    const qoladi = xom.filter((x) => {
+      try { return JSON.parse(x).email !== email; } catch (e) { return true; }
+    });
+    if (qoladi.length === xom.length) continue;
+    ochdi += xom.length - qoladi.length;
+    const buyruq = [["DEL", "iz:" + d]];
+    if (qoladi.length) buyruq.push(["RPUSH", "iz:" + d].concat(qoladi));
+    await kv.pipe(buyruq);
+  }
+  await kv.cmd("DEL", "izu:" + email);
+  return ochdi;
+}
+
 /* Mijozga qaytariladigan ko'rinish — parol izisiz. */
 function menKorinish(email, f) {
   return {
@@ -170,6 +198,7 @@ module.exports = {
   telNorm, kalit, emailTekshir, parolTekshir,
   tuz, iz, teng, token,
   foydOl, foydYoz, adminmiEmail, rol, sessiyaYarat, sessiyalarniOchir, kimSorayapti, menKorinish,
+  izlariniTozala,
   mahsulotBer, mahsulotOl, videoOchiqmi, pullikmi,
   ip, javob, kvYoq,
 };

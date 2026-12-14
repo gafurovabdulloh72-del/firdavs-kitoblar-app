@@ -82,8 +82,12 @@ module.exports = async function (req, res) {
       return Y.javob(res, 429, { xato: "Juda tez-tez so'rov. Bir daqiqadan so'ng urinib ko'ring." });
 
     if (amal === "royxat") {
-      if (!(await kv.chegara("cx:r:" + ip, 20, 86400)))
-        return Y.javob(res, 429, { xato: "Bugun bu qurilmadan juda ko'p hisob ochildi. Ertaga urinib ko'ring." });
+      /* Bir xil tarmoqdan (madrasa, maktab, oila Wi-Fi'si) ko'p odam
+         ro'yxatdan o'tishi mumkin — chegara 20 ta edi, bitta sinf shunga
+         urilardi. 50 ta botlardan himoya uchun yetarli, sinf uchun bo'sh. */
+      if (!(await kv.chegara("cx:r:" + ip, 50, 86400)))
+        return Y.javob(res, 429, { xato: "Bugun shu tarmoqdan juda ko'p hisob ochildi. " +
+          "Mobil internetdan urinib ko'ring yoki ertaga davom eting." });
       const eXato = Y.emailTekshir(b.email);
       if (eXato) return Y.javob(res, 400, { xato: eXato });
       const email = Y.kalit(b.email);
@@ -154,9 +158,12 @@ module.exports = async function (req, res) {
     }
 
     if (amal === "ochir") {
+      /* Izohlar va like'lar ham ketadi — hisob o'chgach odam ularni
+         o'zi o'chira olmaydi, pochtasi esa omborda qolib ketardi. */
+      const izoh = await Y.izlariniTozala(kim.email);
       await Y.sessiyalarniOchir(kim.email);
       await kv.pipe([["DEL", "h:" + kim.email], ["SREM", "h:index", kim.email]]);
-      return Y.javob(res, 200, { ok: true });
+      return Y.javob(res, 200, { ok: true, ochirilganIzoh: izoh });
     }
 
     if (amal === "ism") {

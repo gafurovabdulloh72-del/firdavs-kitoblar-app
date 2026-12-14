@@ -139,8 +139,15 @@ module.exports = async function (req, res) {
     if (!DARS_RE.test(dars)) return Y.javob(res, 400, { xato: "Dars noto'g'ri." });
 
     if (amal === "like") {
+      /* Like ham izoh kabi ko'rish huquqini talab qiladi: aks holda
+         sotib olmagan odam ham yopiq darsning sanog'ini ko'tarardi. */
+      const hammasiL = (await kv.jget("v:darslar", {})) || {};
+      if (!koraOladimi(hammasiL[dars], dars, kim))
+        return Y.javob(res, 403, { xato: "Like bosish uchun bu videoni ko'rish huquqi kerak." });
       const bor = Number(await kv.cmd("SISMEMBER", "lk:" + dars, kim.email)) === 1;
-      await kv.cmd(bor ? "SREM" : "SADD", "lk:" + dars, kim.email);
+      await kv.pipe(bor
+        ? [["SREM", "lk:" + dars, kim.email], ["SREM", "lku:" + kim.email, dars]]
+        : [["SADD", "lk:" + dars, kim.email], ["SADD", "lku:" + kim.email, dars]]);
       const soni = Number(await kv.cmd("SCARD", "lk:" + dars)) || 0;
       return Y.javob(res, 200, { ok: true, soni, men: !bor });
     }
@@ -158,6 +165,7 @@ module.exports = async function (req, res) {
       await kv.pipe([
         ["LPUSH", "iz:" + dars, JSON.stringify(i)],
         ["LTRIM", "iz:" + dars, 0, 199],
+        ["SADD", "izu:" + kim.email, dars],   /* hisob o'chganda topish uchun */
       ]);
       return Y.javob(res, 200, { ok: true,
         izoh: { id: i.id, ism: i.ism, at: i.at, matn: i.matn, men: true } });

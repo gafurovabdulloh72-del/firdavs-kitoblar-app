@@ -2356,8 +2356,13 @@ main:focus{outline:none}
         if (r.ok) { location.hash = "#hisob"; return; }
         if (r.xato === "qulf") xabar("e", "Juda kop uriniş böldi. " + r.soniya + " soniyadan keyin qayta urining.");
         else if (r.qulf) xabar("e", "Kiriş " + r.qulf + " soniyaga qulflandi.");
-        else xabar("e", "Pochta yoki parol töğri emas." +
+        else if (r.xato === "notogri") xabar("e", "Pochta yoki parol töğri emas." +
           (r.qoldi <= 2 ? " Yana " + r.qoldi + " ta uriniş qoldi." : ""));
+        /* Boşqa her qanday xato — tarmoq üzilgan, server javob bermayapti,
+           sel to'siği — ÖZ matni bilan körsatiladi. Ilgari hammasiga
+           "parol töğri emas" deyilardi: interneti yöq odam parolini
+           qayta-qayta yozib, keyin qulflanib qolardi. */
+        else xabar("e", esc(r.xato || "Kirib bölmadi. Birozdan söng urinib köring."));
       });
     });
     if ((f = el("frmRoy"))) f.addEventListener("submit", function (e) {
@@ -3875,9 +3880,14 @@ main:focus{outline:none}
         return "";
       } }).then(function(v){
       if (v === null) return;
-      var r = F.ismAlmash(String(v).trim());
-      if (r && r.xato) FUI.xabar(r.xato, "xato");
-      else FUI.xabar("Ism almaştirildi", "ok");
+      /* Server rejimida natija Promise bölib keladi; ekranni ham qayta
+         çizamiz — ilgari yangi ism faqat boşqa ekranga ötib qaytgandan
+         keyin körinardi, odam "saqlanmadi" deb öylardi. */
+      Promise.resolve(F.ismAlmash(String(v).trim())).then(function (r) {
+        if (r && r.xato) { FUI.xabar(r.xato, "xato"); chiz(); return; }
+        chiz();
+        FUI.xabar("Ism almaştirildi", "ok");
+      });
     });
   }
   /* jim=true — röyxatdan keyin özi çaqiriladi, xato bölsa bezovta qilmaymiz */
@@ -4553,16 +4563,30 @@ main:focus{outline:none}
     if(t.closest("[data-chiqish]")){ F.chiqish(); location.hash="#hisob"; chiz(); return; }
     if(t.closest("[data-ochir]")){
       var uO=F.foydalanuvchi();
+      /* Matn rejimga qarab o'zgaradi. Ilgari hamma holatda "şu
+         qurilmadan öçiriladi" deyilardi — server rejimida bu ALDOV
+         edi: hisob serverdan butunlay ketadi va sotib olingan video
+         darsliklar ham, pul ham qaytmaydi. Odam "boşqa telefonda
+         kiraveraman" deb öylab, pulini yöqotishi mumkin edi. */
+      var srvO=F.server&&F.server().faol;
       FUI.tasdiq({sarlavha:"Hisobni öçiramizmi?", xavf:true, ha:"Ha, öçirilsin", yoq:"Yöq, qolsin",
         xavfsizHTML:true,
-        matn:"<b>"+esc(uO?(uO.ism||uO.email):"Hisobingiz")+"</b> va unga bogliq hamma narsa — "+
-             "sotib olingan video darsliklar, parol — <b>şu qurilmadan</b> öçiriladi. "+
-             "Bu amalni qaytarib bölmaydi.<br><br>Öqigan joylaringiz, xatçöplar va daftar "+
-             "yozuvlaringiz saqlanib qoladi."}).then(function(ha){
-        if(!ha) return;
-        F.ochir(); location.hash="#hisob"; chiz();
-        FUI.xabar("Hisob öçirildi","ok");
-      });
+        matn:"<b>"+esc(uO?(uO.ism||uO.email):"Hisobingiz")+"</b>"+
+             (srvO
+               ? " <b>butunlay</b> öçiriladi — faqat şu telefondan emas, serverdan ham. "+
+                 "Sotib olingan video darsliklar, izohlaringiz va like'laringiz ham ketadi; "+
+                 "pul qaytarilmaydi va hisobni tiklab bölmaydi. Hamma qurilmadan çiqasiz."
+               : " va unga bogliq hamma narsa — sotib olingan video darsliklar, parol — "+
+                 "<b>şu qurilmadan</b> öçiriladi. Bu amalni qaytarib bölmaydi.")+
+             "<br><br>Öqigan joylaringiz, xatçöplar va daftar yozuvlaringiz saqlanib qoladi."})
+        .then(function(ha){
+          if(!ha) return;
+          Promise.resolve(F.ochir()).then(function(r){
+            if(r&&r.xato){ FUI.xabar(r.xato,"xato"); return; }  /* tarmoq yöq — aldamaymiz */
+            location.hash="#hisob"; chiz();
+            FUI.xabar("Hisob öçirildi","ok");
+          });
+        });
       return;
     }
     var kd=t.closest("[data-kordi]");

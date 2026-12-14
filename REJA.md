@@ -21,7 +21,7 @@ Oxirgi yangilanish: 2026-12-14
 | Videoning o'zi (suratga olish) | yo'q |
 | Video ostida izoh va like, mp4 pleyerda tezlik/sifat/PiP | tayyor (server kerak) |
 | Play Market / App Store | yo'q — yo'riqnoma va `?dokon=1` rejimi tayyor (DOKON.md) |
-| To'lov (Payme / Click) | webhook kodi + 68 avtotest + brauzerda uchdan-uchiga sinov; shartnoma va jonli sinov yo'q |
+| To'lov (Payme / Click) | webhook kodi + 78 avtotest + brauzerda uchdan-uchiga sinov; shartnoma va jonli sinov yo'q |
 
 ---
 
@@ -351,6 +351,61 @@ qaytolmasdi. Endi `video` ning `error` hodisasi tinglanadi: sifat
 almashtirishda ishlab turgan oldingi manbaga o'zi qaytadi va «Bu sifat
 yuklanmadi — 480p ga qaytdik» deb aytadi, boshqa holatda esa
 «Video yuklanmadi, internetni tekshiring» deb xabar beradi.
+
+2026-12-14 (hisob va kirish sinovi): serverda 66 ta chekka holat,
+brauzerda 57 ta tekshiruv — jami 123 ta.
+
+Ishlaydigani: ro'yxatdan o'tishda pochta ham, telefon ham qabul
+qilinadi va «+998 90…», «0 90…», «90…» ko'rinishlari bir xil hisobga
+olib keladi; pochta katta harfda yozilsa ham ikkinchi hisob ochilmaydi;
+zaif va keng tarqalgan parollar sababi bilan rad etiladi; 5 marta xato
+paroldan keyin kirish 30 → 60 → 300 → 900 soniyaga qulflanadi va bu
+SERVERDA, ya'ni telefon xotirasini tozalab aylanib o'tib bo'lmaydi;
+yo'q hisob bilan xato parol bir xil javob beradi (kimda hisob borligi
+sir qoladi); parol almashganda boshqa qurilmalardagi sessiyalar tushadi
+(telefoni o'g'irlangan odam himoyalanadi); tiklash kodi bir marta
+ishlaydi, kichik harf va chiziqchasiz ham qabul qilinadi, kodning o'zi
+hech qachon serverdan qaytmaydi — faqat «kod bor» belgisi; chiqish
+faqat shu qurilmani chiqaradi; parol izi, tuz va token hech bir javobda
+yo'q; qurilmada parol saqlanmaydi.
+
+TOPILGAN KAMCHILIKLAR (hammasi tuzatildi):
+
+1. «Hisobni o'chirish» matni ALDAR edi: «faqat shu qurilmadan
+   o'chiriladi» deb yozilgan edi — bu eski demo rejimdan qolgan gap.
+   Server rejimida esa hisob butunlay ketadi, sotib olingan video
+   darsliklar bilan birga. O'quvchi «boshqa telefonda kiraveraman» deb
+   o'ylab, pulini yo'qotishi mumkin edi. Endi matn rejimga qarab
+   o'zgaradi va serverdan o'chishini, pul qaytmasligini ochiq aytadi.
+
+2. Internet uzilganda «Pochta yoki parol to'g'ri emas» deyilardi.
+   Interneti yo'q odam parolini qayta-qayta yozib, oxiri haqiqatan
+   qulflanib qolardi. Endi tarmoq, server va sel to'sig'i xatolari
+   o'z matni bilan ko'rsatiladi.
+
+3. Tarmoq uzilganda hisob telefondan o'chirilib «Hisob o'chirildi»
+   deyilardi — serverda esa hisob turaverardi. Endi avval serverdan
+   o'chiriladi; bo'lmasa sessiya joyida qoladi va sabab aytiladi.
+
+4. Ism almashtirilganda ekran eski ismni ko'rsatib turardi (yangisi
+   faqat boshqa ekranga o'tib qaytgandan keyin chiqardi) va server rad
+   etsa ham «almashtirildi» deyilardi. Endi ekran darhol yangilanadi,
+   xatoda esa eski ism qaytariladi — ekranda nima tursa, serverda ham
+   shu bo'ladi.
+
+5. Hisob o'chirilganda izohlar va like'lar qolib ketardi: pochta va ism
+   omborda turaverardi, odam esa ularni endi o'chira olmasdi (maxfiylik
+   sahifasida «o'z izohingizni istalgan payt o'chira olasiz» deyilgan).
+   Endi o'chirish izohlar va like'larni ham olib tashlaydi — faqat
+   o'zinikini, boshqalarniki joyida qoladi.
+
+6. Like ko'rish huquqini tekshirmasdi: sotib olmagan odam ham pullik
+   darsning like sanog'ini ko'tara olardi. Endi izoh kabi tekshiriladi.
+
+7. Bitta IP dan kuniga 20 ta hisob ochilardi — bitta sinf shunga
+   urilardi (madrasa yoki maktab Wi-Fi'sida 21-o'quvchi «ertaga keling»
+   degan javob olardi). 50 ta qilindi va xabar nima qilish kerakligini
+   aytadi.
 
 Bitta kamchilik topildi va tuzatildi: birinchi javobdan keyin
 «Suhbatni tozalaş» tugmasi ekran qayta chizilmaguncha paydo

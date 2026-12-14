@@ -416,16 +416,23 @@
     del(K.sessiya); menYoz(null); emit();
   }
 
+  /* Hisobni o'chirish. Server rejimida AVVAL serverdan o'chiriladi:
+     tarmoq uzilganda telefondan o'chirib qo'yib "o'chirildi" deyish
+     aldov bo'lardi — hisob serverda turaveradi va odam buni bilmaydi. */
   function ochir() {
     if (srvFaol) {
-      if (!srvSessiya()) return;
-      api("hisob", { amal: "ochir" }).catch(function () {});
-      del(K.sessiya); menYoz(null); emit();
-      return;
+      if (!srvSessiya()) return Promise.resolve({ xato: "Avval hisobga kiring." });
+      return api("hisob", { amal: "ochir" }).then(function (r) {
+        if (!r || !r.j || r.j.xato || !r.j.ok)
+          return { xato: (r && r.j && r.j.xato) || "Hisob o'chirilmadi. Keyinroq urinib ko'ring." };
+        del(K.sessiya); menYoz(null); emit();
+        return { ok: true };
+      }, function () { return tarmoqYoq(); });
     }
-    var u = foydalanuvchi(); if (!u) return;
+    var u = foydalanuvchi(); if (!u) return Promise.resolve({ xato: "Avval hisobga kiring." });
     var all = hisoblar(); delete all[u.email]; jset(K.hisoblar, all);
     del(K.sessiya); emit();
+    return Promise.resolve({ ok: true });
   }
 
   /* ============================================================
@@ -593,14 +600,23 @@
     if (ism.length < 2) return { xato: "Ismingizni yozing." };
     if (ism.length > 80) return { xato: "Ism juda uzun." };
     if (u.server) {
-      /* darhol keşda, fonda serverda — ekran kutmasin */
-      var m = men(); if (m) { m.ism = ism; menYoz(m); }
-      api("hisob", { amal: "ism", ism: ism }).then(function (x) {
-        if (x.j && x.j.ok && x.j.men) menYoz(x.j.men);
+      /* Darhol keşda, fonda serverda — ekran kutmasin. Ammo server rad
+         etsa yoki tarmoq üzilsa ESKI ismni qaytaramiz: aks holda ekranda
+         yangi ism turaveradi-yu, serverda eskisi qolib ketadi. */
+      var m = men(), eski = m ? m.ism : "";
+      if (m) { m.ism = ism; menYoz(m); }
+      var vada = api("hisob", { amal: "ism", ism: ism }).then(function (x) {
+        if (x.j && x.j.ok && x.j.men) { menYoz(x.j.men); emit(); return { ok: true }; }
+        var m2 = men(); if (m2) { m2.ism = eski; menYoz(m2); }
         emit();
-      }).catch(function () {});
+        return { xato: (x.j && x.j.xato) || "Ism almaştirilmadi." };
+      }, function () {
+        var m3 = men(); if (m3) { m3.ism = eski; menYoz(m3); }
+        emit();
+        return tarmoqYoq();
+      });
       emit();
-      return { ok: true };
+      return vada;
     }
     var all = hisoblar(), h = all[u.email];
     if (!h) return { xato: "Hisob topilmadi." };

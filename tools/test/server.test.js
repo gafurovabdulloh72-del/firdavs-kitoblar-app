@@ -337,6 +337,31 @@ function t(nom, shart, izoh) {
     r.tana && r.tana.ok && r.tana.foydalanuvchilar["oquvchi@test.uz"] &&
     !JSON.stringify(r.tana.foydalanuvchilar).includes("hash"), r.tana);
 
+  /* 14. hisob o'chirilganda izi qolmasligi + like ruxsati */
+  r = await chaqir(video, { body: { amal: "saqla", darslar: {
+    "1-1": { nom: "Pullik", vaqt: 60, turi: "mp4", id: "https://misol.uz/a.mp4" },
+    "1-2": { nom: "Bepul", vaqt: 60, bepul: true, turi: "mp4", id: "https://misol.uz/b.mp4" },
+  } }, token: aTok });
+  t("video: admin darslarni saqladi", r.tana && r.tana.ok, r.tana);
+  r = await chaqir(video, { body: { amal: "like", dars: "1-1" }, token: bTok });
+  t("like: sotib olmagan odam pullik darsga bosa olmaydi", r.kod === 403, r.tana);
+  r = await chaqir(video, { body: { amal: "like", dars: "9-999" }, token: bTok });
+  t("like: yo'q darsga bosa olmaydi", r.kod === 403, r.tana);
+  r = await chaqir(video, { body: { amal: "like", dars: "1-2" }, token: bTok });
+  t("like: bepul darsga bosiladi", r.tana && r.tana.ok && r.tana.men === true, r.tana);
+  r = await chaqir(video, { body: { amal: "izoh", dars: "1-2", matn: "Begona odamning izohi" }, token: bTok });
+  t("izoh: bepul darsga yozildi", r.tana && r.tana.ok, r.tana);
+  r = await chaqir(video, { body: { amal: "izoh", dars: "1-2", matn: "Xaridorning izohi" }, token: oTok2 });
+  t("izoh: ikkinchi odam ham yozdi", r.tana && r.tana.ok, r.tana);
+
+  r = await chaqir(hisob, { body: { amal: "ochir" }, token: bTok });
+  t("ochir: hisob o'chdi va izohlari ham o'chdi", r.tana && r.tana.ok && r.tana.ochirilganIzoh === 1, r.tana);
+  r = await chaqir(video, { method: "GET", query: { dars: "1-2" }, token: aTok });
+  t("ochir: o'chirgan odamning izohi yo'q, boshqasiniki joyida",
+    r.tana && r.tana.izohlar.length === 1 && r.tana.izohlar[0].matn === "Xaridorning izohi", r.tana && r.tana.izohlar);
+  t("ochir: like'i ham olindi", r.tana && r.tana.like.soni === 0, r.tana && r.tana.like);
+  t("ochir: pochtasi omborda qolmadi", !JSON.stringify(r.tana).includes("begona@test.uz"), r.tana && r.tana.izohlar);
+
   console.log("\n" + ok + " ok, " + fail + " fail");
   process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error("TEST YIQILDI:", e); process.exit(1); });
