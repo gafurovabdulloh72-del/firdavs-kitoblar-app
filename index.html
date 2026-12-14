@@ -1008,6 +1008,13 @@ main:focus{outline:none}
 .nav>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .nav>span b{font-size:.93rem;line-height:1.3}
 .nav>span span{font-size:.77rem;color:var(--mut);line-height:1.4}
+/* söz takrori eslatmasi — e'tiborni tortsin, lekin ogohlantiriş kabi
+   qörqitmasin: brend rangining yengil urg'usi */
+.nav.sozesl{
+  margin-top:13px;
+  border-color:color-mix(in srgb,var(--brand) 40%,var(--line));
+  background:color-mix(in srgb,var(--brand) 5%,var(--card));
+}
 
 /* ---- dars böyiça söz qatori ---- */
 .srow{
@@ -1459,6 +1466,20 @@ main:focus{outline:none}
     if(!d.matn) return false;
     var r=jget("firdavs:read:madina-"+d.juz)||{};
     return ((r.d||{})[d.matn.id]||0)>=92;
+  }
+  /* Dars TUGADI deb hisoblanadimi?
+     Ilgari faqat matn 92% gaça sçroll qilinganmi — şu qaralardi. Natijada
+     dars ekranidagi «Nimani bajardingiz?» da tört qadamni ham belgilagan,
+     ekranda «Bu dars tölig'i bilan bajarildi» yozuvini körgan öquvçi
+     darslar röyxatida ham, «Mening ösişim» dagi «dars tugatildi» sanoğida
+     ham hiç narsa özgarmaganini körardi. Kitobni qoğozda öqib, ilovada
+     faqat belgilab boradigan odam uçun sanoq hamişa 0 edi. Endi uç yöl
+     ham tugatiş hisoblanadi. */
+  function darsTugadi(d){
+    if (oqildi(d)) return true;
+    var q = O();
+    if (!q) return false;
+    return !!q.bajarildi(d.juz, d.n) || q.qadamSoni(d.juz, d.n) === 4;
   }
 
   /* qayerda to'xtagan */
@@ -2408,7 +2429,7 @@ main:focus{outline:none}
 
   /* ---------- 1. DARSLAR ---------- */
   function renderDarslar(){
-    var h='<h1 class="sr-only">Darslar — Madina kitobi</h1>'+maqsadQator(),
+    var h='<h1 class="sr-only">Darslar — Madina kitobi</h1>'+maqsadQator()+sozEslatma(),
         o=oxirgi(), L=darslar();
     if(o){
       var nom = o.dars ? o.dars.n+"-dars" : o.b.uz;
@@ -2436,7 +2457,7 @@ main:focus{outline:none}
         h+='<div class="grp" id="b-'+bosq+'"><b>'+esc(BOSQ[bosq-1].nom)+"</b><span>"+son+" ta dars</span></div>"+
            '<div class="list">';
       }
-      var ok=oqildi(d);
+      var ok=darsTugadi(d);
       h+='<button class="dars'+(ok?" done":"")+'" type="button" data-dars="'+d.juz+"-"+d.n+'">'+
          '<span class="n">'+d.n+"</span>"+
          '<span class="dx"><span class="t"><span>'+d.n+"-dars</span>"+
@@ -3000,6 +3021,21 @@ main:focus{outline:none}
       '<span class="gx"><b>'+(bajarildi?"Bugungi maqsad bajarildi":"Bugun "+daqiqa+" / "+m+" daqiqa")+"</b>"+
         "<span>"+(k>1?k+" kun ketma-ket · ":"")+(q.jami().kun||0)+" kun jami</span></span>"+CHEV+"</a>";
   }
+  /* SÖZ TAKRORI ESLATMASI.
+     Sozlamada "Söz takrori eslatmasi" degan tugma bor edi, lekin uni hiç
+     narsa öqimasdi: odam öçirsa ham, yoqsa ham hiç narsa özgarmasdi —
+     ya'ni ilova yöq narsani va'da qilardi. Endi tugma şu eslatmani
+     boşqaradi: navbatda turgan söz bölsa, darslar ekranining boşida
+     kiçik qator çiqadi. Navbat böş bölsa — hiç narsa çiqmaydi. */
+  function sozEslatma(){
+    var q = O(); if (!q) return "";
+    if (!q.sozlamaOl("sozEslat", true)) return "";
+    var n = (q.sozHisob() || {}).navbat || 0;
+    if (!n) return "";
+    return '<a class="nav sozesl" href="#soz">'+ic.check+
+      '<span><b>'+n+" ta söz takrorlaşni kutyapti</b>"+
+      "<span>Bugungi takror — bir neça daqiqa</span></span>"+CHEV+"</a>";
+  }
 
   /* ================= 14. XATÇÖPLAR VA IZOHLAR ================= */
   function kitobNomi(slug){
@@ -3081,7 +3117,7 @@ main:focus{outline:none}
     if (!q) return h + '<p class="bosh">Bu bölim hozir işlamayapti.</p>';
     var L = darslar(), bajar = 0, qadam = 0;
     L.forEach(function(d){
-      if (q.bajarildi(d.juz, d.n) || oqildi(d)) bajar++;
+      if (darsTugadi(d)) bajar++;
       qadam += q.qadamSoni(d.juz, d.n);
     });
     var sh = q.sozHisob(), k = q.ketma(), b = q.kunBugun();
@@ -3090,6 +3126,10 @@ main:focus{outline:none}
     var svo = svn ? Math.round(svf / svn * 100) : 0;
     h += '<div class="stats">'+
       stat(bajar + " / " + L.length, "dars tugatildi") +
+      /* "qadam" ilgari hisoblanardi-yu, hiç qayerda körsatilmasdi: öquvçi
+         belgilagan matn/qoida/daftar/video qadamlari ösiş ekranida izsiz
+         qolardi. Endi körinadi. */
+      stat(qadam + " / " + (L.length * 4), "qadam belgilandi") +
       stat(k + (k === 1 ? " kun" : " kun"), "ketma-ket") +
       stat(oqishFoizi() + "%", "kitoblar öqildi") +
       stat(String(sh.jami || 0), "söz röyxatda") +
@@ -3972,7 +4012,21 @@ main:focus{outline:none}
     });
     h += "</div>";
     var soni = q.qadamSoni(juz, n);
-    if (soni === 4) h += '<p class="msg o" style="margin:12px 0 0">Bu dars tölig’i bilan bajarildi.</p>';
+    if (soni === 4) {
+      h += '<p class="msg o" style="margin:12px 0 0">Bu dars tölig’i bilan bajarildi.</p>';
+      /* DARS OXIRIDA ÖZINI SINAŞ TAKLIFI.
+         Sozlamadagi "Dars oxirida «özini sinaş» taklif qilinsin" tugmasi
+         ham hiç narsani boşqarmasdi — taklifning özi yöq edi. Endi tört
+         qadam ham belgilangach taklif çiqadi, tugma öçirilgan bölsa
+         çiqmaydi. Darsning lug'ati bölmasa taklif qilmaymiz: öquvçini
+         "Bu darsga test yöq" degan böş ekranga yubormaymiz. */
+      if (q.sozlamaOl("sinovTaklif", true) && DB.lugat &&
+          sinovSozlar(juz, n).length) {
+        var sOldin = q.sinov(juz, n);
+        h += '<a class="btn sec" href="#sinov-'+juz+"-"+n+'" style="margin:11px 0 0">'+
+             (sOldin ? "Testni qaytadan işlaş" : "Endi özingizni sinab köring") + "</a>";
+      }
+    }
     return h;
   }
 

@@ -657,6 +657,51 @@ TOPILGAN KAMCHILIKLAR (hammasi tuzatildi):
    bo'lsa so'raladi («noldan boshlanadi» deb ochiq aytiladi), yo'l
    ko'rsatmaga ham toggle ekani yozildi.
 
+2026-12-14 (dars oqimi va sinov sinovi): brauzerda 90 ta tekshiruv — dars
+ekrani 12 ta, o'zini sinash 15 + 6 + 6 ta, savol sifati 7 ta, chekka
+holatlar 9 ta, sozlamalar 14 ta, kunlik faollik 16 ta, o'sish 5 ta.
+
+Savol sifati haqiqiy UI orqali tekshirildi: 8 darsdan 112 ta savol
+ko'zdan kechirilib, har biri lug'at bilan solishtirildi — hech bir
+savolda ikkita to'g'ri javob chiqmadi, har savolda to'g'ri javob bor,
+variantlar o'zaro takrorlanmaydi va bo'sh variant yo'q.
+
+Ishlayotgani: yarmida qolgan test saqlanadi va sahifa yangilangach
+«davom ettirish / yangidan» taklif qilinadi; ekrandan chiqilganda soat
+to'xtaydi va qolgan vaqt saqlanadi (telefonga qo'ng'iroq kelsa savol
+kuyib ketmaydi); vaqt tugasa «Vaqt tugadi» deyiladi, to'g'ri javob
+ko'rsatiladi, lekin o'quvchi tanlamagani uchun «notog'ri» deb
+qoralanmaydi; lug'atsiz darsda «bu darsga test yo'q» deb sababi
+aytiladi; xato so'zlar bir bosishda takrorlashga qo'shiladi; ketma-ket
+kunlar to'g'ri hisoblanadi (bugun o'qilmagan bo'lsa kechagi ketma-ketlik
+saqlanadi, o'rtada uzilsa qayta boshlanadi) va 400 kundan eskisi
+tashlanadi.
+
+TOPILGAN KAMCHILIKLAR (hammasi tuzatildi):
+
+1. **«Nimani bajardingiz?» hech narsaga ta'sir qilmasdi.** To'rt qadamni
+   ham belgilagan o'quvchi ekranda «Bu dars to'lig'i bilan bajarildi»
+   yozuvini ko'rardi, lekin darslar ro'yxatida dars tugagan deb
+   belgilanmasdi va «Mening o'sishim» dagi «dars tugatildi» sanog'i ham
+   o'zgarmasdi: u faqat matn 92% gacha skroll qilinganini qarardi.
+   Kitobni qog'ozda o'qib, ilovada belgilab boradigan odam uchun sanoq
+   hamisha 0 edi. Endi `darsTugadi()` uchchala yo'lni ham sanaydi.
+
+2. **«Dars oxirida ‹o'zini sinash› taklif qilinsin» tugmasi hech narsani
+   boshqarmasdi** — taklifning o'zi yo'q edi. Endi to'rt qadam
+   belgilangach test taklifi chiqadi; tugma o'chirilsa chiqmaydi;
+   lug'ati yo'q darsda esa taklif qilinmaydi (o'quvchi bo'sh ekranga
+   bormasin).
+
+3. **«So'z takrori eslatmasi» tugmasi ham bo'sh edi.** Endi navbatda
+   so'z bo'lsa darslar ekranining boshida «N ta so'z takrorlashni
+   kutyapti» qatori chiqadi va so'z ekraniga olib boradi; navbat bo'sh
+   bo'lsa yoki tugma o'chirilgan bo'lsa — ko'rinmaydi.
+
+4. Belgilangan qadamlar soni hisoblanardi-yu, hech qayerda
+   ko'rsatilmasdi. «Mening o'sishim» ga «qadam belgilandi» ko'rsatkichi
+   qo'shildi.
+
 ---
 
 ## 7. Hal qilinmagan savollar

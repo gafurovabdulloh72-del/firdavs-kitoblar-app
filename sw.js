@@ -1,10 +1,10 @@
 /* Firdavs kitoblari — oflayn xizmatchi. tools/build.js hosil qiladi, qo'lda tahrirlanmaydi. */
-const VERSION = "d7c8c1f49c";
-const BUILT = "2026-12-14T17:40:31.946Z";
+const VERSION = "22585dab49";
+const BUILT = "2026-12-14T18:50:30.232Z";
 const CACHE = "firdavs-" + VERSION;
 const FILES = [
- ["./","fc9fce7c709c"],
- ["./index.html","fc9fce7c709c"],
+ ["./","6dc3840f7010"],
+ ["./index.html","6dc3840f7010"],
  ["./manifest.webmanifest","c3f8b1b7ba0c"],
  ["./normativ.html","0d8ec6184b90"],
  ["./maxfiylik.html","273cee6599cb"],
