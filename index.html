@@ -526,6 +526,9 @@ a{color:inherit;text-decoration:none}
   border-radius:var(--r2);border:1px solid transparent;
   background:var(--brand);color:#fff;transition:transform .12s,opacity .16s;
 }
+/* havola körinişidagi tugma: <a> inline bölgani uçun width:100% işlamay,
+   tölov varağida tugmalar yonma-yon oqib ketgan edi */
+a.btn{display:block;text-align:center;box-sizing:border-box;text-decoration:none}
 .btn:active{transform:scale(.985)}
 .btn[disabled]{opacity:.55;cursor:default}
 .btn.sec{background:var(--card);border-color:var(--line);color:var(--ink)}
@@ -1785,7 +1788,7 @@ main:focus{outline:none}
   function renderRoyxat() {
     var h = '<button class="back" type="button" data-yol="kirish">' + ic.orqa + "Kiriş</button>";
     h += '<div class="dh"><div class="r"><h1>Hisob yaratiş</h1></div>' +
-      '<span class="s">Bepul — 1-kitob tölig’i bilan oçiladi</span></div>';
+      '<span class="s">Bepul — video darsliklar, izoh va AI ustoz uçun kerak</span></div>';
     h += '<div id="xab"></div>';
     h += '<form class="form" id="frmRoy" novalidate>' +
       '<div class="fld"><label for="r-i">Ismingiz</label>' +
@@ -1849,11 +1852,13 @@ main:focus{outline:none}
     var u=F.foydalanuvchi(), n=F.narxlar(), h="";
     h+='<button class="back" type="button" data-yol="video">'+ic.orqa+"Video</button>";
     h+='<div class="dh"><div class="r"><h1>Video darsliklar</h1></div>'+
-       '<span class="s">Her kitob alohida · bir marta tölanadi, oylik töv yöq</span></div>';
+       '<span class="s">'+(DOKON?"Her kitob alohida darslik töplami"
+                                :"Her kitob alohida · bir marta tölanadi, oylik töv yöq")+"</span></div>";
     h+='<div id="xab"></div>';
     h+='<div class="msg o" style="margin-bottom:16px">Kitoblarning hammasi — matn, ustoz öqişi, '+
-       "qoida şarhi va daftar — <b>bepul</b>. Faqat video darsliklar sotiladi. "+
-       "Video darslik olganlarga <b>AI ustoz</b> ham oçiladi.</div>";
+       "qoida şarhi va daftar — <b>bepul</b>. "+(DOKON
+         ? "Video darsliklar hisob orqali oçiladi. Video darsligi borlarga <b>AI ustoz</b> ham oçiladi."
+         : "Faqat video darsliklar sotiladi. Video darslik olganlarga <b>AI ustoz</b> ham oçiladi.")+"</div>";
 
     function kart(m, katta){
       if(!m) return "";
@@ -2234,8 +2239,14 @@ main:focus{outline:none}
         "tarif — hammasi şu telefonning özida saqlanadi. Bu <b>demo</b>: brauzer sozlamalarini " +
         "biladigan odam çeklovni çetlab öta oladi. Haqiqiy töv va himoya uçun server ulanişi kerak.</p>";
 
+    var srvX=F.server&&F.server().faol;
     h += "<h3>Parol qanday saqlanadi</h3>";
-    h += "<p>Parolingiz hiç qayerda oçiq yozilmaydi. Undan PBKDF2-SHA256 usulida, " +
+    if(srvX)
+      h += "<p>Parolingiz hiç qayerda oçiq yozilmaydi. Serverda undan har hisobga alohida " +
+        "tasodifiy «tuz» qöşib <b>scrypt</b> usulida iz (hash) olinadi. Saqlanadigani — faqat şu iz. " +
+        "Izdan parolni qaytarib bölmaydi, biz ham parolingizni bilmaymiz.</p>";
+    else
+      h += "<p>Parolingiz hiç qayerda oçiq yozilmaydi. Undan PBKDF2-SHA256 usulida, " +
       "har hisobga alohida tasodifiy «tuz» qöşib, " + S.pbkdf2.toLocaleString("ru-RU").replace(/ /g, " ") +
       " marta takrorlanadigan hisob-kitob bilan iz (hash) olinadi. Saqlanadigani — faqat şu iz. " +
       "Izdan parolni qaytarib bölmaydi.</p>";
@@ -2259,16 +2270,28 @@ main:focus{outline:none}
       "<p>Kirgandan keyin " + S.sessiyaKun + " kunlik sessiya ochiladi. Muddati ötgaç ö‘zi yopiladi va " +
       "qaytadan kiriş söraladi. Parolni almaştirsangiz sessiya yangilanadi.</p>";
 
-    h += "<h3>Ma’lumotlaringiz qayerda</h3>" +
-      "<p>Hammasi şu qurilmada: o‘qigan joyingiz, xatçöplar, kunlar, saqlangan audiolar, " +
-      "hisob va tarif. Hiç qanday serverga yuborilmaydi — çunki server yöq. Brauzer " +
-      "ma’lumotlarini tozalasangiz, bularning hammasi öçadi.</p>";
+    if(srvX){
+      h += "<h3>Ma’lumotlaringiz qayerda</h3>" +
+        "<p>Serverda: hisobingiz (poçta/telefon, ism, parol izi), sotib olingan darsliklar, " +
+        "buyurtmalar, video ostidagi izoh va like belgilaringiz. Şu qurilmada: o‘qigan joyingiz, " +
+        "xatçöplar, kunlar, saqlangan audiolar — bular serverga yuborilmaydi.</p>";
+      h += "<h3>Töv</h3><ul>" +
+        "<li>Töv Payme yoki Click orqali — tasdiq serverda tekşiriladi</li>" +
+        "<li>Karta ma’lumotlari bizning serverga umuman kelmaydi — faqat tölov tizimida qoladi</li>" +
+        "<li>Video havolalari serverda turadi va faqat sotib olganlarga beriladi</li></ul>";
+      h += '<p>Töliq bayon: <a href="maxfiylik.html" style="color:var(--brand);font-weight:600">maxfiylik siyosati</a>.</p>';
+    } else {
+      h += "<h3>Ma’lumotlaringiz qayerda</h3>" +
+        "<p>Hammasi şu qurilmada: o‘qigan joyingiz, xatçöplar, kunlar, saqlangan audiolar, " +
+        "hisob va tarif. Hiç qanday serverga yuborilmaydi — çunki server yöq. Brauzer " +
+        "ma’lumotlarini tozalasangiz, bularning hammasi öçadi.</p>";
 
-    h += "<h3>Server ulanganda nima o‘zgaradi</h3><ul>" +
-      "<li>Parol va hisob serverda saqlanadi, qurilmada emas</li>" +
-      "<li>Kitob va audio fayllari himoyalangan manzildan, qisqa muddatli token bilan beriladi</li>" +
-      "<li>O‘qigan joyingiz qurilmalar orasida sinxronlanadi</li>" +
-      "<li>Töv Payme yoki Click orqali, tasdiq serverda tekşiriladi</li></ul>";
+      h += "<h3>Server ulanganda nima o‘zgaradi</h3><ul>" +
+        "<li>Parol izi va hisob serverda saqlanadi, qurilmada emas</li>" +
+        "<li>Video darslik havolalari serverda turadi va faqat sotib olganlarga beriladi " +
+        "(kitob va audio ataylab bepul-oçiq qoladi)</li>" +
+        "<li>Töv Payme yoki Click orqali, tasdiq serverda tekşiriladi</li></ul>";
+    }
     h += "</div>";
     return h;
   }
@@ -2461,7 +2484,9 @@ main:focus{outline:none}
     var h='<div class="dh"><div class="r"><h1>Video darsliklar</h1></div>'+
       '<span class="s">Ustoz bilan — her darsning video şarhi</span></div>';
     h+='<div class="msg o" style="margin-bottom:16px">Kitob matni, ustoz öqişi, qoida şarhi '+
-       "va daftar — <b>bepul</b>. Video darsliklar her kitob uçun alohida sotiladi, bir marta tölanadi.</div>";
+       "va daftar — <b>bepul</b>. "+(DOKON
+         ? "Video darsliklar hisobingizga ulangan bölsa şu yerda oçiladi."
+         : "Video darsliklar her kitob uçun alohida sotiladi, bir marta tölanadi.")+"</div>";
     BOSQ.forEach(function(B){
       var bq=B.n, L=vidRoyxat(bq), tay=tayyorSoni(bq), kor=korSoni(bq);
       var bor=F.videoOchiq(bq), m=F.mahsulot("video-"+bq);
@@ -2662,7 +2687,16 @@ main:focus{outline:none}
        boşqaruvlar pleyerning öz içida bor). */
     var sifat=v.sifat&&typeof v.sifat==="object"?v.sifat:null;
     var url=String(v.id), tanl=get("firdavs:vsifat")||"";
-    if(sifat&&tanl&&/^https:\/\//.test(String(sifat[tanl]||""))) url=String(sifat[tanl]);
+    if(sifat){
+      /* tanlagich bilan o'ynayotgan manba HAR DOIM mos bölsin */
+      if(tanl&&/^https:\/\//.test(String(sifat[tanl]||""))) url=String(sifat[tanl]);
+      else{
+        tanl="";
+        Object.keys(sifat).forEach(function(k){ if(String(sifat[k])===url) tanl=k; });
+        if(!tanl){ var kk=Object.keys(sifat).sort(function(a,b){return b-a})[0];
+                   tanl=kk; url=String(sifat[kk]); }
+      }
+    }
     var x='<div class="vfr"><video id="vply" controls playsinline preload="metadata" '+
       'src="'+esc(url)+'"></video></div>';
     x+='<div class="vbar" role="group" aria-label="Pleyer boşqaruvi">'+
@@ -2698,10 +2732,14 @@ main:focus{outline:none}
          "Dars matni, ustoz öqişi va qoida şarhi hozirdan bepul oçiq.</span></div>";
     else
       h+='<div class="vfr hol qulf"><span class="bi">'+ic2.qulf+"</span>"+
-         "<b>Bu video darslik sotib olinmagan</b><span>"+esc(BOSQ[bq-1].nom)+
-         " videolari bir marta tölanadi va muddatsiz qoladi.</span>"+
+         "<b>Bu video darslik "+(DOKON?"hisobingizga ulanmagan":"sotib olinmagan")+"</b><span>"+
+         esc(BOSQ[bq-1].nom)+(DOKON
+           ?" videolari hisobingizda bölsa kirganingizda oçiladi."
+           :" videolari bir marta tölanadi va muddatsiz qoladi.")+"</span>"+
          (DOKON
-            ? '<span class="pz">Sotib olinganlarga hisob orqali oçiladi.</span>'
+            ? (F.kirgan()
+                ? '<span class="pz">Hisobingizga ulangaç şu yerda oçiladi.</span>'
+                : '<button class="btn" type="button" data-yol="kirish">Hisobga kiriş</button>')
             : m&&m.holat==="tayyor"
             ? '<button class="btn" type="button" data-yol="tarif">'+som(m.narx)+" · Sotib oliş</button>"
             : '<button class="btn sec" type="button" disabled>Tayyorlanmoqda</button>')+

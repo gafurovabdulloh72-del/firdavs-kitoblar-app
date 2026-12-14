@@ -83,8 +83,9 @@ darsdagi maydonchalar — 6/6).
 
 **Hali qilinmagan tezlik ishlari** (o'lchangan, ta'siri bilan):
 
-- `fonts/inter-var.woff` 203 KB, eski WOFF1, `unicode-range` yo'q.
-  WOFF2 + subset ≈ 100–130 KB tejaydi, **har sahifada**.
+- ~~`fonts/inter-var.woff` 203 KB, eski WOFF1~~ — 2026-12-14: WOFF2 ga
+  o'tkazildi (159 KB, har sahifada ~45 KB tejaladi). Subset qo'shimcha
+  deyarli bermadi (variable font) — qolgani shu.
 - Kitob ichidagi imlo pleyeri `cache = {}` ni hech bo'shatmaydi:
   `daftar-3` da 219 ta `Audio` obyekti, ~4,8 MB. LRU kerak.
 - Ikkita arabcha shrift (Amiri + Scheherazade) birga yuklanadi: 324 KB.

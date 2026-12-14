@@ -1,10 +1,10 @@
 /* Firdavs kitoblari — oflayn xizmatchi. tools/build.js hosil qiladi, qo'lda tahrirlanmaydi. */
-const VERSION = "570b3266ba";
-const BUILT = "2026-12-14T09:56:26.267Z";
+const VERSION = "2691e4152b";
+const BUILT = "2026-12-14T11:25:19.520Z";
 const CACHE = "firdavs-" + VERSION;
 const FILES = [
- ["./","fbffab2a9116"],
- ["./index.html","fbffab2a9116"],
+ ["./","1c9a7f808d94"],
+ ["./index.html","1c9a7f808d94"],
  ["./manifest.webmanifest","c3f8b1b7ba0c"],
  ["./normativ.html","c2221ee3069f"],
  ["./maxfiylik.html","d1f9a2ea7760"],
@@ -23,8 +23,8 @@ const FILES = [
  ["./app/video.json","f8228745e8d4"],
  ["./app/yoz.js","ef404f2d8664"],
  ["./fonts/Inter-OFL.txt","cdd01b7e68db"],
- ["./fonts/fonts.css","c9c2353cc4ad"],
- ["./fonts/inter-var.woff","afefd5bf2d95"],
+ ["./fonts/fonts.css","185aa6b515fb"],
+ ["./fonts/inter-var.woff2","7c9aa32f8425"],
  ["./icons/belgi.png","4e744bbe674b"],
  ["./icons/icon-180.png","f9ecb087e186"],
  ["./icons/icon-192-maskable.png","0a2d7499181c"],
