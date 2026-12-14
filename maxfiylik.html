@@ -15,17 +15,19 @@
   :root {
     --paper:#FAF7F2; --card:#FFFFFF; --ink:#171310; --muted:#6E655B;
     --line:#E8E0D4; --accent:#E85600;
+    /* havola matni WCAG AA uchun to'qroq: #E85600 oq qog'ozda 3.41, bu 4.68 */
+    --havola:#C44500;
     --ui:"Inter",system-ui,-apple-system,sans-serif;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --paper:#121110; --card:#1C1A17; --ink:#F2EEE7; --muted:#9E968B;
-      --line:#2D2924; --accent:#FF7A2E;
+      --line:#2D2924; --accent:#FF7A2E; --havola:#FF7A2E;
     }
   }
   :root[data-theme="dark"] {
     --paper:#121110; --card:#1C1A17; --ink:#F2EEE7; --muted:#9E968B;
-    --line:#2D2924; --accent:#FF7A2E;
+    --line:#2D2924; --accent:#FF7A2E; --havola:#FF7A2E;
   }
   * { box-sizing:border-box }
   body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.7 var(--ui);
@@ -35,7 +37,7 @@
   h2 { font-size:1.05rem; margin:28px 0 8px }
   p, li { color:var(--ink) }
   .m { color:var(--muted); font-size:.9rem }
-  a { color:var(--accent); font-weight:600 }
+  a { color:var(--havola); font-weight:600 }
   ul { padding-left:20px; margin:8px 0 }
   li { margin:4px 0 }
   .box { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin:16px 0 }

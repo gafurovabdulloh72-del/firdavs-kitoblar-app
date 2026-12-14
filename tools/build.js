@@ -8,6 +8,25 @@
 //   node tools/build.js            hammasini quradi
 //   node tools/build.js qoida-1    faqat bitta kitobni
 "use strict";
+/* Kitob matni artifactdan keladi (src/ ga tegilmaydi), lekin TUNGI temada ikki joyda
+   matn fonga yetarlicha ajralmasdi — WCAG AA (4.5) dan past edi:
+   · «▶ Imlo» asosiy tugmasi: oq matn yorqin yashil fonda 2.11 — endi to'q matn, 7.29.
+   · Muhadasa yo'llanmasidagi yorliq (.mr-tag): 4.28 — endi yorqinroq yashil, 6.46.
+   Yorug' temada ikkalasi ham joyida (5.85 va 5.24), shuning uchun unga tegilmaydi.
+   Qolgan «past kontrast» joylar — kitob muqovasining aynan nusxasi, ularga ham tegilmaydi.
+   Qoidalar :root[data-theme] bilan yoziladi: sahifaning o'z uslublari kechroq
+   joylashgani uchun aniqligi bir xil qoida ustun chiqib ketardi. */
+const A11Y_RANG =
+  "<style>" +
+  "@media (prefers-color-scheme: dark){" +
+  ':root:not([data-theme="light"]) .im-player .im-btn.pri' +
+  "{background:#2ACB7E;border-color:#2ACB7E;color:#0C2A1C}" +
+  ':root:not([data-theme="light"]) .mh-ref .mr-tag{color:#4FD994}}' +
+  ':root[data-theme="dark"] .im-player .im-btn.pri' +
+  "{background:#2ACB7E;border-color:#2ACB7E;color:#0C2A1C}" +
+  ':root[data-theme="dark"] .mh-ref .mr-tag{color:#4FD994}' +
+  "</style>";
+
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
@@ -140,6 +159,7 @@ for (const b of BOOKS) {
     '<meta name="description" content="' + tavsif + '">' +
     '<meta name="theme-color" content="#F8F4EA" media="(prefers-color-scheme: light)">' +
     '<meta name="theme-color" content="#1B1915" media="(prefers-color-scheme: dark)">' +
+    A11Y_RANG +
     "</head>");
 
   // 2. <html> ga kitob belgisi

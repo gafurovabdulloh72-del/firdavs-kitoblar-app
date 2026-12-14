@@ -1,13 +1,13 @@
 /* Firdavs kitoblari — oflayn xizmatchi. tools/build.js hosil qiladi, qo'lda tahrirlanmaydi. */
-const VERSION = "62824e95e2";
-const BUILT = "2026-12-14T13:50:43.631Z";
+const VERSION = "f34d382677";
+const BUILT = "2026-12-14T13:59:15.661Z";
 const CACHE = "firdavs-" + VERSION;
 const FILES = [
  ["./","a628b5f4e5ad"],
  ["./index.html","a628b5f4e5ad"],
  ["./manifest.webmanifest","c3f8b1b7ba0c"],
- ["./normativ.html","40435ef36e00"],
- ["./maxfiylik.html","b452ee31147d"],
+ ["./normativ.html","0d8ec6184b90"],
+ ["./maxfiylik.html","273cee6599cb"],
  ["./app/ai.js","1aace9f7d771"],
  ["./app/books.json","e6c4e6da6fd9"],
  ["./app/hisob.js","c0d1387e18fd"],
@@ -86,18 +86,18 @@ const KEYIN = [
  ["./icons/ekran-darslar.png","0ad81044e427"],
  ["./icons/ekran-kitoblar.png","935ded790eff"],
  ["./icons/ekran-stol.png","b2fc9829b22a"],
- ["./kitob/daftar-1.html","bd7c08caa22f"],
- ["./kitob/daftar-2.html","a83f049cf7c4"],
- ["./kitob/daftar-3.html","47da940d3a92"],
- ["./kitob/daftar-4.html","eaae6108d951"],
- ["./kitob/madina-1.html","d990e7434550"],
- ["./kitob/madina-2.html","2aecdc7051e1"],
- ["./kitob/madina-3.html","0c967e6d7189"],
- ["./kitob/madina-4.html","cfd301657180"],
- ["./kitob/qoida-1.html","94eebd201cb7"],
- ["./kitob/qoida-2.html","f6ab3b7a6531"],
- ["./kitob/qoida-3.html","d28768088a77"],
- ["./kitob/qoida-4.html","20e0cc26741c"]
+ ["./kitob/daftar-1.html","aae8859753c0"],
+ ["./kitob/daftar-2.html","ba7c987d247f"],
+ ["./kitob/daftar-3.html","42bb52623e9b"],
+ ["./kitob/daftar-4.html","df4cdb78778c"],
+ ["./kitob/madina-1.html","ad8baa34b73f"],
+ ["./kitob/madina-2.html","dedd6554b630"],
+ ["./kitob/madina-3.html","a1679f96616d"],
+ ["./kitob/madina-4.html","9d846a8953f9"],
+ ["./kitob/qoida-1.html","8571f87cfe93"],
+ ["./kitob/qoida-2.html","49cf53453516"],
+ ["./kitob/qoida-3.html","be29cb6dff3a"],
+ ["./kitob/qoida-4.html","e97078a18e1e"]
 ];
 const MANIFEST = "./__manifest__.json";  // keshdagi yo'l → xesh ro'yxati (serverda bunday fayl yo'q)
 // Kitob audiolari alohida keshda: o'quvchi kitob bo'yicha saqlaydi (app/oflayn.js), ilova yangilanganda o'chmaydi.

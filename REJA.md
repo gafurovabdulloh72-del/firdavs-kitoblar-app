@@ -118,6 +118,21 @@ yoniga tavsif va brauzer paneli rangi qo'shildi. 12 ta kitobning
 hammasi tekshirildi: ID takrori, nomsiz input/tugma, `alt`, sarlavha
 tartibi, gorizontal scroll va JS xatosi — toza.
 
+2026-12-14 (qolgan sahifalar va tungi tema): `maxfiylik.html` va
+`normativ.html` shu paytgacha shu mezonlar bilan tekshirilmagan edi.
+Ikki kamchilik topildi va tuzatildi: maxfiylikdagi havola rangi
+(`#E85600` oq qog'ozda 3.41) matn uchun to'qroq `--havola: #C44500`
+ga o'tdi (4.68) — `--accent` fon va ramkalarda o'zgarishsiz qoldi;
+normativdagi 10px lik yorliq `--faint` (3.10) o'rniga `--muted`
+(yorug'da 5.71, tungida 6.01) bo'ldi. Kitob sahifalarida esa TUNGI
+temada ikki joy past edi: «▶ Imlo» asosiy tugmasi (oq matn yorqin
+yashil fonda — 2.11) va muhadasa yorlig'i (4.28). Ikkalasi ham
+`tools/build.js` dagi `A11Y_RANG` orqali tuzatildi — 7.29 va 6.46;
+yorug' temada ikkalasi joyida edi (5.85 va 5.24), tegilmadi.
+Kitob muqovasining aynan nusxasidagi past kontrastli joylar ataylab
+tegilmasdan qoldirildi — ular asl kitobning o'zi qanday bo'lsa,
+shundayligicha ko'chirilgan.
+
 ---
 
 ## 0c-1. 2026-12-07: «O'zini sinash» endi haqiqiy test
