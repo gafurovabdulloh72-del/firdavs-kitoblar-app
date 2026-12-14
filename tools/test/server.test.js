@@ -218,6 +218,54 @@ function t(nom, shart, izoh) {
   r = await chaqir(click, { body: { click_trans_id: "12", service_id: "777", merchant_trans_id: buy2, amount: "149000", action: "0", error: "0", sign_time: st, sign_string: "notogriimzo" } });
   t("click: imzo xato -1", r.tana && r.tana.error === -1, r.tana);
 
+  /* 8b. IKKI TIZIM BIR BUYURTMAGA — pul ikki marta yechilmasin.
+     O'quvchi Payme sahifasini ochib qo'yib, fikridan qaytib Click bilan
+     to'laydi. Payme keyin Perform yuborsa, rad etilishi shart. */
+  r = await chaqir(hisob, { body: { amal: "royxat", ism: "Said Karimov", email: "said@test.uz", parol: "Dars2026x" } });
+  const sTok = r.tana.token;
+  r = await chaqir(tolov, { body: { amal: "buyurtma", mahsulot: "video-1" }, token: sTok });
+  const buy3 = r.tana.buyurtma;
+  r = await chaqir(payme, { body: { id: 40, method: "CreateTransaction", params: { id: "mix1", time: Date.now(), amount: summa, account: { buyurtma: buy3 } } }, headers: pAuth });
+  t("aralash: payme tx ochildi", r.tana.result && r.tana.result.state === 1, r.tana);
+  imzo = md5("13" + "777" + "click-sir" + buy3 + "149000" + "0" + st);
+  r = await chaqir(click, { body: { click_trans_id: "13", service_id: "777", merchant_trans_id: buy3, amount: "149000", action: "0", error: "0", sign_time: st, sign_string: imzo } });
+  const prep3 = r.tana.merchant_prepare_id;
+  imzo = md5("13" + "777" + "click-sir" + buy3 + String(prep3) + "149000" + "1" + st);
+  r = await chaqir(click, { body: { click_trans_id: "13", service_id: "777", merchant_trans_id: buy3, merchant_prepare_id: String(prep3), amount: "149000", action: "1", error: "0", sign_time: st, sign_string: imzo } });
+  t("aralash: click bilan to'landi", r.tana.error === 0, r.tana);
+  r = await chaqir(payme, { body: { id: 41, method: "PerformTransaction", params: { id: "mix1" } }, headers: pAuth });
+  t("ARALASH: click to'laganidan keyin payme Perform RAD (pul ikki marta yechilmaydi)",
+    r.tana.error && r.tana.error.code === -31008, r.tana);
+
+  /* 8c. Ustoz naqd pulga ochib berganda, ochiq buyurtma yopilsin — aks holda
+     o'quvchi Payme sahifasini yakunlab ikkinchi marta to'lardi. */
+  r = await chaqir(hisob, { body: { amal: "royxat", ism: "Naqd Toychi", email: "naqd@test.uz", parol: "Dars2026x" } });
+  const nTok = r.tana.token;
+  r = await chaqir(tolov, { body: { amal: "buyurtma", mahsulot: "video-1" }, token: nTok });
+  const buy4 = r.tana.buyurtma;
+  r = await chaqir(payme, { body: { id: 42, method: "CreateTransaction", params: { id: "sov1", time: Date.now(), amount: summa, account: { buyurtma: buy4 } } }, headers: pAuth });
+  t("naqd: payme sahifasi ochildi", r.tana.result && r.tana.result.state === 1, r.tana);
+  r = await chaqir(tolov, { body: { amal: "bergin", email: "naqd@test.uz", mahsulot: "video-1" }, token: aTok });
+  t("naqd: admin ochib berdi + kutayotgan buyurtma yopildi",
+    r.tana.ok && r.tana.yopilganBuyurtma === 1, r.tana);
+  r = await chaqir(payme, { body: { id: 43, method: "PerformTransaction", params: { id: "sov1" } }, headers: pAuth });
+  t("NAQD: admin ochib bergach payme Perform RAD", r.tana.error && r.tana.error.code === -31008, r.tana);
+
+  /* 8d. To'plam va alohida kitob — bir narsaga ikki marta to'lanmasin. */
+  r = await chaqir(hisob, { body: { amal: "royxat", ism: "Toplam Aka", email: "toplam@test.uz", parol: "Dars2026x" } });
+  const tTok = r.tana.token;
+  r = await chaqir(tolov, { body: { amal: "bergin", email: "toplam@test.uz", mahsulot: "video-hammasi" }, token: aTok });
+  t("to'plam berildi", r.tana.ok, r.tana);
+  r = await chaqir(tolov, { body: { amal: "buyurtma", mahsulot: "video-1" }, token: tTok });
+  t("TO'PLAM egasi alohida kitobni qayta sotib OLMAYDI", r.kod === 400 && /to'plam ichida/.test(r.tana.xato), r.tana);
+
+  r = await chaqir(hisob, { body: { amal: "royxat", ism: "Uchala Aka", email: "uchala@test.uz", parol: "Dars2026x" } });
+  const uTok = r.tana.token;
+  for (const id of ["video-1", "video-2", "video-3"])
+    await chaqir(tolov, { body: { amal: "bergin", email: "uchala@test.uz", mahsulot: id }, token: aTok });
+  r = await chaqir(tolov, { body: { amal: "buyurtma", mahsulot: "video-hammasi" }, token: uTok });
+  t("UCHALASI bor odam to'plamni qayta sotib OLMAYDI", r.kod === 400 && /hojati yo'q/.test(r.tana.xato), r.tana);
+
   /* 9. video: admin saqlaydi, mehmon/xaridor har xil ko'radi */
   r = await chaqir(video, { body: { amal: "saqla", darslar: {
     "1-1": { nom: "Kirish", vaqt: 300, bepul: true, turi: "youtube", id: "AbC123xyz_-" },

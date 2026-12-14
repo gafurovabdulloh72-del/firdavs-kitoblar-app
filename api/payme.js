@@ -111,9 +111,23 @@ module.exports = async function (req, res) {
       if (tx.state !== 1) return xato(XATO.holat, "Tranzaksiya holati yaroqsiz.");
       const buy = await kv.jget("b:" + tx.buyurtma, null);
       if (!buy) return xato(XATO.holat, "Buyurtma topilmadi.");
+      /* Buyurtma shu orada BOSHQA yo'l bilan yopilgan bo'lishi mumkin:
+         o'quvchi Payme sahifasini ochib qo'yib, Click bilan to'lagan yoki
+         admin naqd pulga ochib bergan. Tekshirmasak, Payme keyin Perform
+         yuborganda pul IKKINCHI marta yechilardi. Faqat shu tranzaksiyaning
+         o'zi to'lagan holat o'tkaziladi — Payme javobni olmay qolib qayta
+         yuborsa, mahsulot yana beriladi va state 2 qaytadi (xavfsiz takror). */
+      if (buy.holat === "bekor")
+        return xato(XATO.holat, "Bu buyurtma bekor qilingan.");
+      if (buy.holat === "tolandi" &&
+          (buy.usul !== "payme" || (buy.payme && buy.payme !== txId)))
+        return xato(XATO.holat, "Bu buyurtma boshqa to'lov bilan yopilgan.");
       const m = mahsulot(buy.mahsulot);
+      /* Hisobga narx.json dagi BUGUNGI narx emas, o'quvchidan HAQIQATDA
+         yechilgan summa yoziladi: ustoz narxni o'zgartirgan bo'lsa,
+         sotuv hisoboti yolg'on ko'rsatmasin. */
       await Y.mahsulotBer(buy.email, buy.mahsulot,
-        { narx: m ? m.narx : buy.narx, usul: "payme", tx: txId });
+        { narx: buy.narx, nom: m ? m.nom : null, usul: "payme", tx: txId });
       tx.state = 2; tx.perform_time = Date.now();
       buy.holat = "tolandi"; buy.usul = "payme";
       await kv.jset("p:" + txId, tx, 180 * 86400);

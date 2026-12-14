@@ -18,7 +18,7 @@
 
 const crypto = require("crypto");
 const Y = require("./_lib/yordam");
-const { mahsulot } = require("./_lib/mahsulot");
+const { mahsulot, egaDir, TOPLAM } = require("./_lib/mahsulot");
 const kv = Y.kv;
 
 const KUN7 = 7 * 86400;
@@ -36,6 +36,25 @@ function clickHavola(buyurtmaId, narxSom) {
     "&merchant_id=" + encodeURIComponent(mid) +
     "&amount=" + encodeURIComponent(String(narxSom)) +
     "&transaction_param=" + encodeURIComponent(buyurtmaId);
+}
+
+/* Ustoz naqd pulga ochib berganda, o'quvchining shu mahsulot uchun OCHIQ
+   buyurtmasi qolmasligi kerak: aks holda u Payme sahifasini ochib qo'ygan
+   bo'lsa, keyin to'lovni yakunlab pulni ikkinchi marta berib yuborardi.
+   Buyurtma "bekor" bo'lgach Payme ham, Click ham uni rad etadi. */
+async function kutayotganlarniYop(email, mahsulotId) {
+  const ids = (await kv.cmd("LRANGE", "bx:index", 0, 199)) || [];
+  let soni = 0;
+  for (const id of ids) {
+    const buy = await kv.jget("b:" + id, null);
+    if (!buy || buy.holat !== "kutish") continue;
+    if (buy.email !== email || buy.mahsulot !== mahsulotId) continue;
+    buy.holat = "bekor";
+    buy.sabab = "admin ochib berdi";
+    await kv.jset("b:" + id, buy, KUN7);
+    soni++;
+  }
+  return soni;
 }
 
 module.exports = async function (req, res) {
@@ -58,7 +77,13 @@ module.exports = async function (req, res) {
       if (!m) return Y.javob(res, 400, { xato: "Bunday mahsulot yo'q." });
       if (m.holat !== "tayyor") return Y.javob(res, 400, { xato: "Bu darsliklar hali tayyor emas." });
       if (!(Number(m.narx) > 0)) return Y.javob(res, 400, { xato: "Narx noto'g'ri." });
-      if (kim.f.sotib && kim.f.sotib[m.id]) return Y.javob(res, 400, { xato: "Bu allaqachon sizda bor." });
+      if (egaDir(kim.f.sotib, m.id)) {
+        const s = kim.f.sotib || {};
+        const xato = s[m.id] ? "Bu allaqachon sizda bor."
+          : m.id === TOPLAM ? "Uchala kitob ham sizda bor — to'plamni olishning hojati yo'q."
+          : "Bu darslik to'plam ichida sizda bor — alohida sotib olish shart emas.";
+        return Y.javob(res, 400, { xato });
+      }
 
       const id = crypto.randomBytes(8).toString("hex");
       const buy = { email: kim.email, mahsulot: m.id, narx: Number(m.narx),
@@ -90,7 +115,8 @@ module.exports = async function (req, res) {
         ? await Y.mahsulotBer(email, m.id, { narx: m.narx, usul: "admin", kim: kim.email })
         : await Y.mahsulotOl(email, m.id);
       if (!f) return Y.javob(res, 404, { xato: amal === "bergin" ? "Bunday hisob yo'q — o'quvchi avval ro'yxatdan o'tsin." : "Bu hisobda bu mahsulot yo'q." });
-      return Y.javob(res, 200, { ok: true, email, mahsulot: m.id, sotib: f.sotib || {} });
+      const yopildi = amal === "bergin" ? await kutayotganlarniYop(email, m.id) : 0;
+      return Y.javob(res, 200, { ok: true, email, mahsulot: m.id, sotib: f.sotib || {}, yopilganBuyurtma: yopildi });
     }
 
     if (amal === "buyurtmalar") {

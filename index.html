@@ -1871,10 +1871,12 @@ main:focus{outline:none}
       x+='<div class="ph"><b>'+esc(m.nom)+"</b><span class=\"pr\">"+
          (DOKON?"":(m.eski?'<s>'+esc(som(m.eski))+"</s> ":"")+esc(som(m.narx)))+"</span></div>";
       if(m.izoh) x+='<p class="pi">'+esc(m.izoh)+"</p>";
-      if(bor) x+='<button class="btn sec" type="button" disabled>✓ Sizda bor</button>';
+      /* «Tayyorlanmoqda» avval tekşiriladi: to'plam olgan odamga hali
+         yozilmagan kitob «Sizda bor» deb körinmasin — bu aldov bölardi. */
+      if(!tay&&!DOKON) x+='<button class="btn sec" type="button" disabled>Tayyorlanmoqda</button>';
+      else if(bor) x+='<button class="btn sec" type="button" disabled>✓ Sizda bor</button>';
       else if(DOKON) x+=(u?'<p class="pz" style="margin:0">Hisobingizga ulanmagan</p>'
                           :'<button class="btn" data-yol="kirish" type="button">Hisobga kiriş</button>');
-      else if(!tay) x+='<button class="btn sec" type="button" disabled>Tayyorlanmoqda</button>';
       else if(!u) x+='<button class="btn" data-yol="kirish" type="button">Kiriş va sotib oliş</button>';
       else x+='<button class="btn" data-sotib="'+esc(m.id)+'" type="button">Sotib oliş</button>';
       return x+"</div>";

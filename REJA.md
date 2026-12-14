@@ -21,7 +21,7 @@ Oxirgi yangilanish: 2026-12-14
 | Videoning o'zi (suratga olish) | yo'q |
 | Video ostida izoh va like, mp4 pleyerda tezlik/sifat/PiP | tayyor (server kerak) |
 | Play Market / App Store | yo'q — yo'riqnoma va `?dokon=1` rejimi tayyor (DOKON.md) |
-| To'lov (Payme / Click) | webhook kodi + avtotest tayyor; shartnoma va jonli sinov yo'q |
+| To'lov (Payme / Click) | webhook kodi + 68 avtotest + brauzerda uchdan-uchiga sinov; shartnoma va jonli sinov yo'q |
 
 ---
 
@@ -256,7 +256,29 @@ Qo'shimcha: AI ustoz endi serverda tekshiradi (`api/ai.js` — kirgan va
 video olgan odamga, kuniga 40 ta); video ostida izoh va like; mp4
 pleyerda tezlik (0.5–2×), sifat tanlash (`480=url 720=url`), ±10 s, PiP.
 
-59 ta avtotest: `node tools/test/server.test.js`.
+68 ta avtotest: `node tools/test/server.test.js`.
+
+2026-12-14 (to'lov oqimi sinovi): brauzer haqiqiy `api/` funksiyalariga
+ulanib, boshidan oxirigacha o'tildi — ro'yxat → buyurtma → Payme/Click
+havolalari → webhook → darslik ochilishi. To'rtta haqiqiy kamchilik
+topildi va tuzatildi, hammasiga doimiy test yozildi:
+
+1. **Pul ikki marta yechilardi.** O'quvchi Payme sahifasini ochib qo'yib,
+   fikridan qaytib Click bilan to'lasa, Payme keyin `PerformTransaction`
+   yuborganda server uni QABUL qilardi. Endi buyurtma boshqa yo'l bilan
+   yopilgan bo'lsa `-31008` qaytadi (`api/payme.js`).
+2. **Ustoz naqd pulga ochib berganda** o'quvchining ochiq buyurtmasi
+   qolib ketardi — Payme sahifasini yakunlasa ikkinchi marta to'lardi.
+   Endi `bergin` kutayotgan buyurtmalarni yopadi (`api/tolov.js`).
+3. **To'plam va alohida kitob ustma-ust sotilardi:** to'plam olgan odam
+   yana 1-kitobni, uchala kitobni alohida olgan odam yana to'plamni
+   sotib olishi mumkin edi. Egalik qoidasi bitta joyga yig'ildi
+   (`api/_lib/mahsulot.js` → `egaDir`), mijozda ham aynan shu qoida.
+4. **Hisobga bugungi narx yozilardi** — ustoz narxni o'zgartirsa, sotuv
+   hisoboti yolg'on ko'rsatardi. Endi haqiqatda yechilgan summa yoziladi.
+
+Shu bilan birga tarif ekranida tartib to'g'rilandi: to'plam olgan odamga
+hali yozilmagan kitob «Sizda bor» emas, «Tayyorlanmoqda» deb ko'rinadi.
 
 **Halol chegara:** Payme/Click haqiqiy tizim bilan sinalmagan (shartnoma
 yo'q) — sandbox sinovi shart; jonli Vercel bu konteynerdan ochilmadi,

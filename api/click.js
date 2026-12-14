@@ -72,8 +72,9 @@ module.exports = async function (req, res) {
       if (buy.holat === "tolandi")
         return J({ merchant_confirm_id: buy.click.prep, error: -4, error_note: "Allaqachon to'langan" });
       const m = mahsulot(buy.mahsulot);
+      /* Yechilgan summa yoziladi (api/payme.js dagidek izoh). */
       await Y.mahsulotBer(buy.email, buy.mahsulot,
-        { narx: m ? m.narx : buy.narx, usul: "click", tx: String(b.click_trans_id || "") });
+        { narx: buy.narx, nom: m ? m.nom : null, usul: "click", tx: String(b.click_trans_id || "") });
       buy.holat = "tolandi"; buy.usul = "click";
       await kv.jset("b:" + bid, buy, 180 * 86400);
       return J({ merchant_confirm_id: buy.click.prep, error: 0, error_note: "Success" });

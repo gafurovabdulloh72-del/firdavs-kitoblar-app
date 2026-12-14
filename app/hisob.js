@@ -440,7 +440,19 @@
     var h = hisoblar()[u.email];
     return (h && h.sotib) ? Object.keys(h.sotib) : [];
   }
-  function olinganmi(id) { return sotibOlganlar().indexOf(id) >= 0; }
+  /* To'plam olgan odamda alohida kitob ham BOR hisoblanadi, uchala kitobni
+     alohida olganda esa to'plam bor hisoblanadi — aks holda bir narsaga ikki
+     marta to'lab yuborardi. Server ham aynan shu qoidada (api/_lib/mahsulot.js). */
+  function olinganmi(id) {
+    var s = sotibOlganlar();
+    if (s.indexOf(id) >= 0) return true;
+    var n = narxlar(), toplam = (n.toplam && n.toplam.id) || "video-hammasi";
+    if (id === toplam) {
+      var b = (n.mahsulotlar || []).map(function (m) { return m.id; });
+      return b.length > 0 && b.every(function (x) { return s.indexOf(x) >= 0; });
+    }
+    return s.indexOf(toplam) >= 0;
+  }
 
   /* kitob — bosqiç raqami: 1, 2 yoki 3 */
   function videoOchiq(kitob) {
