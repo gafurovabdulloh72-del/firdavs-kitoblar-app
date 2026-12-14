@@ -1,6 +1,6 @@
 /* Firdavs kitoblari — oflayn xizmatchi. tools/build.js hosil qiladi, qo'lda tahrirlanmaydi. */
-const VERSION = "3a99b90248";
-const BUILT = "2026-12-14T12:43:30.215Z";
+const VERSION = "62824e95e2";
+const BUILT = "2026-12-14T13:50:43.631Z";
 const CACHE = "firdavs-" + VERSION;
 const FILES = [
  ["./","a628b5f4e5ad"],
@@ -86,18 +86,18 @@ const KEYIN = [
  ["./icons/ekran-darslar.png","0ad81044e427"],
  ["./icons/ekran-kitoblar.png","935ded790eff"],
  ["./icons/ekran-stol.png","b2fc9829b22a"],
- ["./kitob/daftar-1.html","a94f9b8f3155"],
- ["./kitob/daftar-2.html","8562a4ed348b"],
- ["./kitob/daftar-3.html","a1b8668e8c5e"],
- ["./kitob/daftar-4.html","80512f15e923"],
- ["./kitob/madina-1.html","b14ba44a2a67"],
- ["./kitob/madina-2.html","ef6d1c9289f8"],
- ["./kitob/madina-3.html","86b77394d40d"],
- ["./kitob/madina-4.html","3d0f5cb3baab"],
- ["./kitob/qoida-1.html","ebbe24b56f21"],
- ["./kitob/qoida-2.html","184aebc40dab"],
- ["./kitob/qoida-3.html","dac0ccd3c6b2"],
- ["./kitob/qoida-4.html","dd0519b093cd"]
+ ["./kitob/daftar-1.html","bd7c08caa22f"],
+ ["./kitob/daftar-2.html","a83f049cf7c4"],
+ ["./kitob/daftar-3.html","47da940d3a92"],
+ ["./kitob/daftar-4.html","eaae6108d951"],
+ ["./kitob/madina-1.html","d990e7434550"],
+ ["./kitob/madina-2.html","2aecdc7051e1"],
+ ["./kitob/madina-3.html","0c967e6d7189"],
+ ["./kitob/madina-4.html","cfd301657180"],
+ ["./kitob/qoida-1.html","94eebd201cb7"],
+ ["./kitob/qoida-2.html","f6ab3b7a6531"],
+ ["./kitob/qoida-3.html","d28768088a77"],
+ ["./kitob/qoida-4.html","20e0cc26741c"]
 ];
 const MANIFEST = "./__manifest__.json";  // keshdagi yo'l → xesh ro'yxati (serverda bunday fayl yo'q)
 // Kitob audiolari alohida keshda: o'quvchi kitob bo'yicha saqlaydi (app/oflayn.js), ilova yangilanganda o'chmaydi.

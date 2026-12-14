@@ -119,15 +119,43 @@ for (const b of BOOKS) {
 
   // 1. Google Fonts → lokal shriftlar
   html = html.replace(/<link[^>]*fonts\.g(oogleapis|static)\.com[^>]*>\s*/g, "");
-  html = html.replace(/<title>/, '<link rel="stylesheet" href="../fonts/fonts.css">\n<title>');
+
+  // 1b. Artifact nusxasida <title> <body> ichida qolib ketgan edi — HTML qoidasiga xilof,
+  //     brauzer uni o'zi <head> ga ko'tarib qo'yardi. Shrift uslubi ham shu yerda edi, ya'ni
+  //     sahifa avval shriftsiz chizilardi. Ikkalasi ham <head> ga ko'chiriladi; yonida
+  //     tavsif (ulashganda va qidiruvda ko'rinadi) va brauzer paneli rangi.
+  const tm = /<title>([\s\S]*?)<\/title>\s*/.exec(html);
+  if (tm) html = html.replace(tm[0], "");
+  //     Sarlavha books.json dan olinadi: artifact nusxalarida u har xil edi (daftar-1 da
+  //     raqam tushib qolgan), ilova esa hamma joyda shu nomni ko'rsatadi. Ilova nomi
+  //     «—» bilan qo'shiladi — reader.js yuqori paneldagi nomni aynan shu belgigacha oladi.
+  const sarlavha = b.uz + " \u2014 Firdavs kitoblari";
+  if (tm && tm[1].trim() !== b.uz)
+    console.warn("  sarlavha books.json dan olindi: «" + tm[1].trim() + "» → «" + b.uz + "»");
+  const tavsif = (b.uz + " — " + (b.sub || "") + ". Firdavs kitoblari: arab tilini o'rganish ilovasi.")
+    .replace(/\s+/g, " ").replace(/"/g, "&quot;");
+  html = html.replace("</head>",
+    '<link rel="stylesheet" href="../fonts/fonts.css">' +
+    "<title>" + sarlavha + "</title>" +
+    '<meta name="description" content="' + tavsif + '">' +
+    '<meta name="theme-color" content="#F8F4EA" media="(prefers-color-scheme: light)">' +
+    '<meta name="theme-color" content="#1B1915" media="(prefers-color-scheme: dark)">' +
+    "</head>");
 
   // 2. <html> ga kitob belgisi
   html = html.replace(/<html>/, `<html lang="uz" data-book="${b.slug}" data-kind="${b.kind}">`);
 
   // 3. O'quvchi paneli (pastki panel, mavzu, harf kattaligi, o'qilgan joy)
   //    mavzu sahifa chizilishidan OLDIN qo'yiladi — tungi rejimda oq yaltirash bo'lmasin
+  //    3b. Madina va Qoida muqovasi — asl kitob logotipi, butunlay SVG chiziqlardan iborat:
+  //    sahifada kitob nomi MATN ko'rinishida yo'q edi, ya'ni ekran o'quvchisi ham, qidiruv
+  //    tizimi ham qaysi kitob ochilganini bilmasdi. Ko'rinmas h1 qo'yamiz (daftarlarda bor).
+  const SR = "position:absolute;width:1px;height:1px;margin:-1px;padding:0;" +
+             "overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0";
+  const h1 = /<h1[\s>]/.test(html) ? ""
+           : '\n<h1 style="' + SR + '">' + b.uz + "</h1>";
   html = html.replace(/<body>/,
-    '<body>\n<script>try{var t=localStorage.getItem("firdavs:theme");if(t){document.documentElement.setAttribute("data-theme",t);document.documentElement.style.colorScheme=t;}}catch(e){}</script>');
+    '<body>\n<script>try{var t=localStorage.getItem("firdavs:theme");if(t){document.documentElement.setAttribute("data-theme",t);document.documentElement.style.colorScheme=t;}}catch(e){}</script>' + h1);
   //    artifact nusxasida </body></html> ikki marta uchraydi — hammasi olib tashlanib, bir marta yopiladi
   html = html.replace(/<\/body>\s*<\/html>\s*/g, "").replace(/\s*$/, "\n") +
     `<link rel="stylesheet" href="../app/reader.css">\n<link rel="stylesheet" href="../app/kitob.css">\n<script src="../app/oquv.js"></script>\n<script src="../app/ui.js"></script>\n<script src="../app/hisob.js"></script>\n<script src="../app/yoz.js"></script>\n<script defer src="../app/reader.js"></script>\n</body></html>\n`;
@@ -142,6 +170,29 @@ for (const b of BOOKS) {
     if (missing.length) console.warn("  audio fayli yo'q: " + missing.map((it) => it.file).join(", "));
     fs.writeFileSync(path.join(dir, "index.json"), JSON.stringify(idx, null, 1));
     console.log("  audio/" + b.audio + "/index.json  " + idx.items.length + " ta audio");
+  }
+
+  // 4a-LRU. Imlo pleyeri har bir mp3 ni cache[url] ga solib, hech qachon bo'shatmasdi.
+  //     daftar-3 da 219 ta fayl bor — hammasini eshitgan odamda ~4,8 MB Audio obyekti
+  //     xotirada qolib ketardi (eski telefonda sahifa sekinlashadi). Oxirgi 12 tasi
+  //     saqlanadi, qolgani bo'shatiladi; hozir ijro etilayotganiga tegilmaydi.
+  {
+    const eskiSatr = "var a = cache[url] || (cache[url] = new Audio(url));";
+    if (html.includes(eskiSatr)) {
+      html = html.replace(eskiSatr,
+        "var a = cache[url];\n" +
+        "      if (!a) {\n" +
+        "        var kl9 = Object.keys(cache);\n" +
+        "        for (var i9 = 0; i9 < kl9.length - 11; i9++) {\n" +
+        "          var es9 = cache[kl9[i9]];\n" +
+        "          if (!es9 || !es9.paused) continue;\n" +
+        "          try { es9.src = \"\"; es9.load(); } catch (e9) {}\n" +
+        "          delete cache[kl9[i9]];\n" +
+        "        }\n" +
+        "        a = cache[url] = new Audio(url);\n" +
+        "      }");
+      console.log("  imlo pleyeri: Audio keshi 12 ta bilan chegaralandi");
+    }
   }
 
   // 4b. So'zlashuv (muhadasa) audiolari: artifactda data-src="audio/<fayl>.mp3" sahifa yonida;

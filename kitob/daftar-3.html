@@ -1,7 +1,5 @@
-<!doctype html><html lang="uz" data-book="daftar-3" data-kind="daftar"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found]){display:none!important}</style></head><body>
+<!doctype html><html lang="uz" data-book="daftar-3" data-kind="daftar"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found]){display:none!important}</style><link rel="stylesheet" href="../fonts/fonts.css"><title>Öquvçi daftari 3 — Firdavs kitoblari</title><meta name="description" content="Öquvçi daftari 3 — Reja · normativ · savollar · luğat · imlo. Firdavs kitoblari: arab tilini o'rganish ilovasi."><meta name="theme-color" content="#F8F4EA" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1B1915" media="(prefers-color-scheme: dark)"></head><body>
 <script>try{var t=localStorage.getItem("firdavs:theme");if(t){document.documentElement.setAttribute("data-theme",t);document.documentElement.style.colorScheme=t;}}catch(e){}</script>
-<link rel="stylesheet" href="../fonts/fonts.css">
-<title>Öquvçi daftari 3</title>
 <style>
   :root {
     /* qoğoz va matn */
@@ -4175,7 +4173,17 @@
   }
   function playFile(url, p) {
     return new Promise(function (res, rej) {
-      var a = cache[url] || (cache[url] = new Audio(url));
+      var a = cache[url];
+      if (!a) {
+        var kl9 = Object.keys(cache);
+        for (var i9 = 0; i9 < kl9.length - 11; i9++) {
+          var es9 = cache[kl9[i9]];
+          if (!es9 || !es9.paused) continue;
+          try { es9.src = ""; es9.load(); } catch (e9) {}
+          delete cache[kl9[i9]];
+        }
+        a = cache[url] = new Audio(url);
+      }
       p.audio = a;
       a.currentTime = 0;
       a.onended = function () { p.audio = null; res(true); };

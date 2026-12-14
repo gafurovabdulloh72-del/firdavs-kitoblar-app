@@ -86,9 +86,20 @@ darsdagi maydonchalar — 6/6).
 - ~~`fonts/inter-var.woff` 203 KB, eski WOFF1~~ — 2026-12-14: WOFF2 ga
   o'tkazildi (159 KB, har sahifada ~45 KB tejaladi). Subset qo'shimcha
   deyarli bermadi (variable font) — qolgani shu.
-- Kitob ichidagi imlo pleyeri `cache = {}` ni hech bo'shatmaydi:
-  `daftar-3` da 219 ta `Audio` obyekti, ~4,8 MB. LRU kerak.
-- Ikkita arabcha shrift (Amiri + Scheherazade) birga yuklanadi: 324 KB.
+- ~~Kitob ichidagi imlo pleyeri `cache = {}` ni hech bo'shatmaydi~~ —
+  2026-12-14: `tools/build.js` qurish paytida LRU qo'yadi (oxirgi 12 ta
+  saqlanadi, qolgani `src=""` bilan bo'shatiladi; hozir ijro etilayotganiga
+  tegilmaydi). Brauzerda o'lchandi: 40 marta bosilganda 19 ta `Audio`
+  yasaldi, 7 tasi bo'shatildi, 12 tasi tirik qoldi.
+- Ikkita arabcha shrift birga yuklanadi. 2026-12-14 da o'lchandi:
+  `madina-*` va `daftar-3` da Scheherazade 191 KB + Amiri 125 KB = 316 KB;
+  `qoida-*` va `daftar-1,2,4` da faqat Scheherazade (191 KB). Sababi —
+  kitob matni Scheherazade bilan, o'quvchi paneli (`app/reader.css`,
+  dars sarlavhalari va lug'at) Amiri bilan yoziladi. Birini tanlasa
+  har bir kitob sahifasida 125 KB tejaladi, lekin bu dizayn qarori:
+  arabcha matnning ko'rinishi butun ilovada o'zgaradi. Egasi hal qiladi.
+- Literata (kitob paneli sarlavhalari) faqat panel ochilganda yuklanadi —
+  tekshirildi, bu to'g'ri xatti-harakat.
 
 ### Qulaylik (a11y)
 
@@ -97,6 +108,15 @@ yuborish havolasi; ekran o'zgarganda jonli e'lon (`#elon`); tablarda
 `aria-current`; arabcha matnlarda `lang="ar" dir="rtl"`; qulf
 belgisiga izoh. Kontrast 320px / 414px, kunduz va tungi, oddiy va
 "juda katta" harfda tekshirildi — WCAG AA bo'yicha kamchilik qolmadi.
+
+2026-12-14 (kitob sahifalari): `madina-*` va `qoida-*` muqovasi asl
+kitob logotipi — butunlay SVG chiziq, ya'ni sahifada kitob nomi MATN
+ko'rinishida yo'q edi va `<h1>` ham yo'q edi. Qurish paytida ko'rinmas
+`<h1>` qo'yiladi (daftarlarda allaqachon bor). O'sha yerda `<title>`
+`<head>` ga ko'chirildi (artifactda `<body>` ichida qolib ketgan edi),
+yoniga tavsif va brauzer paneli rangi qo'shildi. 12 ta kitobning
+hammasi tekshirildi: ID takrori, nomsiz input/tugma, `alt`, sarlavha
+tartibi, gorizontal scroll va JS xatosi — toza.
 
 ---
 
