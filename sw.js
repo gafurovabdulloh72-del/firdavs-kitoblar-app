@@ -1,6 +1,6 @@
 /* Firdavs kitoblari — oflayn xizmatchi. tools/build.js hosil qiladi, qo'lda tahrirlanmaydi. */
-const VERSION = "2691e4152b";
-const BUILT = "2026-12-14T11:25:19.520Z";
+const VERSION = "750686a718";
+const BUILT = "2026-12-14T11:51:39.092Z";
 const CACHE = "firdavs-" + VERSION;
 const FILES = [
  ["./","1c9a7f808d94"],
@@ -10,7 +10,7 @@ const FILES = [
  ["./maxfiylik.html","d1f9a2ea7760"],
  ["./app/ai.js","1aace9f7d771"],
  ["./app/books.json","e6c4e6da6fd9"],
- ["./app/hisob.js","20207f70315a"],
+ ["./app/hisob.js","60a7302e83b0"],
  ["./app/kitob.css","7972dc0403d2"],
  ["./app/mundarija.json","d5d24e0cc531"],
  ["./app/narx.json","abbe5f34b74b"],
@@ -21,7 +21,7 @@ const FILES = [
  ["./app/reader.js","dbfa01a0b514"],
  ["./app/ui.js","f8e91d05f4d2"],
  ["./app/video.json","f8228745e8d4"],
- ["./app/yoz.js","ef404f2d8664"],
+ ["./app/yoz.js","747f653524f8"],
  ["./fonts/Inter-OFL.txt","cdd01b7e68db"],
  ["./fonts/fonts.css","185aa6b515fb"],
  ["./fonts/inter-var.woff2","7c9aa32f8425"],

@@ -158,6 +158,10 @@
       clearTimeout(kech);
       kech = setTimeout(function () { set(KEY, JSON.stringify(saq)); }, 250);
     }
+    /* sahifa yopilsa 250 ms kutilmaydi — oxirgi harf ham saqlanadi */
+    window.addEventListener("pagehide", function () {
+      clearTimeout(kech); set(KEY, JSON.stringify(saq));
+    });
 
     var MAYDON = {
       "rj-date": { niqob: "sana", ph: "kk.oo", uzun: 8, nom: "Sana" },

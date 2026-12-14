@@ -112,10 +112,14 @@
   }
   function tok() { var s = srvSessiya(); return s ? s.token : null; }
 
+  /* API manzili: bu fayl kitob sahifalarida ham yuklanadi (/kitob/*.html),
+     u yerda "api/" nisbiy yöl "kitob/api/" bölib 404 qaytarardi */
+  var API_ASOS = /\/kitob\/[^/]*$/.test(location.pathname) ? "../api/" : "api/";
+
   function api(yol, tana) {
     var h = { "Content-Type": "application/json" };
     var t = tok(); if (t) h.Authorization = "Bearer " + t;
-    return fetch("api/" + yol, { method: "POST", cache: "no-store", headers: h,
+    return fetch(API_ASOS + yol, { method: "POST", cache: "no-store", headers: h,
       body: JSON.stringify(tana || {}) })
       .then(function (r) { return r.json().then(function (j) { return { st: r.status, j: j }; }); });
   }
@@ -128,7 +132,7 @@
   /* serverdan öz hisobimizni yangilab oliş (GET /api/hisob) */
   function menYangila() {
     var h = {}; var t = tok(); if (t) h.Authorization = "Bearer " + t;
-    return fetch("api/hisob", { cache: "no-store", headers: h })
+    return fetch(API_ASOS + "hisob", { cache: "no-store", headers: h })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         if (!j || !j.ok) return null;
