@@ -280,6 +280,22 @@ topildi va tuzatildi, hammasiga doimiy test yozildi:
 Shu bilan birga tarif ekranida tartib to'g'rilandi: to'plam olgan odamga
 hali yozilmagan kitob «Sizda bor» emas, «Tayyorlanmoqda» deb ko'rinadi.
 
+2026-12-14 (admin paneli sinovi): brauzerda, haqiqiy `api/` bilan 38 ta
+tekshiruv — narx tahriri va asl narxga qaytish, qo'lda ochish va
+qaytarib olish, yo'q hisobga ochganda xato, so'ngi buyurtmalar ro'yxati,
+videoni serverga joriy qilish (manba, nom va davomiylik to'g'ri
+saqlanishi), hisoblarni serverdan yangilash, oddiy o'quvchi panelni
+ko'rmasligi va to'g'ridan-to'g'ri so'rov ham rad etilishi. Ishlashda
+kamchilik topilmadi. Ikkita muhim narsa tasdiqlandi: telefonda
+o'zgartirilgan narx SERVER narxiga ta'sir qilmaydi (buyurtma eski
+narxda ochildi), va mehmonga video havolasi berilmaydi.
+
+Bitta ko'rinish kamchiligi tuzatildi: qo'lda to'lov bo'limidagi
+mahsulot tanlagich brauzerning xom ko'rinishida edi — bo'yi 19 px,
+to'rt burchak, yonidagi maydon esa 37 px va dumaloq. Endi ikkovi bir
+xil, ustma-ust, har biri 44 px va yorliqli (390 px da yonma-yon
+siqilib qolardi).
+
 **Halol chegara:** Payme/Click haqiqiy tizim bilan sinalmagan (shartnoma
 yo'q) — sandbox sinovi shart; jonli Vercel bu konteynerdan ochilmadi,
 shuning uchun deploydan keyin SOZLASH.md dagi tekshirish ro'yxati

@@ -384,6 +384,19 @@ a{color:inherit;text-decoration:none}
 .flike.on{background:var(--audio-s);border-color:var(--audio);color:var(--audio)}
 .flike.on svg{fill:currentColor}
 .fyoz{display:flex;gap:8px;align-items:flex-end;margin:12px 0}
+/* Admin: mahsulot tanlagiç brauzerning xom körinişida edi — 19px balandlik,
+   tört burçak, yonidagi maydon esa 37px va dumaloq. Bir xil qilamiz va
+   tor ekranda ustma-ust qöyamiz: 390px da ikkovi yonma-yon siqilib qolardi. */
+#adgmah{width:100%;font:inherit;font-size:.95rem;padding:10px 12px;
+  border:1px solid var(--line);border-radius:10px;background:var(--sunk);
+  color:var(--ink);min-height:44px;appearance:none;-webkit-appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);
+  background-position:calc(100% - 18px) calc(50% + 1px),calc(100% - 13px) calc(50% + 1px);
+  background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:34px}
+#adgmah:focus{outline:2px solid var(--brand);outline-offset:1px}
+.fyoz.ikkiqator{flex-direction:column;align-items:stretch}
+.fyoz.ikkiqator>input{width:100%}
+.fyoz.ikkiqator>label{text-align:left;font-weight:600;color:var(--ink)}
 .fyoz textarea{
   flex:1;font:inherit;font-size:.95rem;padding:11px 13px;min-height:2.9rem;max-height:9rem;resize:vertical;
   border-radius:var(--r2);border:1px solid var(--line);background:var(--card);color:var(--ink);
@@ -2163,9 +2176,11 @@ main:focus{outline:none}
       h+='<p class="sh">Qölda tölov (naqd / karta)</p>';
       h+='<p class="pz" style="margin-top:-4px">Öquvçi Payme/Click siz tölagan bölsa: u avval saytda '+
          "röyxatdan ötadi, siz şu yerda pochtasi yoki telefonini yozib darslikni oçasiz.</p>";
-      h+='<div class="fyoz" style="margin-bottom:8px">'+
+      h+='<div class="fyoz ikkiqator" style="margin-bottom:8px">'+
+         '<label class="pz" for="adgkim" style="margin:0 0 4px">Öquvçining poçtasi yoki telefoni</label>'+
          '<input type="text" id="adgkim" placeholder="pochta yoki telefon" autocomplete="off" '+
-           'style="flex:1;min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--sunk);color:var(--ink)">'+
+           'style="min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--sunk);color:var(--ink);min-height:44px">'+
+         '<label class="pz" for="adgmah" style="margin:8px 0 4px">Qaysi darslik</label>'+
          '<select id="adgmah">'+(F.narxlar().mahsulotlar||[]).concat(F.narxlar().toplam?[F.narxlar().toplam]:[])
             .map(function(mm){return '<option value="'+esc(mm.id)+'">'+esc(mm.nom||mm.id)+"</option>"}).join("")+
          "</select></div>";
