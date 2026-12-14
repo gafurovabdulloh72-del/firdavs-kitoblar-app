@@ -2034,6 +2034,12 @@ main:focus{outline:none}
         j.ok?aiPufak("ai",aiMatn(j.javob)):aiPufak("ai",esc(j.xato),"xat"));
       b2.scrollTop=b2.scrollHeight;
       var qd=el("aiqold"); if(qd) qd.textContent=aiQoldMatn();
+      /* «Suhbatni tozalaş» ekran çizilganda qöşiladi — birinçi savoldan
+         keyin u yöq edi va odam suhbatni tozalay olmasdi. Qöşib qöyamiz. */
+      var past=document.querySelector(".aipast");
+      if(past && !past.querySelector("[data-aitoz]") && FAI.suhbat().length)
+        past.insertAdjacentHTML("beforeend",
+          '<button class="lnk" type="button" data-aitoz="1">Suhbatni tozalaş</button>');
     });
   }
   function adminAi(){

@@ -290,6 +290,38 @@ kamchilik topilmadi. Ikkita muhim narsa tasdiqlandi: telefonda
 o'zgartirilgan narx SERVER narxiga ta'sir qilmaydi (buyurtma eski
 narxda ochildi), va mehmonga video havolasi berilmaydi.
 
+2026-12-14 (AI ustoz sinovi): uch qatlamda sinaldi.
+
+**Haqiqiy Gemini bilan** (`generativelanguage.googleapis.com` shu
+muhitda ochiq) `api/ai.js` dagi AYNAN O'SHA tizim ko'rsatmasi bilan 8 ta
+savol berildi. Tizim ko'rsatmasi ishlaydi: javoblar faqat o'zbekcha
+lotin alifbosida (rus tilida so'raganda ham), arabcha misollar to'liq
+harakat bilan, 2-6 jumla. Siyosat, dasturlash va fatvo so'rovlari
+«Men faqat arab tili bo'yicha yordam bera olaman» deb rad etildi.
+Xato jumla mehribonlik bilan tuzatildi, sababi tushuntirildi.
+DIQQAT: bu yerda kalit muhit proksisi orqali qo'yildi, ya'ni PROMPT
+sinaldi, ustozning o'z kaliti bilan ulanish emas — u deploydan keyin
+tekshiriladi.
+
+**Serverda** 31 ta chekka holat: kirmagan 401, sotib olmagan 403 va bu
+holda Gemini'ga so'rov umuman yuborilmaydi (pul sarflanmaydi); kunlik
+40 ta chegara, admin chegarasiz, IP bo'yicha tezlik chegarasi; uzun
+xabar 1500 belgiga kesiladi, 40 ta xabardan oxirgi 24 tasi yuboriladi;
+Google'ning 429/500/bo'sh javob/uzilish holatlari o'quvchiga turkum
+bo'lib ko'rsatiladi va HECH BIRIDA kalit sizmaydi; AI_FAOL=0, kalitsiz
+va noto'g'ri GEMINI_MODEL holatlari.
+
+**Brauzerda** 17 + 18 ta tekshiruv: mehmon va video olmagan o'quvchida
+suhbat maydoni yo'q va nega yopiqligi tushuntirilgan; xaridorda suhbat
+ishlaydi, Enter yuboradi, Shift+Enter yangi qator, bo'sh savol
+yuborilmaydi; kunlik chegara, «band» va «sozlanmagan» xatolari alohida
+pufakda ko'rsatiladi; tarmoq uzilsa ham osilib qolmaydi va tugma
+qulflanmaydi.
+
+Bitta kamchilik topildi va tuzatildi: birinchi javobdan keyin
+«Suhbatni tozalaş» tugmasi ekran qayta chizilmaguncha paydo
+bo'lmasdi — ya'ni suhbatni boshlagan odam uni darhol tozalay olmasdi.
+
 Bitta ko'rinish kamchiligi tuzatildi: qo'lda to'lov bo'limidagi
 mahsulot tanlagich brauzerning xom ko'rinishida edi — bo'yi 19 px,
 to'rt burchak, yonidagi maydon esa 37 px va dumaloq. Endi ikkovi bir
