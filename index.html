@@ -630,8 +630,8 @@ a.btn{display:block;text-align:center;box-sizing:border-box;text-decoration:none
 
 /* siyosat matni */
 .pol{font-size:.95rem;line-height:1.65}
-.pol h3{font-size:1rem;margin:22px 0 7px}
-.pol h3:first-child{margin-top:2px}
+.pol h2{font-size:1rem;margin:22px 0 7px}
+.pol h2:first-child{margin-top:2px}
 .pol p{margin:0 0 10px;color:var(--mut)}
 .pol ul{margin:0 0 12px;padding-inline-start:20px;color:var(--mut)}
 .pol li{margin-bottom:5px}
@@ -2243,7 +2243,7 @@ main:focus{outline:none}
         "biladigan odam çeklovni çetlab öta oladi. Haqiqiy töv va himoya uçun server ulanişi kerak.</p>";
 
     var srvX=F.server&&F.server().faol;
-    h += "<h3>Parol qanday saqlanadi</h3>";
+    h += "<h2>Parol qanday saqlanadi</h2>";
     if(srvX)
       h += "<p>Parolingiz hiç qayerda oçiq yozilmaydi. Serverda undan har hisobga alohida " +
         "tasodifiy «tuz» qöşib <b>scrypt</b> usulida iz (hash) olinadi. Saqlanadigani — faqat şu iz. " +
@@ -2256,40 +2256,40 @@ main:focus{outline:none}
     if (!F.xavfsizMi) h += '<p class="warn">Bu sahifa <b>https</b> orqali oçilmagani uçun brauzerning ' +
       "kriptografiya kutubxonasi ulanmadi va zaxira usul işlatilyapti. Saytni https manzilidan oçing.</p>";
 
-    h += "<h3>Parolga qöyilgan talab</h3><ul>" +
+    h += "<h2>Parolga qöyilgan talab</h2><ul>" +
       "<li>Kamida " + S.parolMin + " ta belgi</li>" +
       "<li>Içida kamida bitta harf va bitta raqam</li>" +
       "<li>Bir xil belgidan iborat bölmasin</li>" +
       "<li>Keng tarqalgan parollar qabul qilinmaydi</li></ul>";
 
-    h += "<h3>Kirişni zörlab topişga qarşi</h3>" +
+    h += "<h2>Kirişni zörlab topişga qarşi</h2>" +
       "<p>Ketma-ket " + S.urinishMax + " marta noto’ğri parol kiritilsa, kiriş vaqtinça qulflanadi: " +
       "avval " + S.qulfSoniya[0] + " soniya, keyin " + S.qulfSoniya[1] + " soniya, " +
       Math.round(S.qulfSoniya[2] / 60) + " daqiqa va " + Math.round(S.qulfSoniya[3] / 60) +
       " daqiqa. Parol töğri yoki noto’ğriligi bir xil vaqtda tekşiriladi — javob tezligidan " +
       "hiç narsa bilib bölmaydi.</p>";
 
-    h += "<h3>Sessiya</h3>" +
+    h += "<h2>Sessiya</h2>" +
       "<p>Kirgandan keyin " + S.sessiyaKun + " kunlik sessiya ochiladi. Muddati ötgaç ö‘zi yopiladi va " +
       "qaytadan kiriş söraladi. Parolni almaştirsangiz sessiya yangilanadi.</p>";
 
     if(srvX){
-      h += "<h3>Ma’lumotlaringiz qayerda</h3>" +
+      h += "<h2>Ma’lumotlaringiz qayerda</h2>" +
         "<p>Serverda: hisobingiz (poçta/telefon, ism, parol izi), sotib olingan darsliklar, " +
         "buyurtmalar, video ostidagi izoh va like belgilaringiz. Şu qurilmada: o‘qigan joyingiz, " +
         "xatçöplar, kunlar, saqlangan audiolar — bular serverga yuborilmaydi.</p>";
-      h += "<h3>Töv</h3><ul>" +
+      h += "<h2>Töv</h2><ul>" +
         "<li>Töv Payme yoki Click orqali — tasdiq serverda tekşiriladi</li>" +
         "<li>Karta ma’lumotlari bizning serverga umuman kelmaydi — faqat tölov tizimida qoladi</li>" +
         "<li>Video havolalari serverda turadi va faqat sotib olganlarga beriladi</li></ul>";
       h += '<p>Töliq bayon: <a href="maxfiylik.html" style="color:var(--brand);font-weight:600">maxfiylik siyosati</a>.</p>';
     } else {
-      h += "<h3>Ma’lumotlaringiz qayerda</h3>" +
+      h += "<h2>Ma’lumotlaringiz qayerda</h2>" +
         "<p>Hammasi şu qurilmada: o‘qigan joyingiz, xatçöplar, kunlar, saqlangan audiolar, " +
         "hisob va tarif. Hiç qanday serverga yuborilmaydi — çunki server yöq. Brauzer " +
         "ma’lumotlarini tozalasangiz, bularning hammasi öçadi.</p>";
 
-      h += "<h3>Server ulanganda nima o‘zgaradi</h3><ul>" +
+      h += "<h2>Server ulanganda nima o‘zgaradi</h2><ul>" +
         "<li>Parol izi va hisob serverda saqlanadi, qurilmada emas</li>" +
         "<li>Video darslik havolalari serverda turadi va faqat sotib olganlarga beriladi " +
         "(kitob va audio ataylab bepul-oçiq qoladi)</li>" +
@@ -2342,7 +2342,13 @@ main:focus{outline:none}
       var b = el("royBtn"); b.disabled = true; b.textContent = "Yaratilyapti…";
       F.royxat(qiymat("r-i"), qiymat("r-e"), qiymat("r-p")).then(function (r) {
         b.disabled = false; b.textContent = "Hisob yaratiş";
-        if (r.ok) { location.hash = "#hisob"; return; }
+        if (r.ok) {
+          location.hash = "#hisob";
+          /* hisob yaratilişi bilan tiklaş kodi beriladi — aks holda parolni
+             unutgan odam hisobidan butunlay ayrilardi */
+          setTimeout(function(){ kodKorsat(true); }, 420);
+          return;
+        }
         xabar("e", esc(r.xato));
       });
     });
@@ -3255,6 +3261,14 @@ main:focus{outline:none}
       return x.uz.toLowerCase().indexOf(t) >= 0 || (ts && x.q.indexOf(ts) >= 0);
     });
     h += '<p class="sh" role="status" aria-live="polite">'+chiq.length+" ta şakl</p>";
+    /* böş natijada ekran jim qolmasin — nima qiliş kerakligi aytilsin */
+    if (!chiq.length) return h + '<div class="xerr"><b>Bunday şakl topilmadi</b>'+
+      "<p>Bu röyxatda qoida kitoblaridagi tasrif jadvallari bor — "+
+      "har qanday söz emas. Tarjimasi (masalan <b>Yozilgan</b>) yoki arabça "+
+      'yozilişi (masalan <b lang="ar" dir="rtl">سلم</b>) bilan qidiring. '+
+      "Harakatlarsiz yozsangiz ham topadi.</p>"+
+      '<button class="btn sec" type="button" data-atamatoz="1">Qidiruvni tozalaş</button>'+
+      '<a class="btn sec" href="#qidiruv">Umumiy qidiruv</a></div>';
     h += '<div class="list">';
     chiq.slice(0, 250).forEach(function(x){
       h += '<a class="arow" href="kitob/'+esc(x.s)+'.html'+(x.id?"#"+esc(x.id):"")+'">'+
@@ -3823,13 +3837,21 @@ main:focus{outline:none}
       else FUI.xabar("Ism almaştirildi", "ok");
     });
   }
-  function kodKorsat(){
+  /* jim=true — röyxatdan keyin özi çaqiriladi, xato bölsa bezovta qilmaymiz */
+  function kodKorsat(jim){
     if (!window.FUI) return;
     var r = F.tiklashKodi();
-    if (r.xato) { FUI.xabar(r.xato, "xato"); return; }
+    /* server rejimida natija Promise bölib keladi — kutmasak kod «undefined» çiqardi */
+    if (r && typeof r.then === "function") { r.then(function(x){ kodOyna(x, jim); }); return; }
+    kodOyna(r, jim);
+  }
+  function kodOyna(r, jim){
+    if (!r || r.xato || !r.kod) { if (!jim && r && r.xato) FUI.xabar(r.xato, "xato"); return; }
     FUI.varaq({ sarlavha:"Parolni tiklaş kodi", belgi:"info",
-      html:'<p class="fui-p">Parolni esdan çiqarsangiz — faqat şu kod bilan yangisini '+
-        "qöya olasiz. Serverimiz yöq, şuning uçun pochtaga yuborib bölmaydi.</p>"+
+      html:(jim ? '<p class="fui-p"><b>Hisobingiz tayyor.</b> Endi eng muhim qadam: '+
+                  "quyidagi kodni saqlab qöying.</p>" : "")+
+        '<p class="fui-p">Parolni esdan çiqarsangiz — faqat şu kod bilan yangisini '+
+        "qöya olasiz. Poçtaga yuborib bölmaydi.</p>"+
         '<code class="fui-kod">'+esc(r.kod)+"</code>"+
         '<p class="fui-p">Rasmga oling yoki daftaringizga yozib qöying. Bu oyna '+
         "yopilgandan keyin kod boşqa körinmaydi.</p>"+
@@ -4514,7 +4536,11 @@ main:focus{outline:none}
       if(!tiklash("qol")) location.reload();
       return;
     }
-    if(t.closest("#qx")){ qMatn=""; var q=el("q"); if(q){q.value="";q.focus()} el("qx").className="qx"; qNatija(); }
+    if(t.closest("#qx")){ qMatn=""; var q=el("q"); if(q){q.value="";q.focus()} el("qx").className="qx"; qNatija(); return; }
+    if(t.closest("[data-atamatoz]")){
+      atamaQ=""; chiz();
+      var n3=el("aq"); if(n3) try{ n3.focus(); }catch(x3){}
+    }
   });
 
   /* ================= 28. YANGI IMKONIYATLAR — HODISALAR =================

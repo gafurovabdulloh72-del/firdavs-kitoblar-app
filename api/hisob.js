@@ -126,7 +126,9 @@ module.exports = async function (req, res) {
       const pXato = Y.parolTekshir(b.yangiParol);
       if (pXato) return Y.javob(res, 400, { xato: pXato });
       const f = await Y.foydOl(email);
-      if (!f || !f.kodHash) return Y.javob(res, 400, { xato: "Bu hisob uchun tiklash kodi qo'yilmagan." });
+      if (!f || !f.kodHash) return Y.javob(res, 400, {
+        xato: "Bu hisob uchun tiklash kodi olinmagan — kodsiz parolni almashtirib bo'lmaydi. " +
+              "Parolingizni eslasangiz, kiring va «Hisobingiz» → «Parolni tiklash kodi» dan oling." });
       const k = kodNorm(b.kod);
       if (k.length !== 12) return Y.javob(res, 400, { xato: "Kod 12 belgidan iborat bo'lishi kerak." });
       if (!Y.teng(Y.iz(k, f.kodSalt), f.kodHash)) {

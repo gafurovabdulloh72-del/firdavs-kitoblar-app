@@ -638,6 +638,12 @@
   }
 
   function kodBilanTikla(email, kod, yangiParol) {
+    /* böş forma yuborilganda eng birinçi böş maydon aytilsin —
+       avval parol haqida ogohlantirsa, foydalanuvçi adaşadi */
+    if (!String(email == null ? "" : email).trim())
+      return Promise.resolve({ xato: "Pochta yoki telefon raqamini yozing." });
+    if (!String(kod == null ? "" : kod).trim())
+      return Promise.resolve({ xato: "Tiklaş kodini yozing." });
     if (srvFaol) {
       return api("hisob", { amal: "kodtikla", email: email, kod: kod, yangiParol: yangiParol })
         .then(function (x) {
@@ -650,7 +656,8 @@
     if (pe) return Promise.resolve({ xato: pe });
     var all = hisoblar(), h = all[email];
     if (!h || !h.kodHash) return Promise.resolve({
-      xato: "Bu hisob uçun tiklaş kodi qöyilmagan." });
+      xato: "Bu hisob uçun tiklaş kodi olinmagan — kodsiz parolni almaştirib bölmaydi. "+
+            "Parolingizni eslasangiz, kiring va «Hisobingiz» → «Parolni tiklaş kodi» dan oling." });
     var k = kodNorm(kod);
     if (k.length !== 12) return Promise.resolve({ xato: "Kod 12 belgidan iborat böliş kerak." });
     return hash(k, h.kodSalt, SIYOSAT.pbkdf2demo).then(function (hh) {
