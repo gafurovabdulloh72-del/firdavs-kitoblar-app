@@ -92,6 +92,72 @@
   function hisoblar() { return obj(jget(K.hisoblar, {})); }
 
   /* ============================================================
+     2b. SERVER KO'PRIGI (api/hisob.js, api/tolov.js)
+
+     Server (Upstash ombori) sozlangan bölsa hisob, tarif va töv
+     SERVERDA yaşaydi — telefon faqat sessiya tokenini va hisobning
+     nusxasini (firdavs:men) saqlaydi. Server sozlanmagan bölsa
+     (GitHub Pages nusxasi, lokal oçiş) ESKI demo yöl işlayveradi —
+     hiç narsa buzilmaydi.
+     ============================================================ */
+  var KS = { srv: "firdavs:srv", men: "firdavs:men", adm: "firdavs:admro" };
+  var srvFaol = (function () { var s = jget(KS.srv, null); return s ? !!s.faol : null; })();
+
+  function men() { return jget(KS.men, null); }
+  function menYoz(m) { if (m) jset(KS.men, m); else del(KS.men); }
+  function srvSessiya() {
+    var s = jget(K.sessiya, null);
+    if (!s || !s.srv || !s.token || !s.exp || Date.now() > s.exp) return null;
+    return s;
+  }
+  function tok() { var s = srvSessiya(); return s ? s.token : null; }
+
+  function api(yol, tana) {
+    var h = { "Content-Type": "application/json" };
+    var t = tok(); if (t) h.Authorization = "Bearer " + t;
+    return fetch("api/" + yol, { method: "POST", cache: "no-store", headers: h,
+      body: JSON.stringify(tana || {}) })
+      .then(function (r) { return r.json().then(function (j) { return { st: r.status, j: j }; }); });
+  }
+  function tarmoqYoq() {
+    return { xato: navigator.onLine === false
+      ? "Internet yöq — hisob işlari uçun tarmoq kerak."
+      : "Server bilan boğlanib bölmadi. Birozdan söng urinib köring." };
+  }
+
+  /* serverdan öz hisobimizni yangilab oliş (GET /api/hisob) */
+  function menYangila() {
+    var h = {}; var t = tok(); if (t) h.Authorization = "Bearer " + t;
+    return fetch("api/hisob", { cache: "no-store", headers: h })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok) return null;
+        srvFaol = !!j.faol;
+        jset(KS.srv, { faol: srvFaol, at: Date.now() });
+        if (srvFaol) {
+          if (t && !j.men) { del(K.sessiya); menYoz(null); }   /* sessiya serverda tuşgan */
+          else if (j.men) menYoz(j.men);
+        }
+        emit();
+        return j;
+      })
+      .catch(function () { return null; });   /* oflayn: keş bilan işlayveramiz */
+  }
+
+  function srvKirishJavob(x) {
+    if (x.j && x.j.ok && x.j.token) {
+      jset(K.sessiya, { email: x.j.men.email, token: x.j.token, exp: x.j.exp, srv: true });
+      menYoz(x.j.men);
+      emit();
+      return { ok: true };
+    }
+    var j = x.j || {};
+    if (j.kod === "qulf") return { xato: "qulf", soniya: j.soniya || 30 };
+    if (j.kod === "notogri") return { xato: "notogri", qoldi: j.qoldi || 0, qulf: j.qulf || 0 };
+    return { xato: j.xato || "Server xatosi." };
+  }
+
+  /* ============================================================
      3. PAROL — PBKDF2-SHA256, har hisobga alohida tuz (salt).
      Parol hiç qayerda oçiq saqlanmaydi.
      ============================================================ */
@@ -234,6 +300,18 @@
     jset(K.sessiya, { email: email, token: tok, exp: Date.now() + SIYOSAT.sessiyaKun * 864e5 });
   }
   function foydalanuvchi() {
+    /* server sessiyasi — hisob nusxasi firdavs:men dan */
+    var ss = srvSessiya();
+    if (ss) {
+      var m = men(); if (!m) return null;
+      return {
+        email: ss.email, korinish: telMi(ss.email) ? telKorinish(ss.email) : ss.email,
+        tel: telMi(ss.email), ism: m.ism, rol: m.rol || "oquvchi",
+        sotib: m.sotib || {}, yaratildi: m.yaratildi || null,
+        sessiyaTugaydi: ss.exp, zaif: false, server: true
+      };
+    }
+    if (srvFaol) return null;   /* server rejimida lokal demo hisob ISHLATILMAYDI */
     var s = sessiya(); if (!s) return null;
     var h = hisoblar()[s.email]; if (!h) { del(K.sessiya); return null; }
     return {
@@ -245,8 +323,12 @@
   }
   function kirgan() { return !!foydalanuvchi(); }
 
-  /* ---- SERVER: haqiqiy variantda bu POST /api/kirish bölishi kerak ---- */
+  /* SERVER REJIMI: parol telefonda emas, serverda tekshiriladi */
   function kirish(email, parol) {
+    if (srvFaol) {
+      return api("hisob", { amal: "kirish", email: email, parol: parol })
+        .then(srvKirishJavob).catch(tarmoqYoq);
+    }
     email = kalit(email);
     var q = qulf(email);
     if (q) return Promise.resolve({ xato: "qulf", soniya: q });
@@ -264,8 +346,11 @@
     });
   }
 
-  /* ---- SERVER: POST /api/royxat ---- */
   function royxat(ism, email, parol) {
+    if (srvFaol) {
+      return api("hisob", { amal: "royxat", ism: ism, email: email, parol: parol })
+        .then(srvKirishJavob).catch(tarmoqYoq);
+    }
     if (!C) return Promise.resolve({ xato: "Hisob yaratiş uçun sayt <b>https</b> orqali oçiliş kerak. " +
       "Hozirgi ulanişda parolni xavfsiz saqlab bölmaydi." });
     var e = emailTekshir(email); if (e) return Promise.resolve({ xato: e });
@@ -292,6 +377,18 @@
   }
 
   function parolAlmash(eski, yangi) {
+    if (srvFaol) {
+      if (!srvSessiya()) return Promise.resolve({ xato: "Avval kiring." });
+      return api("hisob", { amal: "parol", eski: eski, yangi: yangi }).then(function (x) {
+        if (x.j && x.j.ok) {
+          var s = srvSessiya();
+          jset(K.sessiya, { email: s.email, token: x.j.token, exp: x.j.exp, srv: true });
+          emit();
+          return { ok: true };
+        }
+        return { xato: (x.j && x.j.xato) || "Server xatosi." };
+      }).catch(tarmoqYoq);
+    }
     var u = foydalanuvchi(); if (!u) return Promise.resolve({ xato: "Avval kiring." });
     var pe = parolTekshir(yangi); if (pe) return Promise.resolve({ xato: pe });
     var all = hisoblar(), h = all[u.email];
@@ -310,9 +407,18 @@
     });
   }
 
-  function chiqish() { del(K.sessiya); emit(); }
+  function chiqish() {
+    if (srvFaol && srvSessiya()) { try { api("hisob", { amal: "chiqish" }); } catch (e) {} }
+    del(K.sessiya); menYoz(null); emit();
+  }
 
   function ochir() {
+    if (srvFaol) {
+      if (!srvSessiya()) return;
+      api("hisob", { amal: "ochir" }).catch(function () {});
+      del(K.sessiya); menYoz(null); emit();
+      return;
+    }
     var u = foydalanuvchi(); if (!u) return;
     var all = hisoblar(); delete all[u.email]; jset(K.hisoblar, all);
     del(K.sessiya); emit();
@@ -326,6 +432,7 @@
      ============================================================ */
   function sotibOlganlar() {
     var u = foydalanuvchi(); if (!u) return [];
+    if (u.server) return Object.keys(u.sotib || {});
     var h = hisoblar()[u.email];
     return (h && h.sotib) ? Object.keys(h.sotib) : [];
   }
@@ -346,8 +453,16 @@
   function imkon(nom) { return nom === "video" ? false : !!BEPUL[nom]; }
   function sabab() { return null; }
 
-  /* ---- SERVER: haqiqatda töv tizimi (Payme/Click) tasdig'i keladi ---- */
+  /* SERVER REJIMI: buyurtma serverda yaratiladi, mahsulotni hisobga faqat
+     to'lov webhooki (Payme/Click) yoki admin yozadi — telefon hal qilmaydi. */
   function sotibOl(id) {
+    if (srvFaol) {
+      if (!srvSessiya()) return Promise.resolve({ xato: "Avval hisobga kiring." });
+      return api("tolov", { amal: "buyurtma", mahsulot: id }).then(function (x) {
+        if (x.j && x.j.ok) return x.j;    /* {ok, buyurtma, narx, nom, tolov:{payme,click,qolda}} */
+        return { xato: (x.j && x.j.xato) || "Server xatosi." };
+      }).catch(tarmoqYoq);
+    }
     var u = foydalanuvchi(); if (!u) return { xato: "Avval hisobga kiring." };
     var m = mahsulot(id); if (!m) return { xato: "Bunday mahsulot yöq." };
     if (m.holat !== "tayyor") return { xato: "Bu darsliklar hali tayyor emas." };
@@ -366,6 +481,7 @@
      ============================================================ */
   function adminmi() {
     var u = foydalanuvchi(); if (!u) return false;
+    if (u.server) return u.rol === "admin";
     var h = hisoblar()[u.email];
     return !!(h && h.rol === "admin");
   }
@@ -412,7 +528,37 @@
       return true;
     }).catch(function () { return false; });
   }
-  var tayyorP = Promise.all([ekilsin(), narxYukla()]);
+  var tayyorP = Promise.all([ekilsin(), narxYukla(), menYangila()]);
+
+  /* ============================================================
+     7b. SERVER REJIMI UÇUN QÖŞIMÇA YUZA
+     ============================================================ */
+  /* to'lagandan keyin "tekşiriş" tugmasi şuni çaqiradi */
+  function tolovTekshir(buyurtmaId) {
+    if (!srvFaol || !srvSessiya()) return Promise.resolve({ xato: "Server rejimi emas." });
+    return api("tolov", { amal: "holat", buyurtma: buyurtmaId }).then(function (x) {
+      if (x.j && x.j.ok) { if (x.j.men) menYoz(x.j.men); emit(); return x.j; }
+      return { xato: (x.j && x.j.xato) || "Server xatosi." };
+    }).catch(tarmoqYoq);
+  }
+  /* admin: qölda beriş/oliş (naqd yoki karta o'tkazmasi bilan tölaganlarga) */
+  function adminBergin(email, mahsulotId, olib) {
+    return api("tolov", { amal: olib ? "olib" : "bergin", email: email, mahsulot: mahsulotId })
+      .then(function (x) { return x.j && x.j.ok ? x.j : { xato: (x.j && x.j.xato) || "Server xatosi." }; })
+      .catch(tarmoqYoq);
+  }
+  function buyurtmalar() {
+    return api("tolov", { amal: "buyurtmalar" })
+      .then(function (x) { return x.j && x.j.ok ? x.j.buyurtmalar : []; })
+      .catch(function () { return []; });
+  }
+  /* admin hisoblar röyxatini serverdan yangilash (keşga) */
+  function royxatYangila() {
+    return api("hisob", { amal: "royxatlar" }).then(function (x) {
+      if (x.j && x.j.ok) { jset(KS.adm, x.j.foydalanuvchilar); emit(); return x.j.foydalanuvchilar; }
+      return null;
+    }).catch(function () { return null; });
+  }
 
   /* ============================================================
      8. KITOB SAHIFASI
@@ -430,6 +576,16 @@
     ism = String(ism || "").trim();
     if (ism.length < 2) return { xato: "Ismingizni yozing." };
     if (ism.length > 80) return { xato: "Ism juda uzun." };
+    if (u.server) {
+      /* darhol keşda, fonda serverda — ekran kutmasin */
+      var m = men(); if (m) { m.ism = ism; menYoz(m); }
+      api("hisob", { amal: "ism", ism: ism }).then(function (x) {
+        if (x.j && x.j.ok && x.j.men) menYoz(x.j.men);
+        emit();
+      }).catch(function () {});
+      emit();
+      return { ok: true };
+    }
     var all = hisoblar(), h = all[u.email];
     if (!h) return { xato: "Hisob topilmadi." };
     h.ism = ism; all[u.email] = h;
@@ -450,8 +606,19 @@
   }
   function kodNorm(k) { return String(k || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
 
+  /* SERVER REJIMI: kod serverda yasaladi — natija Promise bölib keladi,
+     UI ikkala şaklni ham tuşunadi (then bormi — kutadi). */
   function tiklashKodi() {
     var u = foydalanuvchi(); if (!u) return { xato: "Avval kiring." };
+    if (u.server) {
+      return api("hisob", { amal: "tiklashkod" }).then(function (x) {
+        if (x.j && x.j.ok) {
+          var m = men(); if (m) { m.kodBor = true; menYoz(m); }
+          return { ok: true, kod: x.j.kod };
+        }
+        return { xato: (x.j && x.j.xato) || "Server xatosi." };
+      }).catch(tarmoqYoq);
+    }
     if (!C) return { xato: "Bu uçun sayt https orqali oçiliş kerak." };
     var kod = kodYasa(), salt = b64(rnd(16));
     var all = hisoblar(), h = all[u.email];
@@ -467,6 +634,13 @@
   }
 
   function kodBilanTikla(email, kod, yangiParol) {
+    if (srvFaol) {
+      return api("hisob", { amal: "kodtikla", email: email, kod: kod, yangiParol: yangiParol })
+        .then(function (x) {
+          if (x.j && x.j.ok) { del(K.sessiya); menYoz(null); emit(); return { ok: true }; }
+          return { xato: (x.j && x.j.xato) || "Server xatosi." };
+        }).catch(tarmoqYoq);
+    }
     email = kalit(email);
     var pe = parolTekshir(yangiParol);
     if (pe) return Promise.resolve({ xato: pe });
@@ -497,6 +671,7 @@
   }
   function kodBormi() {
     var u = foydalanuvchi(); if (!u) return false;
+    if (u.server) { var m = men(); return !!(m && m.kodBor); }
     var h = hisoblar()[u.email];
     return !!(h && h.kodHash);
   }
@@ -523,6 +698,7 @@
     /* admin statistikasi uçun — parol izi berilmaydi */
     hisoblar: function () {
       if (!adminmi()) return null;
+      if (srvFaol) return obj(jget(KS.adm, {}));   /* serverdagi röyxat keşi (royxatYangila to'ldiradi) */
       var a = hisoblar(), o = {};
       Object.keys(a).forEach(function (e) {
         o[e] = { ism: a[e].ism, rol: a[e].rol || "oquvchi", sotib: a[e].sotib || {},
@@ -530,6 +706,11 @@
       });
       return o;
     },
+    /* server rejimi yuzasi */
+    server: function () { return { faol: srvFaol === true, nomalum: srvFaol === null }; },
+    token: tok, yangila: menYangila,
+    tolovTekshir: tolovTekshir, adminBergin: adminBergin,
+    buyurtmalar: buyurtmalar, royxatYangila: royxatYangila,
     /* eski çaqiruvlar — hamma dars bepul */
     darsOchiq: darsOchiq, kitobOchiq: kitobOchiq, imkon: imkon, sabab: sabab,
     xavfsizMi: !!C,

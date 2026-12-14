@@ -1,6 +1,6 @@
 # Firdavs kitoblari — ish rejasi
 
-Oxirgi yangilanish: 2026-12-06
+Oxirgi yangilanish: 2026-12-14
 
 ---
 
@@ -13,14 +13,15 @@ Oxirgi yangilanish: 2026-12-06
 | Audio kitob ichida, uzluksiz tinglash | tayyor |
 | Oflayn ishlash (PWA, service worker) | tayyor |
 | Yangi dizayn — ilova yuzi va uchala kitob | tayyor |
-| Hisob, kirish, video sotuvi | **demo** (serversiz) |
+| Hisob, kirish, video sotuvi | **server yozildi** — Vercel'da sozlash qoldi (SOZLASH.md) |
 | Daftarda yoziladigan maydonchalar | tayyor |
 | Video bo'limi, pleyer, admin paneli | tayyor |
 | Sozlamalar, o'sish, xatcho'p, so'z kartochkalari, o'zini sinash | tayyor |
 | Oflayn markazi, zaxira olish va tiklash | tayyor |
 | Videoning o'zi (suratga olish) | yo'q |
-| Play Market / App Store | yo'q |
-| To'lov (Payme / Click) | yo'q |
+| Video ostida izoh va like, mp4 pleyerda tezlik/sifat/PiP | tayyor (server kerak) |
+| Play Market / App Store | yo'q — yo'riqnoma va `?dokon=1` rejimi tayyor (DOKON.md) |
+| To'lov (Payme / Click) | webhook kodi + avtotest tayyor; shartnoma va jonli sinov yo'q |
 
 ---
 
@@ -197,31 +198,37 @@ videosiz/pullik yo'llari, suhbat, kontekst, lug'at yuborilishi,
 tarix, admin bo'limi, cheklovlar) + server funksiyasining o'zi
 (holat, bo'sh xabar, tezlik chegarasi, kalitsiz rejim) + t50 48/48.
 
-## 1. Eng muhimi: server kerak
+## 1. Server — 2026-12-14 da yozildi
 
-Hozirgi pullik tarif **ko'rinishdagi cheklov**. Sayt statik — hamma
-tekshiruv brauzerda bajariladi. Kompyuterni biladigan odam
-`kitob/madina-2.html` manzilini to'g'ridan-to'g'ri yozib ocha oladi.
+Uch shartning hammasi bajarildi (ombor: Upstash Redis, kod: `api/`):
 
-Pul olishdan **oldin** quyidagilar bo'lishi shart:
+1. **Hisob serverda** — `api/hisob.js`: parol izi scrypt bilan serverda,
+   sessiya Bearer token (30 kun), kirish qulfi serverda (localStorage
+   tozalash bilan aylanib o'tib bo'lmaydi), parol tiklash kodi bir
+   martalik. Telefon faqat token va hisob nusxasini saqlaydi.
+2. **Sotiladigan narsa himoyada.** Biznes qarori: kitob va audio —
+   ataylab bepul va ochiq; sotiladigani faqat VIDEO. Video havolalari
+   endi omborda (`api/video.js`) va faqat sotib olganga/adminga
+   qaytadi; bepul namuna hammaga. `video.json` dagi eski ochiq
+   havolalar faqat serversiz nusxada ishlaydi.
+3. **To'lov tasdig'i serverda** — `api/payme.js` va `api/click.js`
+   webhook'lari mahsulotni o'zi ochadi; `api/tolov.js` buyurtma yaratadi,
+   admin «qo'lda to'lov»ni tasdiqlashi ham mumkin. Narx HAR DOIM
+   serverdagi `narx.json` dan olinadi, mijoz yuborgani ishlatilmaydi.
 
-1. **Hisob serverda.** Parol va tarif serverda saqlanadi, telefonda emas.
-2. **Kitob va audio himoyalangan manzilda.** Hozirgidek ochiq papkada
-   emas. Har so'rovga qisqa muddatli token (masalan 10 daqiqalik).
-3. **To'lov tasdig'i serverda tekshiriladi.** Payme/Click webhook
-   yuboradi, server tarifni ochadi. Telefon hech narsa hal qilmaydi.
+Qo'shimcha: AI ustoz endi serverda tekshiradi (`api/ai.js` — kirgan va
+video olgan odamga, kuniga 40 ta); video ostida izoh va like; mp4
+pleyerda tezlik (0.5–2×), sifat tanlash (`480=url 720=url`), ±10 s, PiP.
 
-`app/hisob.js` shu o'tishga tayyorlab yozilgan — ichida `SERVER:`
-izohi qo'yilgan joylar bor, o'shalar API chaqiruviga almashadi.
-Qolgan kod (ekranlar, qulflar, tarif jadvali) o'zgarmaydi.
+59 ta avtotest: `node tools/test/server.test.js`.
 
-**Taxminiy vaqt:** 2–3 hafta (backend + to'lov + sinov).
+**Halol chegara:** Payme/Click haqiqiy tizim bilan sinalmagan (shartnoma
+yo'q) — sandbox sinovi shart; jonli Vercel bu konteynerdan ochilmadi,
+shuning uchun deploydan keyin SOZLASH.md dagi tekshirish ro'yxati
+yurgiziladi. Sozlash: **SOZLASH.md**, do'konlar: **DOKON.md**.
 
-**Nima tanlash kerak:**
-- Server: eng arzoni — Supabase yoki Firebase (o'z serveringizni
-  boshqarish shart emas). Yoki oddiy VPS + Node.
-- To'lov: O'zbekistonda Payme va Click. Ikkalasi ham shartnoma talab
-  qiladi, yuridik shaxs yoki YTT kerak.
+To'lov shartnomasi: O'zbekistonda Payme va Click, ikkalasiga yuridik
+shaxs yoki YTT kerak — bu qog'oz ishi, kod emas.
 
 ---
 

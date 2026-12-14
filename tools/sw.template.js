@@ -191,6 +191,7 @@ async function audio(req) {
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (url.origin !== location.origin || e.request.method !== "GET") return;
+  if (url.pathname.startsWith("/api/")) return; // server so'rovlari HECH QACHON keshlanmaydi (hisob, to'lov, video)
   if (e.request.cache === "no-store") return;   // version.json kabi «doim jonli» so'rovlar keshlanmaydi
   if (/\/audio\/.+\.mp3$/.test(url.pathname)) { e.respondWith(audio(e.request)); return; }
   // ma'lumot ro'yxatlari: avval tarmoq — yangi kitob/narx/video darrov ko'rinsin, oflaynda kesh

@@ -13,7 +13,8 @@ telefon ilovasi (PWA: «Bosh ekranga qo‘shish» bilan o‘rnatiladi, internets
 | `fonts/` | Amiri, Literata, Scheherazade New (woff2, Google Fonts’dan ko‘chirilgan) + `fonts.css`. |
 | `icons/` | Ilova ikonkasi (svg + png). |
 | `audio/` | Ustoz o‘qigan normativ audiolari: `audio/<id>/N.mp3` (artifactdagi yo‘l bilan bir xil; kitobda `../audio/`) va `index.json` (build.js yasaydi: dars, mavzu, normativ vaqti, davomiyligi). Hozir `m1` = Madina 1 (62 ta, 32 MB), `m2` = Madina 2 (81 ta, 51 MB). |
-| `tools/` | `build.js` — qurish; `sw.template.js` — oflayn xizmatchi shabloni. |
+| `tools/` | `build.js` — qurish; `sw.template.js` — oflayn xizmatchi shabloni; `test/server.test.js` — server avtotestlari (`node tools/test/server.test.js`). |
+| `api/` | Vercel server funksiyalari: `hisob` (hisob/sessiya), `tolov` (buyurtma, admin tasdig‘i), `payme`/`click` (to‘lov webhook), `video` (himoyalangan havolalar, izoh, like), `ai` (AI ustoz). Ombor — Upstash Redis. Sozlash: **SOZLASH.md**; do‘konlarga chiqarish: **DOKON.md**; maxfiylik: `maxfiylik.html`. Server sozlanmagan bo‘lsa sayt eski (demo) rejimda ishlayveradi. |
 | `index.html` | Kutubxona — **ikki bosqichli**: 1) «Davom etish» kartasi + 4 bo‘lim (Madina kitobi · Qoida — sharh · O‘quvchi daftari · Kitob audiolari); 2) bo‘lim bosilganda jildlar ro‘yxati (`#madina`, `#qoida`, `#daftar`, `#audio` — brauzer «ortga» tugmasi ishlaydi). Har kitobda muqova, arabcha nomi, o‘qilgan bo‘limlar va audio soni; «Kitob audiolari» dagi jild `normativ.html?kitob=<slug>` ga olib boradi. `normativ.html` — «Normativlar»: audiolar dars-ba-dars ro‘yxatda (▶, ±5 s, ketma-ket, ✓ tinglandi). `manifest.webmanifest`, `sw.js`, `version.json` — PWA qismi. |
 
 ## Yangilash tartibi (har kitob uchun)

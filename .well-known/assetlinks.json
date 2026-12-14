@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "uz.firdavs.kitoblar",
+      "sha256_cert_fingerprints": [
+        "HALI_IMZO_KALITI_YOQ_BUBBLEWRAP_BERGAN_SHA256_SHU_YERGA_QOYILADI"
+      ]
+    }
+  }
+]

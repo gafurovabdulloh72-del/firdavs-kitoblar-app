@@ -66,9 +66,13 @@
     var tana = { xabarlar: s.slice(-12).map(function (x) { return { rol: x.rol, matn: x.matn }; }) };
     if (ctx && ctx.dars) tana.dars = ctx.dars;
     if (ctx && ctx.sozlar) tana.sozlar = ctx.sozlar;
+    /* server rejimida token ham boradi — "pullikmi" endi SERVERDA tekshiriladi */
+    var sarlavha = { "Content-Type": "application/json" };
+    var f0 = F(), t0 = f0 && f0.token && f0.token();
+    if (t0) sarlavha.Authorization = "Bearer " + t0;
     return fetch("api/ai", {
       method: "POST", cache: "no-store",
-      headers: { "Content-Type": "application/json" },
+      headers: sarlavha,
       body: JSON.stringify(tana)
     }).then(function (r) {
       return r.json().then(function (j) { return { st: r.status, j: j }; });

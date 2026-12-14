@@ -1,15 +1,16 @@
 /* Firdavs kitoblari — oflayn xizmatchi. tools/build.js hosil qiladi, qo'lda tahrirlanmaydi. */
-const VERSION = "a58f22b1ad";
-const BUILT = "2026-12-08T15:45:52.022Z";
+const VERSION = "570b3266ba";
+const BUILT = "2026-12-14T09:56:26.267Z";
 const CACHE = "firdavs-" + VERSION;
 const FILES = [
- ["./","50d8963a4753"],
- ["./index.html","50d8963a4753"],
+ ["./","fbffab2a9116"],
+ ["./index.html","fbffab2a9116"],
  ["./manifest.webmanifest","c3f8b1b7ba0c"],
  ["./normativ.html","c2221ee3069f"],
- ["./app/ai.js","961e2e17d309"],
+ ["./maxfiylik.html","d1f9a2ea7760"],
+ ["./app/ai.js","1aace9f7d771"],
  ["./app/books.json","e6c4e6da6fd9"],
- ["./app/hisob.js","534353a56242"],
+ ["./app/hisob.js","20207f70315a"],
  ["./app/kitob.css","7972dc0403d2"],
  ["./app/mundarija.json","d5d24e0cc531"],
  ["./app/narx.json","abbe5f34b74b"],
@@ -50,9 +51,9 @@ const FILES = [
 /* KEYIN — kitob sahifalari va Literata: ishga tushgandan keyin fonda yuklanadi.
    Shunda birinchi ochilish 3,8 MB emas, ~0,8 MB kutadi (sekin 3G: 81 s → ~15 s). */
 const KEYIN = [
- ["./app/atama.json","a12a51d4ec62"],
- ["./app/lugat.json","df1fb8ad32e3"],
- ["./app/savol.json","2f480f2c37de"],
+ ["./app/atama.json","ecff5796451c"],
+ ["./app/lugat.json","169cae84d04e"],
+ ["./app/savol.json","39491434ec1d"],
  ["./fonts/amiri-J7aRnpd8CGxBHpUgtLMA7w.woff2","b53ce82485a1"],
  ["./fonts/amiri-J7aRnpd8CGxBHpUrtLMA7w.woff2","2dfffa914688"],
  ["./fonts/amiri-J7aRnpd8CGxBHpUutLM.woff2","40bf01157d3e"],
@@ -283,6 +284,7 @@ async function audio(req) {
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (url.origin !== location.origin || e.request.method !== "GET") return;
+  if (url.pathname.startsWith("/api/")) return; // server so'rovlari HECH QACHON keshlanmaydi (hisob, to'lov, video)
   if (e.request.cache === "no-store") return;   // version.json kabi «doim jonli» so'rovlar keshlanmaydi
   if (/\/audio\/.+\.mp3$/.test(url.pathname)) { e.respondWith(audio(e.request)); return; }
   // ma'lumot ro'yxatlari: avval tarmoq — yangi kitob/narx/video darrov ko'rinsin, oflaynda kesh

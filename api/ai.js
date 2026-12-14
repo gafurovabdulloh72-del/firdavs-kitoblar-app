@@ -18,10 +18,15 @@
 
 "use strict";
 
+const Y = require("./_lib/yordam");
+const kv = Y.kv;
+
 const MODELLAR = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.5-pro"];
 
 /* IP bo'yicha tezlik chegarasi — issiq lambda ichida, kafolatsiz, lekin
-   ommaviy suiiste'molni arzonlashtiradi: daqiqasiga 10, kuniga 400 so'rov. */
+   ommaviy suiiste'molni arzonlashtiradi: daqiqasiga 10, kuniga 400 so'rov.
+   KV (Upstash) sozlangan bo'lsa bu zaxira bo'lib qoladi — asosiy chegara
+   Redis'da, server qayta ko'tarilganda ham NOLLANMAYDI. */
 const DAQIQA = new Map(), KUN = new Map();
 function chegara(ip) {
   const endi = Date.now();
@@ -72,6 +77,25 @@ module.exports = async function (req, res) {
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "nomalum";
   if (!chegara(ip))
     return res.status(429).json({ xato: "Juda tez-tez so'rov. Bir daqiqadan so'ng urinib ko'ring.", kod: "tezlik" });
+
+  /* HISOB SERVERI FAOL BO'LSA — "pullikmi" endi SERVERDA tekshiriladi
+     (REJA.md dagi "mijoz tomonidagi tekshiruv" chegarasi shu bilan yopildi):
+     token yo'q yoki pullik emas — AI ochilmaydi, DevTools ham yordam bermaydi.
+     Kunlik hisob ham Redis'da: localStorage tozalash foyda bermaydi. */
+  if (kv.faol()) {
+    try {
+      const kim = await Y.kimSorayapti(req);
+      if (!kim) return res.status(401).json({ xato: "AI ustoz uchun hisobga kiring.", kod: "kirish" });
+      if (!kim.admin && !Y.pullikmi(kim.f))
+        return res.status(403).json({ xato: "AI ustoz video darslik olgan o'quvchilarga ochiladi.", kod: "tarif" });
+      if (!kim.admin && !(await kv.chegara("cx:ai:" + kim.email, 40, 86400)))
+        return res.status(429).json({ xato: "Bugungi 40 ta savol tugadi — ertaga yana davom etasiz.", kod: "kunlik" });
+      if (!(await kv.chegara("cx:aip:" + ip, 10, 60)))
+        return res.status(429).json({ xato: "Juda tez-tez so'rov. Bir daqiqadan so'ng urinib ko'ring.", kod: "tezlik" });
+    } catch (e) {
+      return res.status(503).json({ xato: "Server ombori javob bermayapti.", kod: "ombor" });
+    }
+  }
 
   const b = req.body && typeof req.body === "object" ? req.body : {};
   const xabarlar = Array.isArray(b.xabarlar) ? b.xabarlar.slice(-24) : [];

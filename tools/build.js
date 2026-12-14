@@ -196,7 +196,7 @@ console.log("app/oflayn.json  " + Object.entries(oflayn).map(([s, o]) => s + " "
 // 6. Service worker: o'rnatishda keshlanadigan fayllar (audio .mp3 dan tashqari hammasi) + versiya
 /* "./index.html" ham kerak: kitob sahifalaridagi "../index.html#…" havolalari
    oflaynda ishlashi uchun — "./" ga mos kelmaydi. */
-const list = ["./", "./index.html", "./manifest.webmanifest", "./normativ.html"];
+const list = ["./", "./index.html", "./manifest.webmanifest", "./normativ.html", "./maxfiylik.html"];
 const walk = (dir, pre) => {
   if (!fs.existsSync(dir)) return;
   for (const f of fs.readdirSync(dir)) {

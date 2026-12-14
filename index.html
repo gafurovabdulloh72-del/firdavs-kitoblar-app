@@ -363,6 +363,41 @@ a{color:inherit;text-decoration:none}
 .vizoh{margin:-8px 0 14px;padding:0 2px;font-size:.92rem;color:var(--mut);line-height:1.6}
 .vact{display:flex;gap:9px;flex-wrap:wrap}
 .vact .btn{flex:1;min-width:9rem;margin:0;text-align:center}
+/* mp4 pleyer paneli: tezlik, sifat, ±10s, PiP (1.0 server to'lqini) */
+.vbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:9px}
+.vbar button,.vbar select{
+  font:inherit;font-size:.86rem;font-weight:600;padding:9px 13px;cursor:pointer;
+  border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+}
+.vbar select{appearance:none;-webkit-appearance:none;padding-right:15px}
+.vbar button:active{transform:scale(.97)}
+/* like va izohlar */
+.fik{margin-top:22px}
+.fik .fh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.fik .fh b{font-size:1rem}
+.flike{
+  display:inline-flex;align-items:center;gap:7px;font:inherit;font-size:.9rem;font-weight:700;
+  padding:9px 16px;border-radius:999px;border:1px solid var(--line);cursor:pointer;
+  background:var(--card);color:var(--ink);
+}
+.flike svg{width:1.05rem;height:1.05rem;fill:none;stroke:currentColor;stroke-width:2}
+.flike.on{background:var(--audio-s);border-color:var(--audio);color:var(--audio)}
+.flike.on svg{fill:currentColor}
+.fyoz{display:flex;gap:8px;align-items:flex-end;margin:12px 0}
+.fyoz textarea{
+  flex:1;font:inherit;font-size:.95rem;padding:11px 13px;min-height:2.9rem;max-height:9rem;resize:vertical;
+  border-radius:var(--r2);border:1px solid var(--line);background:var(--card);color:var(--ink);
+}
+.fyoz .btn{width:auto;padding:12px 18px;font-size:.92rem}
+.fitem{padding:11px 2px;border-bottom:1px solid var(--line)}
+.fitem .fk{display:flex;gap:8px;align-items:baseline;margin-bottom:3px}
+.fitem .fk b{font-size:.9rem}
+.fitem .fk span{font-size:.78rem;color:var(--mut)}
+.fitem .fk button{
+  margin-left:auto;font:inherit;font-size:.78rem;color:var(--mut);background:none;border:0;
+  cursor:pointer;text-decoration:underline;padding:2px 4px;
+}
+.fitem p{margin:0;font-size:.95rem;line-height:1.6;white-space:pre-wrap;word-break:break-word}
 .vfr.hol .vnam{margin-top:2px;font-size:.86rem;font-weight:600;color:var(--audio);text-decoration:underline}
 .jump a{
   flex:1;padding:11px 6px;border-radius:999px;text-align:center;
@@ -677,7 +712,7 @@ main:focus{outline:none}
 .vrow.oft .vn,.vrow.oft .vt{color:var(--mut)}
 .vrow.oft .vi{opacity:.55}
 
-/* ---- 26.4 eng kiçik matnlarni köтариş (0.8rem = pastki çegara) ---- */
+/* ---- 26.4 eng kiçik matnlarni kötariş (0.8rem = pastki çegara) ---- */
 .tabs button{font-size:.8rem}
 .dars .dx .m i{font-size:.8rem}
 
@@ -1340,6 +1375,15 @@ main:focus{outline:none}
   var books=[], mund={}, audioN={}, DARS=null;
   var vKitob=null, vDars=null;   /* video: qaysi kitob / qaysi dars oçiq */
   var sinovDars=null;            /* özini sinaş: {juz,n} */
+  /* Döqon (Play/App Store) qobiği rejimi: start_url ga ?dokon=1 qöşiladi.
+     Apple 3.1.1 va Google qoidasi: raqamli kontentni ilova içida taşqi töv
+     bilan sotib bölmaydi — şu rejimda sotiş tugmalari va narxlar yaşiriladi,
+     xarid saytda qilinadi, hisob orqali oçiladi («reader» yöli). */
+  var DOKON=false;
+  try{
+    if(/[?&]dokon=1/.test(location.search)) localStorage.setItem("firdavs:dokon","1");
+    DOKON=localStorage.getItem("firdavs:dokon")==="1";
+  }catch(e){}
   /* kitob muqovasi — rasm topilmasa arabça raqam qoladi */
   function muqova(b){
     return '<span class="mq"><img src="icons/muqova/'+esc(b.slug)+'.webp" alt="" loading="lazy" '+
@@ -1366,7 +1410,9 @@ main:focus{outline:none}
 
   /* butun kutubxonaning darslari — bitta uzluksiz ro'yxat */
   function darslar(){
-    if(DARS) return DARS;
+    /* böş natija keşlanmaydi: server javobi mundarijadan OLDIN kelsa,
+       onChange → chiz() şu yerga böş mund bilan kirib qolişi mumkin */
+    if(DARS&&DARS.length) return DARS;
     var out=[];
     [1,2,3,4].forEach(function(j){
       var bor={}, tartib=[];
@@ -1524,7 +1570,19 @@ main:focus{outline:none}
      fayldagi nusxa yangiroq bölsa, fayl ustun keladi. */
   var VKEY="firdavs:videolar", VKOR="firdavs:kor", VPOS="firdavs:vpos";
   var VID={versiya:0,darslar:{}};
-  function vidYukla(){
+  /* SERVER REJIMI: röyxat /api/video dan keladi — pullik darsning MANBASI
+     (youtube kodi / mp4 havolasi) faqat sotib olganga qaytadi, mehmonga
+     esa {bor:true} belgisigina. Server yöq bölsa eski video.json yöli. */
+  function vidServer(){
+    var h={}; var t=F.token&&F.token(); if(t) h.Authorization="Bearer "+t;
+    return fetch("api/video",{cache:"no-store",headers:h})
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if(!j||!j.ok||!j.faol) throw new Error("server yoq");
+        VID={versiya:Date.now(),darslar:objOnly(j.darslar),server:true};
+      });
+  }
+  function vidFayl(){
     var mah=jget(VKEY,null);
     return fetch("app/video.json",{cache:"no-cache"})
       .then(function(r){ if(!r.ok) throw new Error("video.json "+r.status); return r.json(); })
@@ -1534,8 +1592,18 @@ main:focus{outline:none}
         VID.darslar=objOnly(VID.darslar);
       }).catch(function(){ if(mah&&mah.darslar){ VID=mah; VID.darslar=objOnly(mah.darslar); } });
   }
+  function vidYukla(){
+    var srv=F.server&&F.server();
+    if(srv&&srv.faol) return vidServer().catch(vidFayl);
+    if(srv&&srv.nomalum) return F.tayyor(function(){
+      var s2=F.server&&F.server();
+      return (s2&&s2.faol)?vidServer().catch(vidFayl):vidFayl();
+    });
+    return vidFayl();
+  }
   function vid(juz,n){ return (VID.darslar||{})[juz+"-"+n]||null; }
-  function vidBor(v){ return !!(v&&v.turi&&v.id); }
+  /* bor: serverdan "video mavjud, lekin manbasi sizga berilmadi" belgisi */
+  function vidBor(v){ return !!(v&&((v.turi&&v.id)||v.bor)); }
   /* bu kitobning (bosqiçning) video darslari — darslar tartibida */
   function vidRoyxat(bosq){
     return darslar().filter(function(d){ return d.bosq===bosq; });
@@ -1579,6 +1647,16 @@ main:focus{outline:none}
   function manbaOqi(x){
     x=String(x||"").trim();
     if(!x) return {turi:"",id:""};
+    /* köp sifatli mp4: "480=https://… 720=https://…" (böşliq yoki yangi qator) */
+    if(/^\d{3,4}=/.test(x)){
+      var sifat={}, eng=0;
+      x.split(/\s+/).forEach(function(p){
+        var mm=/^(\d{3,4})=(https:\/\/\S+)$/.exec(p); if(!mm) return;
+        sifat[mm[1]]=mm[2]; if(+mm[1]>eng) eng=+mm[1];
+      });
+      if(eng) return {turi:"mp4",id:sifat[String(eng)],sifat:sifat};
+      return {turi:"",id:""};
+    }
     var m=/(?:youtube\.com\/(?:watch\?v=|embed\/|live\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/.exec(x);
     if(m) return {turi:"youtube",id:m[1]};
     m=/vimeo\.com\/(?:video\/)?(\d{6,})/.exec(x);
@@ -1596,6 +1674,10 @@ main:focus{outline:none}
     if(!vidBor(v)) return "";
     if(v.turi==="youtube") return "https://youtu.be/"+v.id;
     if(v.turi==="vimeo") return "https://vimeo.com/"+v.id;
+    if(v.sifat){ /* köp sifatli mp4 — admin maydonida yana tahrir qilsa böladigan körinişda */
+      return Object.keys(v.sifat).sort(function(a,b){return a-b})
+        .map(function(k){return k+"="+v.sifat[k]}).join(" ");
+    }
     return v.id;
   }
   function sana(iso) {
@@ -1684,6 +1766,8 @@ main:focus{outline:none}
     h += '<button class="lnk" data-yol="royxat" type="button">Hisobim yöq — yaratiş</button>';
     h += '<button class="lnk" data-kodtikla="1" type="button" style="margin-top:0">'+
          "Parolni esdan çiqardingizmi?</button>";
+    /* server rejimida demo hisoblar işlamaydi — çalğitmaslik uçun körsatmaymiz */
+    if(F.server&&F.server().faol) return h;
     h += '<p class="sh">Sinab köriş uçun</p>';
     var dl = (F.DEMO || []).map(function (d) {
       var nom = d.rol === "admin" ? "Administrator"
@@ -1740,6 +1824,27 @@ main:focus{outline:none}
   }
 
   /* ---------- 8. VIDEO DARSLIKLAR (sotuv) ---------- */
+  /* SERVER REJIMI: buyurtmadan keyingi tölov oynasi.
+     Havolalar serverdan keladi (narx ham serverda tekshirilgan).
+     Payme/Click ulanmagan bölsa — qölda tölov yöli ochiq aytiladi. */
+  function tolovOyna(res){
+    var hx='<p style="margin:0 0 10px">'+esc(res.nom||"Video darslik")+" — <b>"+esc(som(res.narx))+"</b></p>";
+    if(res.tolov.payme||res.tolov.click){
+      hx+='<p class="pz" style="margin:0 0 12px">Tölov xavfsiz: karta malumotlari faqat tölov tizimining öz sahifasida yoziladi.</p>';
+      if(res.tolov.payme)
+        hx+='<a class="btn" style="margin-bottom:9px" href="'+esc(res.tolov.payme)+'" target="_blank" rel="noopener">Payme orqali töliş</a>';
+      if(res.tolov.click)
+        hx+='<a class="btn'+(res.tolov.payme?" sec":"")+'" style="margin-bottom:9px" href="'+esc(res.tolov.click)+'" target="_blank" rel="noopener">Click orqali töliş</a>';
+      hx+='<button class="btn sec" type="button" data-tolovtekshir="'+esc(res.buyurtma)+'">Tölaganimni tekşiriş</button>';
+      hx+='<p class="pz" style="margin:10px 0 0">Tölagach şu tugmani bosing — darslik özi oçiladi. Buyurtma raqami: '+esc(res.buyurtma)+"</p>";
+    }else{
+      hx+='<p style="margin:0 0 10px">Onlayn tölov (Payme/Click) hali ulanmagan. Ustoz bilan boğlanib tölang — '+
+          "hisobingizga (<b>"+esc((F.foydalanuvchi()||{}).korinish||"")+"</b>) darslik qölda oçib beriladi.</p>"+
+          '<p class="pz" style="margin:0">Buyurtma raqami: '+esc(res.buyurtma)+" — tölovda şuni ayting.</p>";
+    }
+    FUI.varaq({sarlavha:"Sotib oliş", html:hx, tugmalar:[{nom:"Yopiş", uslub:"ikki", qiymat:null}]});
+  }
+
   function renderTarif(){
     var u=F.foydalanuvchi(), n=F.narxlar(), h="";
     h+='<button class="back" type="button" data-yol="video">'+ic.orqa+"Video</button>";
@@ -1754,11 +1859,13 @@ main:focus{outline:none}
       if(!m) return "";
       var bor=F.olinganmi(m.id), tay=m.holat==="tayyor";
       var x='<div class="plan'+(bor?" on":"")+'">';
-      if(katta&&!bor) x+='<span class="rib">Eng foydali</span>';
+      if(katta&&!bor&&!DOKON) x+='<span class="rib">Eng foydali</span>';
       x+='<div class="ph"><b>'+esc(m.nom)+"</b><span class=\"pr\">"+
-         (m.eski?'<s>'+esc(som(m.eski))+"</s> ":"")+esc(som(m.narx))+"</span></div>";
+         (DOKON?"":(m.eski?'<s>'+esc(som(m.eski))+"</s> ":"")+esc(som(m.narx)))+"</span></div>";
       if(m.izoh) x+='<p class="pi">'+esc(m.izoh)+"</p>";
       if(bor) x+='<button class="btn sec" type="button" disabled>✓ Sizda bor</button>';
+      else if(DOKON) x+=(u?'<p class="pz" style="margin:0">Hisobingizga ulanmagan</p>'
+                          :'<button class="btn" data-yol="kirish" type="button">Hisobga kiriş</button>');
       else if(!tay) x+='<button class="btn sec" type="button" disabled>Tayyorlanmoqda</button>';
       else if(!u) x+='<button class="btn" data-yol="kirish" type="button">Kiriş va sotib oliş</button>';
       else x+='<button class="btn" data-sotib="'+esc(m.id)+'" type="button">Sotib oliş</button>';
@@ -1766,8 +1873,13 @@ main:focus{outline:none}
     }
     (n.mahsulotlar||[]).forEach(function(m){ h+=kart(m,false); });
     if(n.toplam) h+='<p class="sh">Yoki birdaniga</p>'+kart(n.toplam,true);
-    h+='<p class="pz">Hozir töv tizimi ulanmagan — tugma demo tariqasida darslikni oçadi. '+
-       "Sotib olingan darslik muddatsiz qoladi, oylik töv yöq. "+
+    var srv=F.server&&F.server();
+    h+='<p class="pz">'+(DOKON
+        ? "Bu ilovada xarid qilinmaydi. Video darslik hisobingizda bölsa, kirganingizda özi oçiladi."
+        : srv&&srv.faol
+        ? "Tölov Payme yoki Click orqali — tölov tasdiği serverda tekşiriladi va darslik özi oçiladi."
+        : "Hozir töv tizimi ulanmagan — tugma demo tariqasida darslikni oçadi.")+
+       " Sotib olingan darslik muddatsiz qoladi, oylik töv yöq. "+
        'Her kitobda bitta <b>bepul namuna dars</b> bor — <a href="#video">Video</a> bölimidan körib körişingiz mumkin.</p>';
     return h;
   }
@@ -1996,7 +2108,9 @@ main:focus{outline:none}
     h+='<p class="sh">Video darsliklar · nusxa '+(V.versiya||0)+"</p>";
     h+='<p class="pz" style="margin-top:-4px">Her darsga havola qöying: YouTube '+
        "(<b>youtu.be/XXXX</b> yoki <b>youtube.com/watch?v=XXXX</b>), Vimeo havolasi yoki "+
-       "<b>.mp4</b> manzili. Böş qoldirilsa — «tez kunda». «N» tugmasi darsni bepul namuna qiladi.</p>";
+       "<b>.mp4</b> manzili. Yuklangan video bir neça sifatda bölsa: "+
+       "<b>480=https://… 720=https://…</b> deb böşliq bilan yozing — pleyerda sifat tanlagiçi çiqadi. "+
+       "Böş qoldirilsa — «tez kunda». «N» tugmasi darsni bepul namuna qiladi.</p>";
     h+='<div class="adr" style="margin-bottom:10px">'+BOSQ.map(function(B){
          return '<button type="button" class="adb'+(adVKitob===B.n?" on":"")+
                 '" data-avkitob="'+B.n+'">'+esc(B.nom)+"</button>";
@@ -2019,18 +2133,44 @@ main:focus{outline:none}
     });
     h+="</div>";
     h+='<p class="pz">'+esc(BOSQ[adVKitob-1].nom)+": "+VL.length+" dars, "+toldi+" tasida video bor.</p>";
-    h+='<button class="btn" data-avsaqla="1" type="button">Videolarni şu qurilmada joriy qiliş</button>';
+    var srvOn=F.server&&F.server().faol;
+    if(srvOn)
+      h+='<button class="btn" data-avserver="1" type="button">Serverga joriy qiliş — hammaga körinadi</button>';
+    h+='<button class="btn'+(srvOn?" sec":"")+'" data-avsaqla="1" type="button"'+
+       (srvOn?' style="margin-top:9px"':"")+'>Videolarni şu qurilmada joriy qiliş</button>';
     h+='<button class="btn sec" data-avyukla="1" type="button" style="margin-top:9px">'+
        "video.json qilib yuklab oliş</button>";
     h+='<button class="btn dan" data-avtikla="1" type="button" style="margin-top:9px">'+
        "Fayldagi asl röyxatga qaytiş</button>";
+    if(srvOn)
+      h+='<p class="pz">Server ulangan: havolalar omborda turadi va faqat sotib olganlarga beriladi. '+
+         "«Şu qurilmada» tugmasi faqat sinab köriş uçun.</p>";
 
     h += adminBepul();
 
-    h+='<p class="sh">Hisoblar (şu qurilmada)</p>';
+    if(srvOn){
+      /* --- server: qölda tölovni tasdiqlash --- */
+      h+='<p class="sh">Qölda tölov (naqd / karta)</p>';
+      h+='<p class="pz" style="margin-top:-4px">Öquvçi Payme/Click siz tölagan bölsa: u avval saytda '+
+         "röyxatdan ötadi, siz şu yerda pochtasi yoki telefonini yozib darslikni oçasiz.</p>";
+      h+='<div class="fyoz" style="margin-bottom:8px">'+
+         '<input type="text" id="adgkim" placeholder="pochta yoki telefon" autocomplete="off" '+
+           'style="flex:1;min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--sunk);color:var(--ink)">'+
+         '<select id="adgmah">'+(F.narxlar().mahsulotlar||[]).concat(F.narxlar().toplam?[F.narxlar().toplam]:[])
+            .map(function(mm){return '<option value="'+esc(mm.id)+'">'+esc(mm.nom||mm.id)+"</option>"}).join("")+
+         "</select></div>";
+      h+='<div class="adr"><button class="btn" type="button" data-adbergin="1">Darslikni oçiş</button>'+
+         '<button class="btn dan" type="button" data-adolib="1">Qaytarib oliş</button></div>';
+      h+='<div class="adr" style="margin-top:9px">'+
+         '<button class="btn sec" type="button" data-adbuyur="1">Söngi buyurtmalar</button>'+
+         '<button class="btn sec" type="button" data-adservyang="1">Hisoblarni serverdan yangilaş</button></div>';
+      h+='<div id="adbuyur"></div>';
+    }
+
+    h+='<p class="sh">Hisoblar ('+(srvOn?"serverda":"şu qurilmada")+')</p>';
     /* F.hisoblar() — faqat admin uçun, parol tuzi va hashi qaytmaydi */
     var hh=[]; try{ var hx=F.hisoblar&&F.hisoblar(); if(hx) hh=Object.keys(hx).map(function(k){return [k,hx[k]]}); }catch(e){}
-    if(!hh.length) h+='<p class="pz">Hisob röyxati oçilmadi.</p>';
+    if(!hh.length) h+='<p class="pz">'+(srvOn?"Röyxat böş — «Hisoblarni serverdan yangilaş» tugmasini bosing.":"Hisob röyxati oçilmadi.")+"</p>";
     h+='<div class="adt">'+hh.map(function(x){
       var k=x[0], v=x[1], ol=Object.keys(v.sotib||{});
       return '<div class="adti"><span class="a">'+esc(v.ism||"—")+'</span>'+
@@ -2062,7 +2202,8 @@ main:focus{outline:none}
     if(!adminVideo.darslar) adminVideo.darslar={};
     var v=adminVideo.darslar[key]||(adminVideo.darslar[key]={bosq:+key.split("-")[0]<=2?+key.split("-")[0]:3,
                                                              nom:"",turi:"",id:"",vaqt:0,bepul:false});
-    if(maydon==="manba"){ var r=manbaOqi(qiymat); v.turi=r.turi; v.id=r.id; }
+    if(maydon==="manba"){ var r=manbaOqi(qiymat); v.turi=r.turi; v.id=r.id;
+      if(r.sifat) v.sifat=r.sifat; else delete v.sifat; }
     else if(maydon==="vaqt"){ v.vaqt=Math.round((parseInt(String(qiymat).replace(/\D/g,""),10)||0)*60); }
     else v.nom=qiymat;
   }
@@ -2084,9 +2225,14 @@ main:focus{outline:none}
     var h = '<button class="back" type="button" data-yol="hisob">' + ic.orqa + "Hisob</button>";
     h += '<div class="dh"><div class="r"><h1>Maxfiylik va xavfsizlik</h1></div></div>';
     h += '<div class="pol">';
-    h += '<p class="warn"><b>Ochiq aytamiz:</b> hozir sayt serversiz işlaydi. Hisob, parol va ' +
-      "tarif — hammasi şu telefonning özida saqlanadi. Bu <b>demo</b>: brauzer sozlamalarini " +
-      "biladigan odam çeklovni çetlab öta oladi. Haqiqiy töv va himoya uçun server ulanişi kerak.</p>";
+    if(F.server&&F.server().faol)
+      h += '<p class="warn"><b>Server ulangan:</b> hisob, parol izi va sotib olingan darsliklar '+
+        "serverda saqlanadi. Parol serverga bir marta yuboriladi va u yerda faqat izi (scrypt) qoladi. "+
+        "Telefonda faqat sessiya kaliti va hisobingizning nusxasi turadi.</p>";
+    else
+      h += '<p class="warn"><b>Ochiq aytamiz:</b> hozir sayt serversiz işlaydi. Hisob, parol va ' +
+        "tarif — hammasi şu telefonning özida saqlanadi. Bu <b>demo</b>: brauzer sozlamalarini " +
+        "biladigan odam çeklovni çetlab öta oladi. Haqiqiy töv va himoya uçun server ulanişi kerak.</p>";
 
     h += "<h3>Parol qanday saqlanadi</h3>";
     h += "<p>Parolingiz hiç qayerda oçiq yozilmaydi. Undan PBKDF2-SHA256 usulida, " +
@@ -2328,7 +2474,7 @@ main:focus{outline:none}
          (tay?tay+" tasi tayyor":"hali suratga olinmagan")+"</span>"+
          (kor?'<span class="vp"><span style="width:'+pct+'%"></span></span>'+
               '<span class="s">'+kor+"/"+L.length+" körildi</span>":"")+
-         '<span class="vb">'+(bor?"✓ Sizda bor":m&&m.holat==="tayyor"?som(m.narx):"Tayyorlanmoqda")+"</span>"+
+         '<span class="vb">'+(bor?"✓ Sizda bor":DOKON?"Hisob orqali":m&&m.holat==="tayyor"?som(m.narx):"Tayyorlanmoqda")+"</span>"+
          "</span>"+CHEV+"</a>";
     });
     h+='<p class="pz">Bitta namuna dars her kitobda bepul — sotib olmasdan körib körişingiz mumkin.</p>';
@@ -2350,6 +2496,45 @@ main:focus{outline:none}
       if(isFinite(p.duration)&&p.duration>0&&c/p.duration>=0.9&&!korildimi(j,n)){ korBelgi(j,n,1); korYangila(j,n); }
     });
     p.addEventListener("ended",function(){ if(!korildimi(j,n)){ korBelgi(j,n,1); korYangila(j,n); } });
+
+    /* --- boşqaruv paneli (.vbar) --- */
+    var bQay=el("vqay"), bOld=el("vold"), sTez=el("vtez"), sSif=el("vsif"), bPip=el("vpip");
+    if(bQay) bQay.addEventListener("click",function(){ p.currentTime=Math.max(0,(p.currentTime||0)-10); });
+    if(bOld) bOld.addEventListener("click",function(){
+      var d=isFinite(p.duration)?p.duration:1e9;
+      p.currentTime=Math.min(d,(p.currentTime||0)+10);
+    });
+    if(sTez){
+      var tz=+get("firdavs:vtez")||1;
+      if(tz!==1){ p.playbackRate=tz; sTez.value=String(tz); }
+      sTez.addEventListener("change",function(){
+        var r=+sTez.value||1; p.playbackRate=r;
+        try{localStorage.setItem("firdavs:vtez",String(r))}catch(e){}
+      });
+    }
+    if(sSif){
+      sSif.addEventListener("change",function(){
+        var v=vid(j,n); if(!v||!v.sifat) return;
+        var u=String(v.sifat[sSif.value]||""); if(!/^https:\/\//.test(u)) return;
+        /* joy, tezlik va ijro holatini saqlab manbani almaştiramiz */
+        var joy=p.currentTime||0, tez=p.playbackRate||1, oynar=!p.paused&&!p.ended;
+        try{localStorage.setItem("firdavs:vsifat",sSif.value)}catch(e){}
+        p.src=u;
+        p.addEventListener("loadedmetadata",function(){
+          if(isFinite(p.duration)&&joy<p.duration) p.currentTime=joy;
+          p.playbackRate=tez;
+          if(oynar) p.play().catch(function(){});
+        },{once:true});
+        p.load();
+      });
+    }
+    if(bPip&&document.pictureInPictureEnabled&&p.requestPictureInPicture){
+      bPip.hidden=false;
+      bPip.addEventListener("click",function(){
+        if(document.pictureInPictureElement) document.exitPictureInPicture().catch(function(){});
+        else p.requestPictureInPicture().catch(function(){});
+      });
+    }
   }
   /* "Körildi" belgisini qayta çizmasdan yangilaymiz — o'ynayotgan video to'xtamasin */
   function korYangila(juz,n){
@@ -2363,6 +2548,65 @@ main:focus{outline:none}
     if(r) r.classList.toggle("kor",k);
   }
 
+  /* ---- Like va izohlar (YouTube'dagi kabi) — faqat server rejimida ---- */
+  var LIKE_SVG='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">'+
+    '<path d="M2 21h3V9H2v12zm21-11c0-1.1-.9-2-2-2h-6.3l1-4.6-2.1-1.4L8 9v12h11c.8 0 1.5-.5 1.8-1.2l2.1-7A2 2 0 0 0 23 10z"/></svg>';
+  function vFikr(juz,n){
+    var box=el("vfik"); if(!box) return;
+    var srv=F.server?F.server():{faol:false};
+    if(!srv.faol){ box.innerHTML=""; return; }
+    var dars=juz+"-"+n;
+    box.innerHTML='<p class="pz">Izohlar yuklanmoqda…</p>';
+    var hd={}; var t=F.token&&F.token(); if(t) hd.Authorization="Bearer "+t;
+    fetch("api/video?dars="+dars,{cache:"no-store",headers:hd})
+      .then(function(r){return r.json()})
+      .then(function(j){
+        if(!vDars||vDars.juz!==juz||vDars.n!==n) return; /* ekran almaşgan */
+        var b=el("vfik"); if(!b) return;
+        b.innerHTML=(j&&j.ok&&j.faol)?fikHtml(dars,j):"";
+      })
+      .catch(function(){ var b=el("vfik"); if(b) b.innerHTML=""; });
+  }
+  function fikSana(at){
+    var d=new Date(at); if(isNaN(+d)) return "";
+    function z(x){return (x<10?"0":"")+x}
+    return z(d.getDate())+"."+z(d.getMonth()+1)+"."+d.getFullYear();
+  }
+  function fikHtml(dars,j){
+    var u=F.foydalanuvchi(), adm=F.adminmi&&F.adminmi();
+    var h='<div class="fh"><button type="button" class="flike'+(j.like&&j.like.men?" on":"")+
+          '" data-vlike="'+dars+'" aria-label="Yoqdi">'+LIKE_SVG+
+          "<span>"+((j.like&&j.like.soni)||0)+"</span></button>"+
+          "<b>Izohlar ("+j.izohlar.length+")</b></div>";
+    if(u&&j.ochiq)
+      h+='<div class="fyoz"><textarea id="fmatn" rows="2" maxlength="500" '+
+         'placeholder="Izoh yozing…"></textarea>'+
+         '<button class="btn" type="button" data-izohyoz="'+dars+'">Yuboriş</button></div>';
+    else if(!u)
+      h+='<p class="pz">Like bosiş va izoh qoldiriş uçun <a href="#kirish">hisobga kiring</a>.</p>';
+    else if(!j.ochiq)
+      h+='<p class="pz">Izoh qoldiriş bu videoni köra oladiganlar uçun oçiq.</p>';
+    if(!j.izohlar.length) h+='<p class="pz">Hali izoh yöq — birinçi bölib fikringizni yozing.</p>';
+    j.izohlar.forEach(function(i){
+      h+='<div class="fitem"><span class="fk"><b>'+esc(i.ism||"Öquvçi")+"</b>"+
+         (i.email?" <span>"+esc(i.email)+"</span>":"")+
+         "<span>"+fikSana(i.at)+"</span>"+
+         ((i.men||adm)?'<button type="button" data-izohochir="'+dars+'" data-izid="'+
+            esc(String(i.id||""))+'">Öçiriş</button>':"")+
+         "</span><p>"+esc(i.matn)+"</p></div>";
+    });
+    return h;
+  }
+  /* izoh/like POST — Bearer bilan */
+  function fikPost(tana){
+    var hd={"Content-Type":"application/json"};
+    var t=F.token&&F.token(); if(t) hd.Authorization="Bearer "+t;
+    return fetch("api/video",{method:"POST",cache:"no-store",headers:hd,
+      body:JSON.stringify(tana)}).then(function(r){
+        return r.json().then(function(j){ j=j||{}; j._kod=r.status; return j; });
+      });
+  }
+
   function renderVideoKitob(bq){
     var B=BOSQ[bq-1]; if(!B) return '<p class="bosh">Bunday kitob yöq.</p>';
     var L=vidRoyxat(bq), bor=F.videoOchiq(bq), m=F.mahsulot("video-"+bq), kor=korSoni(bq);
@@ -2371,7 +2615,7 @@ main:focus{outline:none}
       '<span class="s">'+L.length+" dars"+(kor?" · "+kor+" tasi körildi":"")+
       (bor?" · sizda bor":"")+"</span></div>";
     h+='<div id="xab"></div>';
-    if(!bor&&m){
+    if(!bor&&m&&!DOKON){
       h+='<div class="vsot"><div><b>'+esc(m.nom)+"</b><span>"+
          (m.holat==="tayyor"?esc(m.izoh||""):"Tayyorlanmoqda — tayyor bölgaç oçiladi")+"</span></div>"+
          (m.holat==="tayyor"
@@ -2413,8 +2657,29 @@ main:focus{outline:none}
         'sandbox="allow-scripts allow-same-origin allow-presentation allow-popups" '+
         'allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
     if(v.turi!=="mp4" || !/^https?:\/\//i.test(String(v.id))) return "";
-    return '<div class="vfr"><video id="vply" controls playsinline preload="metadata" '+
-      'src="'+esc(v.id)+'"></video></div>';
+    /* mp4 — özimizning pleyer: YouTube'dagidek tezlik, sifat (bir neça
+       manba bölsa), ±10 soniya va PiP paneli (YouTube/Vimeo'da bu
+       boşqaruvlar pleyerning öz içida bor). */
+    var sifat=v.sifat&&typeof v.sifat==="object"?v.sifat:null;
+    var url=String(v.id), tanl=get("firdavs:vsifat")||"";
+    if(sifat&&tanl&&/^https:\/\//.test(String(sifat[tanl]||""))) url=String(sifat[tanl]);
+    var x='<div class="vfr"><video id="vply" controls playsinline preload="metadata" '+
+      'src="'+esc(url)+'"></video></div>';
+    x+='<div class="vbar" role="group" aria-label="Pleyer boşqaruvi">'+
+       '<button type="button" id="vqay" title="10 soniya orqaga">−10 s</button>'+
+       '<button type="button" id="vold" title="10 soniya oldinga">+10 s</button>'+
+       '<select id="vtez" aria-label="Ijro tezligi">'+
+         ["0.5","0.75","1","1.25","1.5","1.75","2"].map(function(s){
+           return '<option value="'+s+'"'+(s==="1"?" selected":"")+'>'+s+"×</option>";
+         }).join("")+"</select>";
+    if(sifat){
+      var sk=Object.keys(sifat).sort(function(a,b){return b-a});
+      x+='<select id="vsif" aria-label="Sifat">'+sk.map(function(s){
+           return '<option value="'+esc(s)+'"'+(String(s)===tanl?" selected":"")+'>'+esc(s)+"p</option>";
+         }).join("")+"</select>";
+    }
+    x+='<button type="button" id="vpip" hidden title="Kiçik oynada köriş">Kiçik oyna</button></div>';
+    return x;
   }
 
   function renderKor(juz,n){
@@ -2435,7 +2700,9 @@ main:focus{outline:none}
       h+='<div class="vfr hol qulf"><span class="bi">'+ic2.qulf+"</span>"+
          "<b>Bu video darslik sotib olinmagan</b><span>"+esc(BOSQ[bq-1].nom)+
          " videolari bir marta tölanadi va muddatsiz qoladi.</span>"+
-         (m&&m.holat==="tayyor"
+         (DOKON
+            ? '<span class="pz">Sotib olinganlarga hisob orqali oçiladi.</span>'
+            : m&&m.holat==="tayyor"
             ? '<button class="btn" type="button" data-yol="tarif">'+som(m.narx)+" · Sotib oliş</button>"
             : '<button class="btn sec" type="button" disabled>Tayyorlanmoqda</button>')+
          (function(){
@@ -2459,6 +2726,9 @@ main:focus{outline:none}
       h+='<button class="btn '+(k?"sec":"")+'" type="button" data-kordi="'+juz+"-"+n+'">'+
          (k?"✓ Körilgan — belgini oliş":"Körildi deb belgilaş")+"</button>";
     h+='<a class="btn sec" href="#dars-'+juz+"-"+n+'">Darsga ötiş</a></div>';
+
+    /* Like va izohlar — server rejimida vFikr() töldiradi */
+    h+='<div class="fik" id="vfik"></div>';
 
     var L=vidRoyxat(bq), idx=-1;
     for(var i=0;i<L.length;i++) if(L[i].juz===juz&&L[i].n===n) idx=i;
@@ -3896,7 +4166,7 @@ main:focus{outline:none}
     } else if(tab==="darslar"){
       m.innerHTML=ogoh()+renderDarslar(); s.textContent="Hammasi 88 ta dars";
     } else if(tab==="video"){
-      if(vDars){ m.innerHTML=renderKor(vDars.juz,vDars.n); s.textContent=vDars.n+"-dars · video"; vPlyr(); }
+      if(vDars){ m.innerHTML=renderKor(vDars.juz,vDars.n); s.textContent=vDars.n+"-dars · video"; vPlyr(); vFikr(vDars.juz,vDars.n); }
       else if(vKitob){ m.innerHTML=renderVideoKitob(vKitob);
                        s.textContent=(BOSQ[vKitob-1]||{}).nom+" videolari"; }
       else { m.innerHTML=renderVideoHub(); s.textContent="Ustoz bilan video dars"; }
@@ -3959,12 +4229,78 @@ main:focus{outline:none}
     if(st){
       if(!F.kirgan()){ location.hash="#kirish"; return; }
       var sid=st.getAttribute("data-sotib"), r=F.sotibOl(sid);
+      if(r&&typeof r.then==="function"){
+        /* SERVER REJIMI: buyurtma yaratildi — tölov oynasi */
+        st.disabled=true;
+        r.then(function(res){
+          st.disabled=false;
+          if(res.ok&&res.tolov) tolovOyna(res);
+          else if(res.xato) xabar("e",esc(res.xato));
+        });
+        return;
+      }
       if(r.ok){
         var mb=/^video-(\d+)$/.exec(sid);
         if(mb){ location.hash="#video-"+mb[1]; return; }
         chiz(); xabar("o","<b>"+esc(r.nom)+"</b> oçildi (demo). Bu darslik sizda muddatsiz qoladi.");
       }
       else xabar("e",esc(r.xato));
+      return;
+    }
+    var tt=t.closest("[data-tolovtekshir]");
+    if(tt){
+      tt.disabled=true; tt.textContent="Tekşirilmoqda…";
+      F.tolovTekshir(tt.getAttribute("data-tolovtekshir")).then(function(res){
+        tt.disabled=false; tt.textContent="Tölaganimni tekşiriş";
+        if(res.holat==="tolandi"){
+          FUI.yop();
+          chiz(); xabar("o","Tölov qabul qilindi — darslik oçildi. Yoqimli tahsil!");
+        }else if(res.xato) xabar("e",esc(res.xato));
+        else FUI.xabar("Tölov hali kelmadi. Tölagan bölsangiz 1-2 daqiqadan söng yana tekşiring.","info");
+      });
+      return;
+    }
+    /* --- video: like --- */
+    var lk=t.closest("[data-vlike]");
+    if(lk){
+      if(!F.foydalanuvchi()){ location.hash="#kirish"; return; }
+      lk.disabled=true;
+      fikPost({amal:"like",dars:lk.getAttribute("data-vlike")}).then(function(j){
+        lk.disabled=false;
+        if(!j.ok){ if(j.xato) FUI.xabar(j.xato,"xato"); return; }
+        lk.classList.toggle("on",!!j.men);
+        var sp=lk.querySelector("span"); if(sp) sp.textContent=String(j.soni||0);
+      }).catch(function(){ lk.disabled=false; });
+      return;
+    }
+    /* --- video: izoh yoziş --- */
+    var iy=t.closest("[data-izohyoz]");
+    if(iy){
+      var ta=el("fmatn"), matn=ta?ta.value.trim():"";
+      if(matn.length<2){ FUI.xabar("Izoh juda qisqa.","info"); return; }
+      iy.disabled=true; iy.textContent="Yuborilmoqda…";
+      fikPost({amal:"izoh",dars:iy.getAttribute("data-izohyoz"),matn:matn}).then(function(j){
+        iy.disabled=false; iy.textContent="Yuboriş";
+        if(!j.ok){ FUI.xabar(j.xato||"Yuborilmadi.","xato"); return; }
+        if(ta) ta.value="";
+        if(vDars) vFikr(vDars.juz,vDars.n);
+      }).catch(function(){
+        iy.disabled=false; iy.textContent="Yuboriş";
+        FUI.xabar("Tarmoq yöq — keyinroq urinib köring.","xato");
+      });
+      return;
+    }
+    /* --- video: izoh öçiriş --- */
+    var io=t.closest("[data-izohochir]");
+    if(io){
+      FUI.tasdiq({sarlavha:"Izoh öçirilsinmi?",ha:"Öçiriş",xavf:true}).then(function(ha){
+        if(!ha) return;
+        fikPost({amal:"izohochir",dars:io.getAttribute("data-izohochir"),
+                 id:io.getAttribute("data-izid")}).then(function(j){
+          if(!j.ok){ FUI.xabar(j.xato||"Öçirilmadi.","xato"); return; }
+          if(vDars) vFikr(vDars.juz,vDars.n);
+        });
+      });
       return;
     }
     /* --- admin paneli --- */
@@ -4026,6 +4362,71 @@ main:focus{outline:none}
         try{ localStorage.removeItem(VKEY); }catch(e3){}
         adminVideo=null;
         vidYukla().then(function(){ chiz(); FUI.xabar("Asl video röyxati tiklandi","ok"); });
+      });
+      return;
+    }
+    /* --- admin: videolarni SERVERGA joriy qiliş --- */
+    var avs=t.closest("[data-avserver]");
+    if(avs){
+      FUI.tasdiq({sarlavha:"Videolar serverga yozilsinmi?",
+        matn:"Röyxat omborga yoziladi va hamma öquvçiga şu röyxat beriladi. "+
+             "Havolalar faqat sotib olganlarga oçiladi.",
+        ha:"Joriy qiliş"}).then(function(ha){
+        if(!ha) return;
+        avs.disabled=true; avs.textContent="Yozilmoqda…";
+        fikPost({amal:"saqla",darslar:(adminVideo&&adminVideo.darslar)||{}}).then(function(j){
+          avs.disabled=false; avs.textContent="Serverga joriy qiliş — hammaga körinadi";
+          if(!j.ok){ FUI.xabar(j.xato||"Yozilmadi.","xato"); return; }
+          FUI.xabar(j.soni+" ta dars serverga yozildi","ok");
+          vidYukla().then(function(){ chiz(); });
+        }).catch(function(){
+          avs.disabled=false; avs.textContent="Serverga joriy qiliş — hammaga körinadi";
+          FUI.xabar("Tarmoq yöq — yozilmadi.","xato");
+        });
+      });
+      return;
+    }
+    /* --- admin: qölda tölov (bergin/olib) --- */
+    var adg=t.closest("[data-adbergin],[data-adolib]");
+    if(adg){
+      var olibmi=adg.hasAttribute("data-adolib");
+      var kimI=el("adgkim"), mahI=el("adgmah");
+      var kimV=kimI?kimI.value.trim():"", mahV=mahI?mahI.value:"";
+      if(!kimV){ FUI.xabar("Pochta yoki telefonni yozing.","info"); return; }
+      adg.disabled=true;
+      F.adminBergin(kimV,mahV,olibmi).then(function(j){
+        adg.disabled=false;
+        if(j.ok){
+          FUI.xabar(olibmi?"Qaytarib olindi.":"Darslik oçildi — öquvçi qayta kirganda köradi.","ok");
+          F.royxatYangila().then(function(){ chiz(); });
+        }else FUI.xabar(j.xato||"Bölmadi.","xato");
+      });
+      return;
+    }
+    /* --- admin: söngi buyurtmalar --- */
+    if(t.closest("[data-adbuyur]")){
+      var bq2=el("adbuyur"); if(!bq2) return;
+      bq2.innerHTML='<p class="pz">Yuklanmoqda…</p>';
+      F.buyurtmalar().then(function(L){
+        if(!bq2.isConnected) return;
+        if(!L||!L.length){ bq2.innerHTML='<p class="pz">Buyurtma yöq.</p>'; return; }
+        bq2.innerHTML='<div class="adt">'+L.map(function(b2){
+          return '<div class="adti"><span class="a">'+esc(b2.mahsulot||"")+" · "+som(b2.narx||0)+"</span>"+
+            '<span class="b">'+esc(b2.email||"")+"</span>"+
+            '<span class="c">'+esc(b2.holat||"")+(b2.usul?" · "+esc(b2.usul):"")+
+            (b2.at?" · "+fikSana(b2.at):"")+" · №"+esc(String(b2.id||""))+"</span></div>";
+        }).join("")+"</div>";
+      });
+      return;
+    }
+    /* --- admin: hisoblarni serverdan yangilaş --- */
+    var asy=t.closest("[data-adservyang]");
+    if(asy){
+      asy.disabled=true; asy.textContent="Yuklanmoqda…";
+      F.royxatYangila().then(function(r3){
+        asy.disabled=false; asy.textContent="Hisoblarni serverdan yangilaş";
+        if(r3) { chiz(); FUI.xabar(Object.keys(r3).length+" ta hisob yuklandi","ok"); }
+        else FUI.xabar("Röyxat olinmadi.","xato");
       });
       return;
     }
@@ -4414,9 +4815,21 @@ main:focus{outline:none}
   /* ================= yuklash ================= */
   applyTheme(); applySize(); renderTabs();
   el("avSlot").innerHTML=avatar("");
+  var vidImzo="";
   F.onChange(function(){
     paintAv();
     if(window.FirdavsOflayn) window.FirdavsOflayn.paint();
+    /* server rejimida kim kirgani / nima sotib olingani özgarsa —
+       şaxsiy video röyxati (manbalari bilan) qayta olinadi */
+    var s=F.server&&F.server();
+    if(s&&s.faol){
+      var u=F.foydalanuvchi();
+      var imzo=(u?u.email:"")+":"+F.sotibOlganlar().join(",");
+      if(imzo!==vidImzo){
+        vidImzo=imzo;
+        vidYukla().then(function(){ if(tab==="video"||location.hash.indexOf("#kor-")===0) chiz(); });
+      }
+    }
     /* hisob yoki sotib oliş özgardi — ochiq ekran yangilansin (şakl toldirilayotgan bölmasa) */
     if(darsOchiq||tab==="darslar"||tab==="kitoblar"||tab==="video") chiz();
   });

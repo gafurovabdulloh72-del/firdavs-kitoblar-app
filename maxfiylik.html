@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maxfiylik siyosati — Firdavs kitoblari</title>
+<meta name="description" content="Firdavs kitoblari ilovasi qanday ma'lumot saqlaydi va u bilan nima qiladi — ochiq bayon.">
+<meta name="theme-color" content="#FBF9F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#27251E" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<script>try{var t=localStorage.getItem("firdavs:theme");if(t){document.documentElement.setAttribute("data-theme",t);document.documentElement.style.colorScheme=t;}}catch(e){}</script>
+<style>
+  :root {
+    --paper:#FAF7F2; --card:#FFFFFF; --ink:#171310; --muted:#6E655B;
+    --line:#E8E0D4; --accent:#E85600;
+    --ui:"Inter",system-ui,-apple-system,sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper:#121110; --card:#1C1A17; --ink:#F2EEE7; --muted:#9E968B;
+      --line:#2D2924; --accent:#FF7A2E;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper:#121110; --card:#1C1A17; --ink:#F2EEE7; --muted:#9E968B;
+    --line:#2D2924; --accent:#FF7A2E;
+  }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.7 var(--ui);
+         padding:24px 16px calc(40px + env(safe-area-inset-bottom)); }
+  main { max-width:42rem; margin:0 auto }
+  h1 { font-size:1.5rem; line-height:1.3; margin:8px 0 4px }
+  h2 { font-size:1.05rem; margin:28px 0 8px }
+  p, li { color:var(--ink) }
+  .m { color:var(--muted); font-size:.9rem }
+  a { color:var(--accent); font-weight:600 }
+  ul { padding-left:20px; margin:8px 0 }
+  li { margin:4px 0 }
+  .box { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin:16px 0 }
+</style>
+</head>
+<body>
+<main>
+  <p class="m"><a href="./">‹ Firdavs kitoblari</a></p>
+  <h1>Maxfiylik siyosati</h1>
+  <p class="m">Yangilandi: 2026-yil 14-dekabr · Bu sahifa ilova doʻkonlari va oʻquvchilar uchun yagona rasmiy bayon.</p>
+
+  <div class="box">
+    <b>Bir jumlada:</b> kitoblar, audio va darslar hisobsiz, bepul va internetsiz ishlaydi.
+    Hisob faqat pullik video darsliklar va AI ustoz uchun kerak. Reklama yoʻq,
+    kuzatuv (tracker) yoʻq, analitika yoʻq, maʼlumot hech kimga sotilmaydi.
+  </div>
+
+  <h2>1. Hisobsiz ishlatganda nima saqlanadi</h2>
+  <p>Hammasi faqat qurilmangizning oʻzida (brauzer xotirasida): oʻqigan joylaringiz,
+  xatchoʻplar, daftar yozuvlari, soʻz takrori natijalari, mavzu (tungi/kunduzgi) tanlovi,
+  oflayn saqlangan kitoblar. Bular bizning serverga yuborilmaydi va biz ularni koʻrmaymiz.
+  Ilovani oʻchirsangiz — ular ham oʻchadi.</p>
+
+  <h2>2. Hisob yaratganingizda nima saqlanadi</h2>
+  <ul>
+    <li><b>Pochta yoki telefon raqami</b> — hisobingizni tanish uchun.</li>
+    <li><b>Ismingiz</b> — oʻzingiz yozgancha; izohlaringiz ostida boshqalarga shu koʻrinadi.</li>
+    <li><b>Parolning izi (scrypt hash)</b> — parolning oʻzi hech qayerda saqlanmaydi
+        va uni biz ham tiklay olmaymiz.</li>
+    <li><b>Sotib olingan video darsliklar roʻyxati</b> va buyurtmalar tarixi.</li>
+    <li><b>Video ostidagi izohlaringiz va like belgilaringiz.</b> Izohda boshqa
+        oʻquvchilarga faqat ismingiz koʻrinadi, pochtangiz koʻrinmaydi.</li>
+  </ul>
+  <p>Bu maʼlumotlar serverda (Upstash Redis ombori) saqlanadi. Server sozlanmagan
+  nusxada (masalan, sinov sahifasida) hisob ham faqat qurilmaning oʻzida turadi va bu
+  ilova ichida ochiq aytiladi.</p>
+
+  <h2>3. Toʻlovlar</h2>
+  <p>Video darsliklar <b>Payme</b> yoki <b>Click</b> orqali toʻlanadi. Karta raqamingiz
+  va toʻlov maʼlumotlaringiz bizning serverga <b>umuman kelmaydi</b> — ular faqat
+  toʻlov tizimining oʻzida qoladi. Bizga faqat «falon buyurtma toʻlandi» degan tasdiq keladi.</p>
+
+  <h2>4. AI ustoz</h2>
+  <p>AI ustozga yozgan savolingiz va tanlangan dars matni javob olish uchun
+  Google'ning Gemini xizmatiga yuboriladi. Savol bilan birga ismingiz, pochtangiz
+  yoki telefoningiz yuborilmaydi. Suhbat tarixini saqlamaymiz; savollar soni
+  (kuniga nechta) sanaladi, matni esa omborda qolmaydi.</p>
+
+  <h2>5. Nima YOʻQ</h2>
+  <ul>
+    <li>Reklama va reklama tarmoqlari yoʻq.</li>
+    <li>Google Analytics va shunga oʻxshash kuzatuv skriptlari yoʻq.</li>
+    <li>Maʼlumotni uchinchi tomonga sotish yoki berish yoʻq (3-boʻlimdagi toʻlov
+        tasdigʻi va 4-boʻlimdagi AI savoli bundan mustasno).</li>
+    <li>Joylashuv, kamera, mikrofon, kontaktlar soʻralmaydi.</li>
+  </ul>
+
+  <h2>6. YouTube / Vimeo videolari</h2>
+  <p>Baʼzi video darslar YouTube (nocookie rejimida) yoki Vimeo pleyerida ochiladi.
+  Videoni ochganingizda oʻsha xizmatning oʻz qoidalari ham amal qiladi.</p>
+
+  <h2>7. Huquqlaringiz</h2>
+  <ul>
+    <li><b>Hisobni oʻchirish</b> — ilova ichida: Hisob → Hisobni oʻchirish. Hisob,
+        sessiyalar va sotib olinganlar roʻyxati oʻchadi.</li>
+    <li><b>Izohni oʻchirish</b> — oʻz izohingizni istalgan payt oʻchira olasiz.</li>
+    <li><b>Savol va talablar</b> — quyidagi manzilga yozing, 30 kun ichida javob beramiz.</li>
+  </ul>
+
+  <h2>8. Bolalar</h2>
+  <p>Ilova arab tilini oʻrganuvchilar uchun; yosh cheklovi yoʻq. Bolalardan ataylab
+  maʼlumot yigʻilmaydi — hisobsiz hamma dars ochiq.</p>
+
+  <h2>9. Oʻzgarishlar</h2>
+  <p>Siyosat oʻzgarsa, shu sahifadagi sana yangilanadi va muhim oʻzgarish ilova
+  ichida aytiladi.</p>
+
+  <h2>Aloqa</h2>
+  <p>Firdavs kitoblari · <a href="https://github.com/gafurovabdulloh72-del/firdavs-kitoblar-app">GitHub sahifasi</a></p>
+</main>
+</body>
+</html>
