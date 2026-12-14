@@ -216,6 +216,11 @@
     K.qadam, K.sinov, K.qiyin, K.imlo,
     "firdavs:kor", "firdavs:hisoblar", "firdavs:sessiya", "firdavs:narx", "firdavs:videolar",
     "madina-nrm", "daftar-nv"];
+  /* Kitoblarning ÖZ saqlaş kalitlari: madina-nrm, madina2-nrm, madina3-nrm,
+     madina4-nrm va ularning "-list" (daftar) körinişlari. Ilgari naqş faqat
+     "madina-nrm" ni tutardi — 1-jilddan boşqa hamma jildning vaqt
+     natijalari zaxiraga tuşmasdi va yangi telefonda yöqolardi. */
+  var KITOB_NAQSH = /^(madina\d*-nrm|daftar-nv)/;
   /* Ulaşmaslik kerak bölgan maydonlar: hisob va parol izidan taşqari
      ADMIN ma'lumoti ham — narxlar va video röyxati. Video röyxatida
      pullik darslarning mp4 havolalari turadi: "hisobsiz" zaxira
@@ -233,7 +238,7 @@
         if (!k) continue;
         if (!toliq && MAXFIY.indexOf(k) >= 0) continue;
         if (ZAXIRA.indexOf(k) >= 0 || /^firdavs:(pos|read|aud|rj|vpos|nrm):/.test(k) ||
-            /^madina-nrm/.test(k) || /^daftar-nv/.test(k)) {
+            KITOB_NAQSH.test(k)) {
           chiq.malumot[k] = localStorage.getItem(k);
         }
       }
@@ -257,7 +262,7 @@
        mumkin edi, odam esa buni bilmasdi. */
     var toliq = paket.turi === "toliq";
     Object.keys(paket.malumot).forEach(function (k) {
-      if (!/^(firdavs:|madina-nrm|daftar-nv)/.test(k)) return;       /* begona kalitlarni olmaymiz */
+      if (!/^firdavs:/.test(k) && !KITOB_NAQSH.test(k)) return;      /* begona kalitlarni olmaymiz */
       if (!toliq && MAXFIY.indexOf(k) >= 0) return;
       if (qoshib && localStorage.getItem(k) != null) return;
       try { localStorage.setItem(k, String(paket.malumot[k])); n++; } catch (e) { xato++; }
@@ -272,7 +277,7 @@
       oqish: /^firdavs:(pos|read):/, xat: new RegExp("^" + K.xat + "$"),
       izoh: new RegExp("^" + K.izoh + "$"), bajar: new RegExp("^" + K.bajar + "$"),
       kun: new RegExp("^" + K.kun + "$"), soz: new RegExp("^" + K.soz + "$"),
-      daftar: /^firdavs:rj:|^madina-nrm|^daftar-nv|^firdavs:nrm:/, video: /^firdavs:(kor|vpos:)/,
+      daftar: /^firdavs:rj:|^madina\d*-nrm|^daftar-nv|^firdavs:nrm:/, video: /^firdavs:(kor|vpos:)/,
       qadam: new RegExp("^" + K.qadam + "$"), sinov: new RegExp("^" + K.sinov + "$"),
       qiyin: new RegExp("^" + K.qiyin + "$"), imlo: new RegExp("^" + K.imlo + "$")
     };

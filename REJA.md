@@ -620,6 +620,45 @@ Bular taxminiy — bozorga qarab o'zgartirasiz.
 
 ---
 
+2026-12-14 (daftar va so'z sinovi): brauzerda 107 ta tekshiruv — so'z
+kartochkalari 38 ta, daftar maydonchalari 29 ta, to'rt jildning zaxira
+aylanmasi 34 ta, tozalash oynasi 6 ta.
+
+Ishlaydigani: oraliqli takror jadvali aniq (1-3-7-16-35-75 kun, bitta
+«bilmadim» darajani nolga tushirib 10 daqiqaga qaytaradi); kartochka
+bosilganda tarjima ochiladi, «bildim/bilmadim» va jarayon chizig'i
+to'g'ri ishlaydi; testda har safar 4 ta takrorlanmagan variant chiqadi,
+javobdan keyin to'g'risi belgilanadi va qayta bosib bo'lmaydi; vaqt
+niqobi o'ngdan to'ladi (3 → 0:03, 1230 → 12:30), harf na yozilganda na
+yopishtirilganda o'tadi, soniya maydondan chiqqanda 59 ga tushadi; sana
+niqobi 061226 → 06.12.26; Enter pastdagi shu ustun katagiga o'tadi;
+jadval va vaqt natijalari saqlanib, sahifa yangilangach qaytadi.
+
+TOPILGAN KAMCHILIKLAR (hammasi tuzatildi):
+
+1. **Zaxirada faqat 1-jildning daftar vaqtlari bor edi.** Kitoblar o'z
+   natijalarini `madina-nrm`, `madina2-nrm`, `madina3-nrm`,
+   `madina4-nrm` kalitlarida saqlaydi, zaxira naqshi esa faqat
+   `madina-nrm` ni tutardi. Ya'ni 8 ta kitobdan 6 tasining «mening
+   vaqtim» yozuvlari yangi telefonga ko'chmasdi — o'quvchi oylab yozgan
+   natijalari zaxirada bor deb o'ylab, yo'qotardi. Tiklash ham o'sha
+   kalitlarni begona deb rad etardi, sozlamadagi «daftar yozuvlarini
+   o'chirish» ham ularga tegmasdi. Endi naqsh `madina\d*-nrm` —
+   to'rt jild ham zaxiraga tushadi, tiklanadi va tozalanadi.
+
+2. **«Yodlandi» soni hamisha 0 ko'rinardi.** Kod `sh.bilgan` ni
+   o'qirdi, `sozHisob()` esa `bilingan` qaytaradi. Ham so'z ekranida,
+   ham «Mening o'sishim» da nechta so'z yodlanganini ko'rsatmasdi.
+
+3. **Darsni ikkinchi marta bosish takrorlash tarixini jimgina
+   o'chirardi.** ✓ belgisi bo'lgan darsni bosish — ro'yxatdan chiqarish
+   degani, lekin buni hech narsa aytmasdi: o'quvchi tasodifan bosib,
+   oylab yig'ilgan darajalarini yo'qotardi. Endi tarixi bor so'zlar
+   bo'lsa so'raladi («noldan boshlanadi» deb ochiq aytiladi), yo'l
+   ko'rsatmaga ham toggle ekani yozildi.
+
+---
+
 ## 7. Hal qilinmagan savollar
 
 - [ ] Pullik tarif Play Market ichida sotiladimi yoki saytda?

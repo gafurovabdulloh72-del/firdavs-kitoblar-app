@@ -3113,7 +3113,7 @@ main:focus{outline:none}
     h += '<p class="sh">Söz takrori</p>';
     h += '<a class="nav" href="#soz" style="margin-top:0">'+ic.check+
       '<span><b>Bugun takrorlaş: '+(sh.navbat||0)+" ta söz</b>"+
-      "<span>Röyxatda "+(sh.jami||0)+" ta söz · yodlandi "+(sh.bilgan||0)+" ta</span></span>"+
+      "<span>Röyxatda "+(sh.jami||0)+" ta söz · yodlandi "+(sh.bilingan||0)+" ta</span></span>"+
       CHEV+"</a>";
 
     /* kitoblar böyiça */
@@ -3160,7 +3160,7 @@ main:focus{outline:none}
 
     var sh = q.sozHisob();
     h += '<div class="stats">'+stat(String(sh.navbat||0),"bugun takrorlaş")+
-         stat(String(sh.jami||0),"röyxatda")+stat(String(sh.bilgan||0),"yodlandi")+"</div>";
+         stat(String(sh.jami||0),"röyxatda")+stat(String(sh.bilingan||0),"yodlandi")+"</div>";
     if (sh.navbat) {
       h += '<button class="btn" type="button" data-kbosh="navbat">Bugungi '+sh.navbat+
            " ta sözni takrorlaş</button>";
@@ -3168,7 +3168,8 @@ main:focus{outline:none}
            "Test bilan sinaş</button>";
     }
     h += '<p class="sh">Darsdan söz qöşiş</p>';
-    h += '<p class="pz">Qaysi darsning sözlarini yodlaysiz? Bosing — röyxatga qöşiladi.</p>';
+    h += '<p class="pz">Qaysi darsning sözlarini yodlaysiz? Bosing — röyxatga qöşiladi. '+
+         "Belgisi \u2713 bölgan darsni bossangiz — röyxatdan çiqadi.</p>";
     /* juz → dars → söz soni */
     var guruh = {};
     S.forEach(function(x){
@@ -4771,15 +4772,37 @@ main:focus{outline:none}
       var sl = sozlarDb().filter(function(x){ return x.j === jz && (x.d || 0) === dr; });
       if (!sl.length) return;
       var hammasi = sl.every(function(x){ return q.sozBormi(x.ar, x.uz); });
-      sl.forEach(function(x){
-        if (hammasi) q.sozOchir((String(x.ar)+"|"+String(x.uz)).replace(/\s+/g," ").trim());
-        else q.sozQosh(x.ar, x.uz, x.j + "-jild daftari" + (x.d ? ", " + x.d + "-dars" : ""));
-      });
-      chiz();
-      if (window.FUI)
-        FUI.xabar(hammasi ? sl.length + " ta söz röyxatdan çiqarildi"
-                          : sl.length + " ta söz takrorlaşga qöşildi",
-                  hammasi ? "info" : "ok", 2600);
+      function bajar(){
+        sl.forEach(function(x){
+          if (hammasi) q.sozOchir((String(x.ar)+"|"+String(x.uz)).replace(/\s+/g," ").trim());
+          else q.sozQosh(x.ar, x.uz, x.j + "-jild daftari" + (x.d ? ", " + x.d + "-dars" : ""));
+        });
+        chiz();
+        if (window.FUI)
+          FUI.xabar(hammasi ? sl.length + " ta söz röyxatdan çiqarildi"
+                            : sl.length + " ta söz takrorlaşga qöşildi",
+                    hammasi ? "info" : "ok", 2600);
+      }
+      /* Röyxatdan çiqariş TAKRORLAŞ TARIXINI ham öçiradi. Yodlangan
+         sözlarni tasodifan bosib yöqotmasin — soraymiz. Tarixsiz
+         (hali takrorlanmagan) sözlarni darhol çiqaraveramiz. */
+      var tarixli = 0;
+      if (hammasi) {
+        var L = q.sozlar(), ind = {};
+        L.forEach(function(s2){ ind[s2.id] = s2; });
+        sl.forEach(function(x){
+          var s3 = ind[(String(x.ar)+"|"+String(x.uz)).replace(/\s+/g," ").trim()];
+          if (s3 && ((s3.daraja||0) > 0 || (s3.togri||0) > 0)) tarixli++;
+        });
+      }
+      if (tarixli && window.FUI) {
+        FUI.tasdiq({ sarlavha:"Röyxatdan çiqarilsinmi?", xavf:true,
+          ha:"Çiqariş", yoq:"Qolsin",
+          matn: sl.length + " ta söz röyxatdan çiqadi. Şulardan " + tarixli +
+                " tasini takrorlab bölgansiz — takrorlaş tarixi ham ketadi va " +
+                "qaytadan qöşsangiz noldan boşlanadi." })
+          .then(function(ha){ if (ha) bajar(); });
+      } else bajar();
       return;
     }
     if (t.closest("[data-stoz]") && q && window.FUI) {
