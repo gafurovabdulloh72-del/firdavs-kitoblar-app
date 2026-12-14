@@ -256,7 +256,7 @@ Qo'shimcha: AI ustoz endi serverda tekshiradi (`api/ai.js` — kirgan va
 video olgan odamga, kuniga 40 ta); video ostida izoh va like; mp4
 pleyerda tezlik (0.5–2×), sifat tanlash (`480=url 720=url`), ±10 s, PiP.
 
-68 ta avtotest: `node tools/test/server.test.js`.
+78 ta avtotest: `node tools/test/server.test.js`.
 
 2026-12-14 (to'lov oqimi sinovi): brauzer haqiqiy `api/` funksiyalariga
 ulanib, boshidan oxirigacha o'tildi — ro'yxat → buyurtma → Payme/Click
