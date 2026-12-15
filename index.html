@@ -1029,7 +1029,7 @@ main:focus{outline:none}
 .srow:active{border-color:var(--brand)}
 .srow.on{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
 
-/* ---- söz kartoçkasi ---- */
+/* ---- söz sinovi ---- */
 .kprog{height:6px;border-radius:99px;background:var(--sunk);overflow:hidden;margin:0 0 9px}
 .kprog i{display:block;height:100%;background:var(--brand);border-radius:99px;transition:width .25s}
 .kmeta{margin:0 0 15px;font-size:.78rem;font-weight:600;color:var(--mut);
@@ -1042,9 +1042,6 @@ main:focus{outline:none}
 }
 .kcard b{font-family:var(--ar);font-size:2.1rem;font-weight:400;line-height:1.75;
          direction:rtl;overflow-wrap:anywhere}
-.kcard>span{font-size:1.02rem;line-height:1.5;overflow-wrap:anywhere}
-.kcard .kh{font-size:.8rem;color:var(--mut)}
-.kcard.ochiq{border-color:color-mix(in srgb,var(--brand) 35%,var(--line))}
 .kvar{display:flex;flex-direction:column;gap:8px;margin:14px 0 0}
 .kv{
   width:100%;min-height:50px;padding:13px 15px;font:inherit;font-size:.95rem;text-align:start;
@@ -1056,8 +1053,6 @@ main:focus{outline:none}
 .kv.no{border-color:#C0392B;background:color-mix(in srgb,#C0392B 11%,var(--card))}
 .kv.oft{opacity:.5}
 .kv[disabled]{cursor:default}
-.kact{display:flex;gap:9px;margin:14px 0 0}
-.kact .btn{margin:0}
 .kfrom{margin:14px 0 0;font-size:.76rem;color:var(--mut);text-align:center}
 .kdone{
   margin:18px 0;padding:26px 20px;text-align:center;
@@ -1102,7 +1097,7 @@ main:focus{outline:none}
 @media (min-width:860px){
   .stats{grid-template-columns:repeat(3,1fr)}
   .goal,.nav,.card2,.segs,.scard,.kcard,.kdone,.heat{max-width:640px}
-  .kvar,.kact,.bars,.qadamlar{max-width:640px}
+  .kvar,.bars,.qadamlar{max-width:640px}
 }
 @media (min-width:1100px){
   .stats{grid-template-columns:repeat(6,1fr)}
@@ -3187,11 +3182,11 @@ main:focus{outline:none}
 
   /* ================= 16. SÖZ KARTOÇKALARI VA TEST =================
      Takrorlaş jadvali: bilmagan söz ertaga, bilgan söz 1-3-7-16-35-75 kundan keyin. */
-  var kart = null;   /* {id, royxat:[], i, ochiq, rejim:"takror"|"test", togri, xato, variant:[]} */
+  var kart = null;   /* {royxat:[], i, togri, xato, variant:[], javob} — faqat test rejimi */
   function renderSoz(){
     var q = O();
     var h = '<button class="back" type="button" data-yol="darslar">'+ic.orqa+"Darslar</button>";
-    h += '<div class="dh"><div class="r"><h1>Söz kartoçkalari</h1></div></div>';
+    h += '<div class="dh"><div class="r"><h1>Söz sinovi</h1></div></div>';
     if (!q) return h + '<p class="bosh">Bu bölim hozir işlamayapti.</p>';
     if (!DB.lugat) { dbYukla("lugat").then(function(){ if(tab==="soz") chiz(); });
                      return h + '<p class="bosh">Lug‘at yuklanmoqda…</p>'; }
@@ -3207,9 +3202,7 @@ main:focus{outline:none}
          stat(String(sh.jami||0),"röyxatda")+stat(String(sh.bilingan||0),"yodlandi")+"</div>";
     if (sh.navbat) {
       h += '<button class="btn" type="button" data-kbosh="navbat">Bugungi '+sh.navbat+
-           " ta sözni takrorlaş</button>";
-      h += '<button class="btn sec" type="button" data-kbosh="test" style="margin-top:9px">'+
-           "Test bilan sinaş</button>";
+           " ta sözni sinaş</button>";
     }
     h += '<p class="sh">Darsdan söz qöşiş</p>';
     h += '<p class="pz">Qaysi darsning sözlarini yodlaysiz? Bosing — röyxatga qöşiladi. '+
@@ -3241,7 +3234,7 @@ main:focus{outline:none}
     h += "</div>";
     if (sh.jami) {
       h += '<button class="btn sec" type="button" data-kbosh="hammasi" style="margin-top:14px">'+
-           "Röyxatdagi hammasini takrorlaş</button>";
+           "Röyxatdagi hammasini sinaş</button>";
       h += '<button class="btn dan" type="button" data-stoz="1" style="margin-top:9px">'+
            "Söz röyxatini böşatiş</button>";
     }
@@ -3253,14 +3246,13 @@ main:focus{outline:none}
     var r;
     if (rejim === "navbat") r = q.navbat(30);
     else r = q.sozlar().slice(0, 60);
-    if (!r.length) { if (window.FUI) FUI.xabar("Takrorlaş uçun söz yöq", "info"); return; }
+    if (!r.length) { if (window.FUI) FUI.xabar("Sinaş uçun söz yöq", "info"); return; }
     /* aralaştirib qöyamiz */
     for (var i = r.length - 1; i > 0; i--) {
       var j = Math.floor(Math.random() * (i + 1)), t = r[i]; r[i] = r[j]; r[j] = t;
     }
-    kart = { royxat:r, i:0, ochiq:false, rejim:(rejim==="test"?"test":"takror"),
-             togri:0, xato:0, variant:null, javob:null };
-    if (kart.rejim === "test") kartVariant();
+    kart = { royxat:r, i:0, togri:0, xato:0, variant:null, javob:null };
+    kartVariant();
     chiz();
   }
   function kartVariant(){
@@ -3294,40 +3286,26 @@ main:focus{outline:none}
     if (!c) {
       var f = jami ? Math.round(kart.togri / jami * 100) : 0;
       var qn = O(), nv = qn ? (qn.sozHisob().navbat || 0) : 0;
-      return '<div class="kdone"><b>'+(kart.rejim==="test" ? kart.togri+" / "+jami : "Tugadi")+"</b>"+
-        "<p>"+(kart.rejim==="test"
-          ? (f>=80?"Juda yaxşi!":f>=50?"Yaxşi — xato qilganlar yana so'raladi.":"Bu sözlarni yana takrorlaş kerak.")
-          : "Bilmagan sözlar ertaga yana so'raladi.")+"</p>"+
-        (nv ? '<button class="btn" type="button" data-kbosh="navbat">Yana takrorlaş ('+nv+")</button>" : "")+
+      return '<div class="kdone"><b>'+kart.togri+" / "+jami+"</b>"+
+        "<p>"+(f>=80?"Juda yaxşi!":f>=50?"Yaxşi — xato qilganlar yana so'raladi."
+                                        :"Bu sözlarni yana takrorlaş kerak.")+"</p>"+
+        (nv ? '<button class="btn" type="button" data-kbosh="navbat">Yana sinaş ('+nv+")</button>" : "")+
         '<button class="btn'+(nv ? " sec" : "")+'" type="button" data-kyop="1"'+
         (nv ? ' style="margin-top:9px"' : "")+">Röyxatga qaytiş</button></div>";
     }
     var h = '<div class="kprog"><i style="width:'+Math.round(kart.i/jami*100)+'%"></i></div>'+
-      '<p class="kmeta">'+(kart.i+1)+" / "+jami+
-      (kart.rejim==="test" ? " · töğri "+kart.togri : "")+"</p>";
-    if (kart.rejim === "test") {
-      h += '<div class="kcard"><b lang="ar" dir="rtl">'+esc(c.ar)+"</b></div>";
-      h += '<div class="kvar">';
-      (kart.variant||[]).forEach(function(v){
-        var cls = "";
-        if (kart.javob !== null) cls = (v === c.uz) ? " ok" : (v === kart.javob ? " no" : " oft");
-        h += '<button class="kv'+cls+'" type="button" data-kv="'+esc(v)+'"'+
-             (kart.javob!==null?" disabled":"")+">"+esc(v)+"</button>";
-      });
-      h += "</div>";
-      if (kart.javob !== null)
-        h += '<button class="btn" type="button" data-knext="1">Keyingisi</button>';
-    } else {
-      h += '<button class="kcard'+(kart.ochiq?" ochiq":"")+'" type="button" data-kflip="1">'+
-        '<b lang="ar" dir="rtl">'+esc(c.ar)+"</b>"+
-        (kart.ochiq ? "<span>"+esc(c.uz)+"</span>" : '<span class="kh">Bosing — tarjimasi çiqadi</span>')+
-        "</button>";
-      if (kart.ochiq) {
-        h += '<div class="kact">'+
-          '<button class="btn dan" type="button" data-kj="0">Bilmadim</button>'+
-          '<button class="btn" type="button" data-kj="1">Bildim</button></div>';
-      }
-    }
+      '<p class="kmeta">'+(kart.i+1)+" / "+jami+" · töğri "+kart.togri+"</p>";
+    h += '<div class="kcard"><b lang="ar" dir="rtl">'+esc(c.ar)+"</b></div>";
+    h += '<div class="kvar">';
+    (kart.variant||[]).forEach(function(v){
+      var cls = "";
+      if (kart.javob !== null) cls = (v === c.uz) ? " ok" : (v === kart.javob ? " no" : " oft");
+      h += '<button class="kv'+cls+'" type="button" data-kv="'+esc(v)+'"'+
+           (kart.javob!==null?" disabled":"")+">"+esc(v)+"</button>";
+    });
+    h += "</div>";
+    if (kart.javob !== null)
+      h += '<button class="btn" type="button" data-knext="1">Keyingisi</button>';
     /* saqlangan söz obyektida j/d yöq — manba satri bor (sozQosh uçinçi argumenti) */
     h += '<p class="kfrom">'+esc(c.manba || "")+"</p>";
     h += '<button class="lnk" type="button" data-kyop="1" style="margin-top:12px">Töxtatiş</button>';
@@ -3631,7 +3609,7 @@ main:focus{outline:none}
         sinovXatolar()+
         '<button class="btn" type="button" data-sbosh="'+juz+"-"+n+'">Yana sinaş</button>'+
         '<a class="btn sec" href="#dars-'+juz+"-"+n+'" style="margin-top:9px">Darsga qaytiş</a>'+
-        '<a class="lnk" href="#soz">Söz kartoçkalari bilan takrorlaş</a>'+
+        '<a class="lnk" href="#soz">Söz sinovi bilan takrorlaş</a>'+
         "</div>";
     }
 
@@ -3725,7 +3703,7 @@ main:focus{outline:none}
            "<span>Statistika, ketma-ket kunlar</span></span>"+CHEV+"</a>";
       h += '<a class="nav" href="#xat">'+ic.yoz+'<span><b>Xatçöplar va izohlar</b>'+
            "<span>"+q.xatlar().length+" ta xatçöp</span></span>"+CHEV+"</a>";
-      h += '<a class="nav" href="#soz">'+ic.check+'<span><b>Söz kartoçkalari</b>'+
+      h += '<a class="nav" href="#soz">'+ic.check+'<span><b>Söz sinovi</b>'+
            "<span>"+(q.sozHisob().navbat||0)+" ta söz bugun</span></span>"+CHEV+"</a>";
     }
 
@@ -4303,7 +4281,7 @@ main:focus{outline:none}
     sozlama: [renderSozlama, "Sozlamalar"],
     xat:     [renderXat, "Xatçöplar va izohlar"],
     osish:   [renderOsish, "Mening ösişim"],
-    soz:     [renderSoz, "Söz kartoçkalari"],
+    soz:     [renderSoz, "Söz sinovi"],
     ai:      [renderAi, "AI ustoz"],
     atama:   [renderAtama, "Fe\u2019l şakllari"],
     oflayn:  [renderOflayn, "Oflayn markazi"],
@@ -4793,21 +4771,9 @@ main:focus{outline:none}
       return;
     }
 
-    /* --- söz kartoçkalari --- */
+    /* --- söz sinovi --- */
     a = t.closest("[data-kbosh]");
     if (a) { kartBoshla(a.getAttribute("data-kbosh")); return; }
-    if (t.closest("[data-kflip]") && kart) { kart.ochiq = !kart.ochiq; chiz(); return; }
-    a = t.closest("[data-kj]");
-    if (a && kart && q) {
-      var bildi = a.getAttribute("data-kj") === "1";
-      var c3 = kart.royxat[kart.i];
-      if (c3) q.javob(c3.id, bildi);
-      if (bildi) kart.togri++; else kart.xato++;
-      kart.i++; kart.ochiq = false;
-      if (kart.rejim === "test") kartVariant();
-      chiz();
-      return;
-    }
     a = t.closest("[data-kv]");
     if (a && kart && kart.javob === null) {
       var c4 = kart.royxat[kart.i], jav = a.getAttribute("data-kv");
