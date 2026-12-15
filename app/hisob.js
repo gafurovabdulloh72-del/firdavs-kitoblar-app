@@ -6,7 +6,7 @@
    töğridan-töğri oça oladi. Haqiqiy pullik tarif uçun server kerak:
    kitob va audio fayllari himoyalangan manzildan, qisqa muddatli token
    bilan berilişi şart. Şu faylning 2-bölimidagi SERVER nuqtalari —
-   aynan alması kerak bo'lgan joylar.
+   aynan alması kerak bölgan joylar.
 
    Saqlanadigan kalitlar:
      firdavs:hisoblar — { email: {ism, salt, hash, tarif, muddat, yaratildi} }
@@ -43,13 +43,13 @@
       .then(function (r) { return r.ok ? r.json() : null; })
       .catch(function () { return null; })
       .then(function (j) {
-        narx = mahalliy || j || { versiya: 0, pul: "so'm", mahsulotlar: [], toplam: null };
+        narx = mahalliy || j || { versiya: 0, pul: "söm", mahsulotlar: [], toplam: null };
         if (mahalliy && j && j.versiya > (mahalliy.versiya || 0)) narx = j;  /* serverniki yangiroq */
         return narx;
       });
     return narxP;
   }
-  function narxlar() { return narx || jget(NARX_KALIT, null) || { mahsulotlar: [], toplam: null, pul: "so'm" }; }
+  function narxlar() { return narx || jget(NARX_KALIT, null) || { mahsulotlar: [], toplam: null, pul: "söm" }; }
   function mahsulot(id) {
     var n = narxlar(), t = null;
     (n.mahsulotlar || []).forEach(function (m) { if (m.id === id) t = m; });
@@ -92,7 +92,7 @@
   function hisoblar() { return obj(jget(K.hisoblar, {})); }
 
   /* ============================================================
-     2b. SERVER KO'PRIGI (api/hisob.js, api/tolov.js)
+     2b. SERVER KÖPRIGI (api/hisob.js, api/tolov.js)
 
      Server (Upstash ombori) sozlangan bölsa hisob, tarif va tölov
      SERVERDA yaşaydi — telefon faqat sessiya tokenini va hisobning
@@ -246,13 +246,13 @@
   }
   function emailTekshir(e) {
     e = String(e || "").trim();
-    if (!e) return "Pochta yoki telefon raqamini yozing.";
+    if (!e) return "Poçta yoki telefon raqamini yozing.";
     if (e.indexOf("@") < 0 && /\d/.test(e)) {
       if (!telNorm(e)) return "Telefon raqami töğri emas. Masalan: +998 90 123 45 67";
       return null;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)) return "Pochta manzili töğri emas.";
-    if (e.length > 180) return "Pochta manzili juda uzun.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)) return "Poçta manzili töğri emas.";
+    if (e.length > 180) return "Poçta manzili juda uzun.";
     return null;
   }
 
@@ -292,7 +292,7 @@
     /* qölda uzaytirilgan muddat qabul qilinmasin */
     if (s.exp > Date.now() + SIYOSAT.sessiyaKun * 864e5 + 6e4) { del(K.sessiya); return null; }
     var h = hisoblar()[s.email];
-    /* token hisobdagi nusxa bilan solişsin — bo'lmasa sessiya özi yasalgan bo'ladi */
+    /* token hisobdagi nusxa bilan solişsin — bölmasa sessiya özi yasalgan böladi */
     if (!h || !h.sessToken || !teng(String(s.token), String(h.sessToken))) { del(K.sessiya); return null; }
     return s;
   }
@@ -365,7 +365,7 @@
     var pe = parolTekshir(parol); if (pe) return Promise.resolve({ xato: pe });
     var all = hisoblar();
     if (all[email]) return Promise.resolve({
-      xato: (telMi(email) ? "Bu raqam" : "Bu pochta") + " bilan hisob allaqaçon bor. Kiring." });
+      xato: (telMi(email) ? "Bu raqam" : "Bu poçta") + " bilan hisob allaqaçon bor. Kiring." });
     var salt = b64(rnd(16));
     return hash(parol, salt).then(function (hh) {
       all[email] = {
@@ -416,15 +416,15 @@
     del(K.sessiya); menYoz(null); emit();
   }
 
-  /* Hisobni o'chirish. Server rejimida AVVAL serverdan o'chiriladi:
-     tarmoq uzilganda telefondan o'chirib qo'yib "o'chirildi" deyish
-     aldov bo'lardi — hisob serverda turaveradi va odam buni bilmaydi. */
+  /* Hisobni öchirish. Server rejimida AVVAL serverdan öchiriladi:
+     tarmoq uzilganda telefondan öchirib qöyib "öchirildi" deyish
+     aldov bölardi — hisob serverda turaveradi va odam buni bilmaydi. */
   function ochir() {
     if (srvFaol) {
       if (!srvSessiya()) return Promise.resolve({ xato: "Avval hisobga kiring." });
       return api("hisob", { amal: "ochir" }).then(function (r) {
         if (!r || !r.j || r.j.xato || !r.j.ok)
-          return { xato: (r && r.j && r.j.xato) || "Hisob o'chirilmadi. Keyinroq urinib ko'ring." };
+          return { xato: (r && r.j && r.j.xato) || "Hisob öçirilmadi. Keyinroq urinib köring." };
         del(K.sessiya); menYoz(null); emit();
         return { ok: true };
       }, function () { return tarmoqYoq(); });
@@ -439,7 +439,7 @@
      6. RUXSAT
 
      Darslar hammasi bepul. Faqat video darsliklar sotiladi —
-     har kitobniki alohida yoki uçalasi to'plam bo'lib.
+     har kitobniki alohida yoki uçalasi töplam bölib.
      ============================================================ */
   function sotibOlganlar() {
     var u = foydalanuvchi(); if (!u) return [];
@@ -447,9 +447,9 @@
     var h = hisoblar()[u.email];
     return (h && h.sotib) ? Object.keys(h.sotib) : [];
   }
-  /* To'plam olgan odamda alohida kitob ham BOR hisoblanadi, uchala kitobni
-     alohida olganda esa to'plam bor hisoblanadi — aks holda bir narsaga ikki
-     marta to'lab yuborardi. Server ham aynan shu qoidada (api/_lib/mahsulot.js). */
+  /* Töplam olgan odamda alohida kitob ham BOR hisoblanadi, uchala kitobni
+     alohida olganda esa töplam bor hisoblanadi — aks holda bir narsaga ikki
+     marta tölab yuborardi. Server ham aynan shu qoidada (api/_lib/mahsulot.js). */
   function olinganmi(id) {
     var s = sotibOlganlar();
     if (s.indexOf(id) >= 0) return true;
@@ -477,7 +477,7 @@
   function sabab() { return null; }
 
   /* SERVER REJIMI: buyurtma serverda yaratiladi, mahsulotni hisobga faqat
-     to'lov webhooki (Payme/Click) yoki admin yozadi — telefon hal qilmaydi. */
+     tölov webhooki (Payme/Click) yoki admin yozadi — telefon hal qilmaydi. */
   function sotibOl(id) {
     if (srvFaol) {
       if (!srvSessiya()) return Promise.resolve({ xato: "Avval hisobga kiring." });
@@ -556,7 +556,7 @@
   /* ============================================================
      7b. SERVER REJIMI UÇUN QÖŞIMÇA YUZA
      ============================================================ */
-  /* to'lagandan keyin "tekşiriş" tugmasi şuni çaqiradi */
+  /* tölagandan keyin "tekşiriş" tugmasi şuni çaqiradi */
   function tolovTekshir(buyurtmaId) {
     if (!srvFaol || !srvSessiya()) return Promise.resolve({ xato: "Server rejimi emas." });
     return api("tolov", { amal: "holat", buyurtma: buyurtmaId }).then(function (x) {
@@ -564,7 +564,7 @@
       return { xato: (x.j && x.j.xato) || "Server xatosi." };
     }).catch(tarmoqYoq);
   }
-  /* admin: qölda beriş/oliş (naqd yoki karta o'tkazmasi bilan tölaganlarga) */
+  /* admin: qölda beriş/oliş (naqd yoki karta ötkazmasi bilan tölaganlarga) */
   function adminBergin(email, mahsulotId, olib) {
     return api("tolov", { amal: olib ? "olib" : "bergin", email: email, mahsulot: mahsulotId })
       .then(function (x) { return x.j && x.j.ok ? x.j : { xato: (x.j && x.j.xato) || "Server xatosi." }; })
@@ -626,7 +626,7 @@
     return { ok: true };
   }
 
-  /* XXXX-XXXX-XXXX — oçiq o'qiladigan belgilar (0/O, 1/I aralaşmasin) */
+  /* XXXX-XXXX-XXXX — oçiq öqiladigan belgilar (0/O, 1/I aralaşmasin) */
   var KODBELGI = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   function kodYasa() {
     var a = rnd(12), s = "";
@@ -669,7 +669,7 @@
     /* böş forma yuborilganda eng birinçi böş maydon aytilsin —
        avval parol haqida ogohlantirsa, foydalanuvçi adaşadi */
     if (!String(email == null ? "" : email).trim())
-      return Promise.resolve({ xato: "Pochta yoki telefon raqamini yozing." });
+      return Promise.resolve({ xato: "Poçta yoki telefon raqamini yozing." });
     if (!String(kod == null ? "" : kod).trim())
       return Promise.resolve({ xato: "Tiklaş kodini yozing." });
     if (srvFaol) {
@@ -737,7 +737,7 @@
     /* admin statistikasi uçun — parol izi berilmaydi */
     hisoblar: function () {
       if (!adminmi()) return null;
-      if (srvFaol) return obj(jget(KS.adm, {}));   /* serverdagi röyxat keşi (royxatYangila to'ldiradi) */
+      if (srvFaol) return obj(jget(KS.adm, {}));   /* serverdagi röyxat keşi (royxatYangila töldiradi) */
       var a = hisoblar(), o = {};
       Object.keys(a).forEach(function (e) {
         o[e] = { ism: a[e].ism, rol: a[e].rol || "oquvchi", sotib: a[e].sotib || {},

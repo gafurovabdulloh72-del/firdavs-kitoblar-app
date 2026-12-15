@@ -129,7 +129,7 @@
     return Math.min(100, Math.round(s / m * 100));
   }
 
-  /* vaqt o'lchagich — sahifa ochiq va ko'rinib turganda sanaydi */
+  /* vaqt ölchagich — sahifa ochiq va körinib turganda sanaydi */
   var oxirgiUrish = 0;
   function urish() {
     var t = Date.now();
@@ -349,7 +349,7 @@
      Kunlik maqsad ("bugun 20 daqiqa öqidim") şu yerdan töladi.
      Ilova qobiğida ham, kitob sahifasida ham işlaydi (ikkisiga ham yuklanadi).
      Qoidalari:
-       · faqat ko'rinib turgan oyna sanaladi (visibilitychange);
+       · faqat körinib turgan oyna sanaladi (visibilitychange);
        · tegiş/sçroll/tugma bölmasa 90 sekunddan keyin töxtaydi — telefon
          stolda qolib ketsa, soat aylanmaydi;
        · har 20 sekundda yoziladi, demak brauzer yopilsa ham yöqolmaydi;

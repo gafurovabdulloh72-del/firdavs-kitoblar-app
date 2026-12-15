@@ -289,7 +289,7 @@
     yopiq: function () { return !ochiq; },
     yop: function () { if (ochiq && ochiq.yop) ochiq.yop(ochiq.bekor); },
 
-    /* qisqa xabar — hech narsani to'xtatmaydi */
+    /* qisqa xabar — hech narsani töxtatmaydi */
     xabar: function (matn, turi, vaqt) {
       uslub();
       var joy = document.querySelector(".fui-xlar");

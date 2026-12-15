@@ -20,8 +20,8 @@ if(t){d.setAttribute("data-theme",t);d.style.colorScheme=t}if(z&&z!=="0")d.setAt
 <style>
 /* ===========================================================
    Firdavs kitoblari — sodda qobiq.
-   Uch bo'lim: Darslar · Kitoblar · Qidiruv.
-   Katta harf, katta tugma, kam bo'lim.
+   Uch bölim: Darslar · Kitoblar · Qidiruv.
+   Katta harf, katta tugma, kam bölim.
    =========================================================== */
 :root{
   --brand:#E85600; --brand-d:#C24500;
@@ -61,7 +61,7 @@ if(t){d.setAttribute("data-theme",t);d.style.colorScheme=t}if(z&&z!=="0")d.setAt
   --sh:0 1px 0 rgba(255,255,255,.04) inset, 0 10px 26px -18px #000;
 }
 
-/* ---- harf kattaligi: butun ilova shu bilan o'lchanadi ---- */
+/* ---- harf kattaligi: butun ilova shu bilan ölchanadi ---- */
 html{font-size:17px}
 html[data-size="1"]{font-size:19px}
 html[data-size="2"]{font-size:21.5px}
@@ -106,7 +106,7 @@ a{color:inherit;text-decoration:none}
 .ib:active{background:var(--sunk)}
 .ib.on{border-color:var(--brand);color:var(--brand)}
 
-/* ---- pastki bo'limlar ---- */
+/* ---- pastki bölimlar ---- */
 .tabs{
   position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;
   background:var(--card);border-top:1px solid var(--line);
@@ -150,7 +150,7 @@ a{color:inherit;text-decoration:none}
 .hi .a{font-family:var(--ar);direction:rtl;font-size:1.7rem;line-height:1.9;color:var(--brand);text-align:center}
 .hi p{margin:8px 0 0;font-size:.95rem;color:var(--mut);text-align:center;line-height:1.6}
 
-/* ---- bosqichga o'tish ---- */
+/* ---- bosqichga ötish ---- */
 .jump{display:flex;gap:8px;margin:20px 0 2px}
 .jump button{
   flex:1;padding:11px 6px;border-radius:999px;cursor:pointer;
@@ -367,7 +367,7 @@ a{color:inherit;text-decoration:none}
 .vizoh{margin:-8px 0 14px;padding:0 2px;font-size:.92rem;color:var(--mut);line-height:1.6}
 .vact{display:flex;gap:9px;flex-wrap:wrap}
 .vact .btn{flex:1;min-width:9rem;margin:0;text-align:center}
-/* mp4 pleyer paneli: tezlik, sifat, ±10s, PiP (1.0 server to'lqini) */
+/* mp4 pleyer paneli: tezlik, sifat, ±10s, PiP (1.0 server tölqini) */
 .vbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:9px}
 .vbar button,.vbar select{
   font:inherit;font-size:.86rem;font-weight:600;padding:9px 13px;cursor:pointer;
@@ -509,7 +509,7 @@ a{color:inherit;text-decoration:none}
 .dars.lock .n{background:var(--sunk);color:var(--mut)}
 .big.lock .bi{background:var(--sunk)!important;color:var(--mut)!important}
 
-/* tarif yorlig'i */
+/* tarif yorliği */
 .tag{
   display:inline-flex;align-items:center;gap:5px;
   padding:3px 9px;border-radius:999px;font-size:.72rem;font-weight:700;
@@ -636,7 +636,7 @@ a.btn{display:block;text-align:center;box-sizing:border-box;text-decoration:none
 .me .av{width:3.4rem;height:3.4rem;font-size:1.18rem}
 .me .mx{flex:1;min-width:0}
 .me .mx b{display:block;font-size:1.1rem;line-height:1.3}
-/* Avval bir qatorga sig‘mas matn "…" bilan kesilardi — poçta manzili
+/* Avval bir qatorga siğmas matn "…" bilan kesilardi — poçta manzili
    uzun bölsa butunlay körinmay qolardi. Endi ikki qatorga tuşadi. */
 .me .mx span{display:block;font-size:.85rem;color:var(--mut);margin-top:2px;
   line-height:1.4;overflow-wrap:anywhere}
@@ -659,7 +659,7 @@ a.btn{display:block;text-align:center;box-sizing:border-box;text-decoration:none
 @media(prefers-color-scheme:dark){.pol .warn{border-color:#6A5320;background:#241D0D;color:#E8C97A}}
 [data-theme="dark"] .pol .warn{border-color:#6A5320;background:#241D0D;color:#E8C97A}
 
-/* ---- sotuv kartasi qo'shimchalari ---- */
+/* ---- sotuv kartasi qöshimchalari ---- */
 .plan .pi{margin:7px 0 0;font-size:.9rem;line-height:1.45;color:var(--mut)}
 .plan .pr s{color:var(--mut);font-weight:600;font-size:.84rem;margin-inline-end:3px}
 .pz{margin:10px 0 0;font-size:.82rem;line-height:1.55;color:var(--mut);text-align:center}
@@ -1013,7 +1013,7 @@ main:focus{outline:none}
 .nav>span b{font-size:.93rem;line-height:1.3}
 .nav>span span{font-size:.77rem;color:var(--mut);line-height:1.4}
 /* söz takrori eslatmasi — e'tiborni tortsin, lekin ogohlantiriş kabi
-   qörqitmasin: brend rangining yengil urg'usi */
+   qörqitmasin: brend rangining yengil urğusi */
 .nav.sozesl{
   margin-top:13px;
   border-color:color-mix(in srgb,var(--brand) 40%,var(--line));
@@ -1190,7 +1190,7 @@ main:focus{outline:none}
 .segs .sg{min-height:46px}
 
 /* Darsning arabça nomi «الدرس الخا…» bölib kesilardi: 320px da hamma darsda,
-   414px «juda katta» harfda 14 tasida. Endi kesilmaydi — sig'masa öz
+   414px «juda katta» harfda 14 tasida. Endi kesilmaydi — siğmasa öz
    qatoriga tuşadi. Arabça nom darsning asl sarlavhasi, uni yöqotib bölmaydi. */
 .dars .dx .t{flex-wrap:wrap}
 .dars .dx .t .a{
@@ -1314,7 +1314,7 @@ main:focus{outline:none}
     <img src="icons/belgi.png" alt="" width="34" height="34">
     <div class="hx"><b>Firdavs kitoblari</b><span id="hd-s">Madina kitobi — arab tili</span></div>
     <button class="ib" id="size" type="button" aria-label="Harf kattaligi">Aa</button>
-    <button class="ib" id="theme" type="button" aria-label="Kunduzgi yoki tungi ko'rinish"></button>
+    <button class="ib" id="theme" type="button" aria-label="Kunduzgi yoki tungi köriniş"></button>
     <span id="avSlot"></span>
   </div>
 </header>
@@ -1376,7 +1376,7 @@ main:focus{outline:none}
     set("firdavs:theme",theme); applyTheme();
   });
 
-  /* harf kattaligi — kitoblarga ham o'tadi */
+  /* harf kattaligi — kitoblarga ham ötadi */
   var ZOOM=["1","1.15","1.3"], KAT=["Oddiy","Katta","Juda katta"];
   var katta=parseInt(get("firdavs:katta")||"0",10); if(!(katta>=0&&katta<=2))katta=0;
   function applySize(){
@@ -1433,7 +1433,7 @@ main:focus{outline:none}
   /* 3- va 4-jild bitta kitob: 3-kitob 1–34-darslar */
   function bosqich(juz){return juz<=2?juz:3}
 
-  /* butun kutubxonaning darslari — bitta uzluksiz ro'yxat */
+  /* butun kutubxonaning darslari — bitta uzluksiz röyxat */
   function darslar(){
     /* böş natija keşlanmaydi: server javobi mundarijadan OLDIN kelsa,
        onChange → chiz() şu yerga böş mund bilan kirib qolişi mumkin */
@@ -1469,7 +1469,7 @@ main:focus{outline:none}
   /* Dars TUGADI deb hisoblanadimi?
      Ilgari faqat matn 92% gaça sçroll qilinganmi — şu qaralardi. Natijada
      dars ekranidagi «Nimani bajardingiz?» da tört qadamni ham belgilagan,
-     ekranda «Bu dars tölig'i bilan bajarildi» yozuvini körgan öquvçi
+     ekranda «Bu dars töliği bilan bajarildi» yozuvini körgan öquvçi
      darslar röyxatida ham, «Mening ösişim» dagi «dars tugatildi» sanoğida
      ham hiç narsa özgarmaganini körardi. Kitobni qoğozda öqib, ilovada
      faqat belgilab boradigan odam uçun sanoq hamişa 0 edi. Endi uç yöl
@@ -1481,7 +1481,7 @@ main:focus{outline:none}
     return !!q.bajarildi(d.juz, d.n) || q.qadamSoni(d.juz, d.n) === 4;
   }
 
-  /* qayerda to'xtagan */
+  /* qayerda töxtagan */
   function oxirgi(){
     var best=null;
     books.forEach(function(b){
@@ -1498,7 +1498,7 @@ main:focus{outline:none}
     return best;
   }
 
-  /* ================= bo'limlar ================= */
+  /* ================= bölimlar ================= */
 
   /* ================= HISOB · TARIF ================= */
   /* ============ HIMOYA QATLAMI ============
@@ -1537,7 +1537,7 @@ main:focus{outline:none}
       kirgan:yoq, foydalanuvchi:bosh, kirish:xato, royxat:xato,
       chiqish:function(){}, ochir:function(){}, parolAlmash:xato,
       telMi:yoq, telKorinish:function(x){return x}, telNorm:bosh,
-      narxlar:function(){ return {mahsulotlar:[],toplam:null,pul:"so'm"} }, mahsulot:bosh,
+      narxlar:function(){ return {mahsulotlar:[],toplam:null,pul:"söm"} }, mahsulot:bosh,
       narxYukla:function(){ return Promise.resolve(null) },
       sotibOl:function(){ return {xato:"Hisob bölimi vaqtinça işlamayapti."} },
       olinganmi:yoq, sotibOlganlar:function(){ return [] },
@@ -1600,7 +1600,7 @@ main:focus{outline:none}
   var yuklashXato = false;
   function som(n) {
     var x = Number(n); if (!isFinite(x) || x < 0) x = 0;
-    return String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so'm";
+    return String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " söm";
   }
 
   /* ================= VIDEO DARSLIKLAR =================
@@ -1792,10 +1792,10 @@ main:focus{outline:none}
   function renderKirish() {
     var h = '<button class="back" type="button" data-yol="hisob">' + ic.orqa + "Hisob</button>";
     h += '<div class="dh"><div class="r"><h1>Kiriş</h1></div>' +
-      '<span class="s">Pochta yoki telefon raqam bilan</span></div>';
+      '<span class="s">Poçta yoki telefon raqam bilan</span></div>';
     h += '<div id="xab"></div>';
     h += '<form class="form" id="frmKir" novalidate>' +
-      '<div class="fld"><label for="i-e">Pochta yoki telefon</label>' +
+      '<div class="fld"><label for="i-e">Poçta yoki telefon</label>' +
       '<input id="i-e" type="text" autocomplete="username" ' +
       'autocapitalize="off" spellcheck="false" placeholder="+998 90 123 45 67"></div>' +
       '<div class="fld"><label for="i-p">Parol</label><div class="pw">' +
@@ -1829,10 +1829,10 @@ main:focus{outline:none}
     h += '<form class="form" id="frmRoy" novalidate>' +
       '<div class="fld"><label for="r-i">Ismingiz</label>' +
       '<input id="r-i" type="text" autocomplete="name" placeholder="Masalan: Abdulloh"></div>' +
-      '<div class="fld"><label for="r-e">Pochta yoki telefon</label>' +
+      '<div class="fld"><label for="r-e">Poçta yoki telefon</label>' +
       '<input id="r-e" type="text" autocomplete="username" ' +
       'autocapitalize="off" spellcheck="false" placeholder="+998 90 123 45 67">' +
-      '<span class="hint">Telefon raqam bilan ham, pochta bilan ham kiriş mumkin.</span></div>' +
+      '<span class="hint">Telefon raqam bilan ham, poçta bilan ham kiriş mumkin.</span></div>' +
       '<div class="fld"><label for="r-p">Parol</label><div class="pw">' +
       '<input id="r-p" type="password" autocomplete="new-password" placeholder="Yangi parol">' +
       '<button type="button" data-kor="r-p">Körsat</button></div>' +
@@ -1875,7 +1875,7 @@ main:focus{outline:none}
       if(res.tolov.click)
         hx+='<a class="btn'+(res.tolov.payme?" sec":"")+'" style="margin-bottom:9px" href="'+esc(res.tolov.click)+'" target="_blank" rel="noopener">Click orqali töliş</a>';
       hx+='<button class="btn sec" type="button" data-tolovtekshir="'+esc(res.buyurtma)+'">Tölaganimni tekşiriş</button>';
-      hx+='<p class="pz" style="margin:10px 0 0">Tölagach şu tugmani bosing — darslik özi oçiladi. Buyurtma raqami: '+esc(res.buyurtma)+"</p>";
+      hx+='<p class="pz" style="margin:10px 0 0">Tölagaç şu tugmani bosing — darslik özi oçiladi. Buyurtma raqami: '+esc(res.buyurtma)+"</p>";
     }else{
       hx+='<p style="margin:0 0 10px">Onlayn tölov (Payme/Click) hali ulanmagan. Ustoz bilan boğlanib tölang — '+
           "hisobingizga (<b>"+esc((F.foydalanuvchi()||{}).korinish||"")+"</b>) darslik qölda oçib beriladi.</p>"+
@@ -1904,7 +1904,7 @@ main:focus{outline:none}
       x+='<div class="ph"><b>'+esc(m.nom)+"</b><span class=\"pr\">"+
          (DOKON?"":(m.eski?'<s>'+esc(som(m.eski))+"</s> ":"")+esc(som(m.narx)))+"</span></div>";
       if(m.izoh) x+='<p class="pi">'+esc(m.izoh)+"</p>";
-      /* «Tayyorlanmoqda» avval tekşiriladi: to'plam olgan odamga hali
+      /* «Tayyorlanmoqda» avval tekşiriladi: töplam olgan odamga hali
          yozilmagan kitob «Sizda bor» deb körinmasin — bu aldov bölardi. */
       if(!tay&&!DOKON) x+='<button class="btn sec" type="button" disabled>Tayyorlanmoqda</button>';
       else if(bor) x+='<button class="btn sec" type="button" disabled>✓ Sizda bor</button>';
@@ -2139,7 +2139,7 @@ main:focus{outline:none}
     }
     h+='<p class="sh">Kitoblar</p>';
     (n.mahsulotlar||[]).forEach(function(m,i){ h+=qator(m,"mahsulotlar."+i); });
-    if(n.toplam){ h+='<p class="sh">To‘plam</p>'+qator(n.toplam,"toplam"); }
+    if(n.toplam){ h+='<p class="sh">Töplam</p>'+qator(n.toplam,"toplam"); }
 
     h+='<p class="sh">Saqlaş</p>';
     h+='<button class="btn" data-adsaqla="1" type="button">Şu qurilmada joriy qiliş</button>';
@@ -2201,10 +2201,10 @@ main:focus{outline:none}
       /* --- server: qölda tölovni tasdiqlash --- */
       h+='<p class="sh">Qölda tölov (naqd / karta)</p>';
       h+='<p class="pz" style="margin-top:-4px">Öquvçi Payme/Click siz tölagan bölsa: u avval saytda '+
-         "röyxatdan ötadi, siz şu yerda pochtasi yoki telefonini yozib darslikni oçasiz.</p>";
+         "röyxatdan ötadi, siz şu yerda poçtasi yoki telefonini yozib darslikni oçasiz.</p>";
       h+='<div class="fyoz ikkiqator" style="margin-bottom:8px">'+
          '<label class="pz" for="adgkim" style="margin:0 0 4px">Öquvçining poçtasi yoki telefoni</label>'+
-         '<input type="text" id="adgkim" placeholder="pochta yoki telefon" autocomplete="off" '+
+         '<input type="text" id="adgkim" placeholder="poçta yoki telefon" autocomplete="off" '+
            'style="min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--sunk);color:var(--ink);min-height:44px">'+
          '<label class="pz" for="adgmah" style="margin:8px 0 4px">Qaysi darslik</label>'+
          '<select id="adgmah">'+(F.narxlar().mahsulotlar||[]).concat(F.narxlar().toplam?[F.narxlar().toplam]:[])
@@ -2281,7 +2281,7 @@ main:focus{outline:none}
         "serverda saqlanadi. Parol serverga bir marta yuboriladi va u yerda faqat izi (scrypt) qoladi. "+
         "Telefonda faqat sessiya kaliti va hisobingizning nusxasi turadi.</p>";
     else
-      h += '<p class="warn"><b>Ochiq aytamiz:</b> hozir sayt serversiz işlaydi. Hisob, parol va ' +
+      h += '<p class="warn"><b>Oçiq aytamiz:</b> hozir sayt serversiz işlaydi. Hisob, parol va ' +
         "tarif — hammasi şu telefonning özida saqlanadi. Bu <b>demo</b>: brauzer sozlamalarini " +
         "biladigan odam çeklovni çetlab öta oladi. Haqiqiy tölov va himoya uçun server ulanişi kerak.</p>";
 
@@ -2306,20 +2306,20 @@ main:focus{outline:none}
       "<li>Keng tarqalgan parollar qabul qilinmaydi</li></ul>";
 
     h += "<h2>Kirişni zörlab topişga qarşi</h2>" +
-      "<p>Ketma-ket " + S.urinishMax + " marta noto’ğri parol kiritilsa, kiriş vaqtinça qulflanadi: " +
+      "<p>Ketma-ket " + S.urinishMax + " marta notöğri parol kiritilsa, kiriş vaqtinça qulflanadi: " +
       "avval " + S.qulfSoniya[0] + " soniya, keyin " + S.qulfSoniya[1] + " soniya, " +
       Math.round(S.qulfSoniya[2] / 60) + " daqiqa va " + Math.round(S.qulfSoniya[3] / 60) +
-      " daqiqa. Parol töğri yoki noto’ğriligi bir xil vaqtda tekşiriladi — javob tezligidan " +
+      " daqiqa. Parol töğri yoki notöğriligi bir xil vaqtda tekşiriladi — javob tezligidan " +
       "hiç narsa bilib bölmaydi.</p>";
 
     h += "<h2>Sessiya</h2>" +
-      "<p>Kirgandan keyin " + S.sessiyaKun + " kunlik sessiya ochiladi. Muddati ötgaç ö‘zi yopiladi va " +
+      "<p>Kirgandan keyin " + S.sessiyaKun + " kunlik sessiya oçiladi. Muddati ötgaç özi yopiladi va " +
       "qaytadan kiriş söraladi. Parolni almaştirsangiz sessiya yangilanadi.</p>";
 
     if(srvX){
       h += "<h2>Ma’lumotlaringiz qayerda</h2>" +
         "<p>Serverda: hisobingiz (poçta/telefon, ism, parol izi), sotib olingan darsliklar, " +
-        "buyurtmalar, video ostidagi izoh va like belgilaringiz. Şu qurilmada: o‘qigan joyingiz, " +
+        "buyurtmalar, video ostidagi izoh va like belgilaringiz. Şu qurilmada: öqigan joyingiz, " +
         "xatçöplar, kunlar, saqlangan audiolar — bular serverga yuborilmaydi.</p>";
       h += "<h2>Tölov</h2><ul>" +
         "<li>Tölov Payme yoki Click orqali — tasdiq serverda tekşiriladi</li>" +
@@ -2328,11 +2328,11 @@ main:focus{outline:none}
       h += '<p>Töliq bayon: <a href="maxfiylik.html" style="color:var(--brand);font-weight:600">maxfiylik siyosati</a>.</p>';
     } else {
       h += "<h2>Ma’lumotlaringiz qayerda</h2>" +
-        "<p>Hammasi şu qurilmada: o‘qigan joyingiz, xatçöplar, kunlar, saqlangan audiolar, " +
+        "<p>Hammasi şu qurilmada: öqigan joyingiz, xatçöplar, kunlar, saqlangan audiolar, " +
         "hisob va tarif. Hiç qanday serverga yuborilmaydi — çunki server yöq. Brauzer " +
         "ma’lumotlarini tozalasangiz, bularning hammasi öçadi.</p>";
 
-      h += "<h2>Server ulanganda nima o‘zgaradi</h2><ul>" +
+      h += "<h2>Server ulanganda nima özgaradi</h2><ul>" +
         "<li>Parol izi va hisob serverda saqlanadi, qurilmada emas</li>" +
         "<li>Video darslik havolalari serverda turadi va faqat sotib olganlarga beriladi " +
         "(kitob va audio ataylab bepul-oçiq qoladi)</li>" +
@@ -2376,10 +2376,10 @@ main:focus{outline:none}
         if (r.ok) { location.hash = "#hisob"; return; }
         if (r.xato === "qulf") xabar("e", "Juda kop uriniş böldi. " + r.soniya + " soniyadan keyin qayta urining.");
         else if (r.qulf) xabar("e", "Kiriş " + r.qulf + " soniyaga qulflandi.");
-        else if (r.xato === "notogri") xabar("e", "Pochta yoki parol töğri emas." +
+        else if (r.xato === "notogri") xabar("e", "Poçta yoki parol töğri emas." +
           (r.qoldi <= 2 ? " Yana " + r.qoldi + " ta uriniş qoldi." : ""));
         /* Boşqa har qanday xato — tarmoq üzilgan, server javob bermayapti,
-           sel to'siği — ÖZ matni bilan körsatiladi. Ilgari hammasiga
+           sel tösiği — ÖZ matni bilan körsatiladi. Ilgari hammasiga
            "parol töğri emas" deyilardi: interneti yöq odam parolini
            qayta-qayta yozib, keyin qulflanib qolardi. */
         else xabar("e", esc(r.xato || "Kirib bölmadi. Birozdan söng urinib köring."));
@@ -2595,8 +2595,8 @@ main:focus{outline:none}
       });
     }
     /* Manba yuklanmasligi mumkin: admin havolani xato yozgan, fayl
-       ko'chgan, tarmoq uzilgan. Ilgari pleyer jim qora quti bo'lib
-       qolardi — o'quvchi nima bo'lganini bilmasdi. Endi xabar beramiz,
+       köchgan, tarmoq uzilgan. Ilgari pleyer jim qora quti bölib
+       qolardi — öquvchi nima bölganini bilmasdi. Endi xabar beramiz,
        sifat almashtirishda esa ishlab turgan oldingi manbaga qaytamiz. */
     var ishMan=p.getAttribute("src")||"", ishSif=sSif?sSif.value:"", almashdi=false;
     if(sSif){
@@ -2638,7 +2638,7 @@ main:focus{outline:none}
       });
     }
   }
-  /* "Körildi" belgisini qayta çizmasdan yangilaymiz — o'ynayotgan video to'xtamasin */
+  /* "Körildi" belgisini qayta çizmasdan yangilaymiz — öynayotgan video töxtamasin */
   function korYangila(juz,n){
     var k=korildimi(juz,n);
     var b=document.querySelector('[data-kordi="'+juz+'-'+n+'"]');
@@ -2765,7 +2765,7 @@ main:focus{outline:none}
     var sifat=v.sifat&&typeof v.sifat==="object"?v.sifat:null;
     var url=String(v.id), tanl=get("firdavs:vsifat")||"";
     if(sifat){
-      /* tanlagich bilan o'ynayotgan manba HAR DOIM mos bölsin */
+      /* tanlagich bilan öynayotgan manba HAR DOIM mos bölsin */
       if(tanl&&/^https:\/\//.test(String(sifat[tanl]||""))) url=String(sifat[tanl]);
       else{
         tanl="";
@@ -3189,9 +3189,9 @@ main:focus{outline:none}
     h += '<div class="dh"><div class="r"><h1>Söz sinovi</h1></div></div>';
     if (!q) return h + '<p class="bosh">Bu bölim hozir işlamayapti.</p>';
     if (!DB.lugat) { dbYukla("lugat").then(function(){ if(tab==="soz") chiz(); });
-                     return h + '<p class="bosh">Lug‘at yuklanmoqda…</p>'; }
+                     return h + '<p class="bosh">Luğat yuklanmoqda…</p>'; }
     var S = sozlarDb();
-    if (!S.length) return h + '<div class="xerr"><b>Lug‘at oçilmadi</b>'+
+    if (!S.length) return h + '<div class="xerr"><b>Luğat oçilmadi</b>'+
       "<p>Internet ulanişini tekşirib, qaytadan urinib köring.</p>"+
       '<button class="btn" type="button" data-qayta="1">Qaytadan uriniş</button></div>';
 
@@ -3260,7 +3260,7 @@ main:focus{outline:none}
     if (!c) return;
     var tz = function(m){ return String(m == null ? "" : m).replace(/\s+/g, " ").trim(); };
     var arC = tz(c.ar);
-    /* şu arabça sözning HAMMA tarjimalari taqiqda — ikkita tög'ri javob çiqmasin */
+    /* şu arabça sözning HAMMA tarjimalari taqiqda — ikkita töğri javob çiqmasin */
     var taqiq = {};
     taqiq[tz(c.uz).toLowerCase()] = 1;
     S.forEach(function(x){ if (tz(x.ar) === arC) taqiq[tz(x.uz).toLowerCase()] = 1; });
@@ -3287,7 +3287,7 @@ main:focus{outline:none}
       var f = jami ? Math.round(kart.togri / jami * 100) : 0;
       var qn = O(), nv = qn ? (qn.sozHisob().navbat || 0) : 0;
       return '<div class="kdone"><b>'+kart.togri+" / "+jami+"</b>"+
-        "<p>"+(f>=80?"Juda yaxşi!":f>=50?"Yaxşi — xato qilganlar yana so'raladi."
+        "<p>"+(f>=80?"Juda yaxşi!":f>=50?"Yaxşi — xato qilganlar yana söraladi."
                                         :"Bu sözlarni yana takrorlaş kerak.")+"</p>"+
         (nv ? '<button class="btn" type="button" data-kbosh="navbat">Yana sinaş ('+nv+")</button>" : "")+
         '<button class="btn'+(nv ? " sec" : "")+'" type="button" data-kyop="1"'+
@@ -3312,7 +3312,7 @@ main:focus{outline:none}
     return h;
   }
 
-  /* ================= 17. ATAMALAR LUG'ATI ================= */
+  /* ================= 17. ATAMALAR LUĞATI ================= */
   var atamaQ = "";
   function renderAtama(){
     var h = '<button class="back" type="button" data-yol="kitoblar">'+ic.orqa+"Kitoblar</button>";
@@ -3354,9 +3354,9 @@ main:focus{outline:none}
 
   /* ================= 18. ÖZINI SINAŞ (dars savollari) ================= */
   /* Özini sinaş — 4 variantli test, har savolga vaqt.
-     Material: şu darsning lug'ati (lugat.json). Daftardagi oçiq savollarning
+     Material: şu darsning luğati (lugat.json). Daftardagi oçiq savollarning
      javobi yöq edi, şuning uçun avval «bildim/bilmadim» tarzida edi — endi
-     javobi aniq söz boyligi testi: ar→uz va uz→ar, 3 ta çalg'ituvçi bilan. */
+     javobi aniq söz boyligi testi: ar→uz va uz→ar, 3 ta çalğituvçi bilan. */
   var sinov = null;        /* {juz,n,savollar,i,togri,javob,muddatT,sarf} */
   var sinovKut = 0, sinovTik = 0;
   var SINOV_SONI = 15;     /* köpi bilan şunça savol */
@@ -3373,7 +3373,7 @@ main:focus{outline:none}
       return x.j === juz && x.d === n && x.ar && x.uz;
     });
   }
-  /* 3 ta çalg'ituvçi: avval şu darsdan, yetmasa jilddan, yetmasa butun lug'atdan */
+  /* 3 ta çalğituvçi: avval şu darsdan, yetmasa jilddan, yetmasa butun luğatdan */
   function sinovChalg(dars, togriSoz, maydon){
     var hamma = arrOnly(DB.lugat && DB.lugat.sozlar);
     var jild = hamma.filter(function(x){ return x.j === togriSoz.j; });
@@ -3388,7 +3388,7 @@ main:focus{outline:none}
         if (!v) continue;
         var k = String(v).toLowerCase();
         if (bor[k]) continue;
-        /* ayni şu sözning boşqa tarjimasi çalg'ituvçi bölsa, ikkita tög'ri
+        /* ayni şu sözning boşqa tarjimasi çalğituvçi bölsa, ikkita töğri
            javob çiqib qolardi — bunday nomzod ötkazib yuboriladi */
         var qarshi = maydon === "uz" ? "ar" : "uz";
         if (String(nomzod[qarshi]).replace(/\s+/g," ").trim() ===
@@ -3397,7 +3397,7 @@ main:focus{outline:none}
       }
     return out;
   }
-  /* darsning öz lug'ati 10 tadan kam bölsa, oldingi darslardan töldiramiz */
+  /* darsning öz luğati 10 tadan kam bölsa, oldingi darslardan töldiramiz */
   function sinovManba(juz, n){
     var oz = sinovSozlar(juz, n);
     if (!oz.length) return null;
@@ -3460,7 +3460,7 @@ main:focus{outline:none}
       return v;
     } catch (e) { return null; }
   }
-  /* ekrandan çetga çiqilganda soat töxtaydi — telefonda qöng'iroq
+  /* ekrandan çetga çiqilganda soat töxtaydi — telefonda qönğiroq
      kelsa yoki boşqa ilovaga ötilsa savol kuyib ketmasin */
   function sinovPauza(){
     if (sinov && sinov.javob === null && sinov.muddatT) {
@@ -3557,7 +3557,7 @@ main:focus{outline:none}
     if (!sinov || sinov.juz !== juz || sinov.n !== n) {
       var soni = sinovSozlar(juz, n).length;
       if (!soni) return h + '<div class="xerr"><b>Bu darsga test yöq</b>'+
-        "<p>Bu darsning alohida lug'ati yöq, şuning uçun test tuzilmaydi. "+
+        "<p>Bu darsning alohida luğati yöq, şuning uçun test tuzilmaydi. "+
         "Qöşni darslarning testini sinab köring.</p>"+
         '<a class="btn sec" href="#dars-'+juz+"-"+n+'">Darsga qaytiş</a></div>';
       var manba = sinovManba(juz, n);
@@ -3569,11 +3569,11 @@ main:focus{outline:none}
       var yarim = sinovOqi();
       if (yarim && !(yarim.juz === juz && yarim.n === n)) yarim = null;
       h += '<div class="xerr"><b>'+soniT+" ta savol · "+vq+"</b>"+
-        "<p>Şu darsning sözlaridan test: 4 variantdan (a-d) tög'risini tanlaysiz. "+
+        "<p>Şu darsning sözlaridan test: 4 variantdan (a-d) töğrisini tanlaysiz. "+
         (soniT > 5 ? "Dastlabki savollarga 25 soniya, keyingilariga kamroq vaqt beriladi; "
                    : "Har savolga 25 soniya beriladi; ")+
-        "vaqt tugasa savol notög'ri hisoblanadi. Klaviaturada 1-4 ham işlaydi.</p>"+
-        (manba.takror ? '<p class="pz">'+"Bu darsning öz lug'ati kiçik — oldingi darslardan "+
+        "vaqt tugasa savol notöğri hisoblanadi. Klaviaturada 1-4 ham işlaydi.</p>"+
+        (manba.takror ? '<p class="pz">'+"Bu darsning öz luğati kiçik — oldingi darslardan "+
                         manba.takror+" ta takror söz qöşildi.</p>" : "")+
         (oldin ? '<p class="pz">Oxirgi natija: '+oldin.t+" / "+oldin.j+
                  (oldin.s ? " · "+vaqtKor(oldin.s) : "")+"</p>" : "")+
@@ -3593,15 +3593,15 @@ main:focus{outline:none}
     /* ---- natija ---- */
     if (!c) {
       var f = Math.round(sinov.togri / jami * 100);
-      var baho = f === 100 ? "Ajoyib — hammasi tög'ri!"
+      var baho = f === 100 ? "Ajoyib — hammasi töğri!"
                : f >= 80 ? "Juda yaxşi!"
                : f >= 60 ? "Yaxşi — xato çiqqan sözlarni bir körib çiqing."
                : "Sözlarni takrorlab, yana urinib köring.";
       return h + '<div class="sres">'+
         '<span class="sfoiz '+(f >= 80 ? "yax" : f >= 60 ? "ora" : "past")+'">'+f+"%</span>"+
-        "<b>"+sinov.togri+" / "+jami+" tög'ri</b>"+
+        "<b>"+sinov.togri+" / "+jami+" töğri</b>"+
         '<div class="sxul">'+
-        '<span class="sx1 yax">'+sinov.togri+" tög'ri</span>"+
+        '<span class="sx1 yax">'+sinov.togri+" töğri</span>"+
         '<span class="sx1 xa">'+(jami - sinov.togri)+" xato</span>"+
         "</div>"+
         "<p>"+baho+"</p>"+
@@ -3623,7 +3623,7 @@ main:focus{outline:none}
       setTimeout(sinovTikBoshla, 0);    /* çetga çiqilganda pauza bölgan edi */
     }
     h += '<div class="kprog"><i style="width:'+Math.round(sinov.i / jami * 100)+'%"></i></div>'+
-      '<p class="kmeta">'+(sinov.i + 1)+" / "+jami+" · tög'ri "+sinov.togri+"</p>";
+      '<p class="kmeta">'+(sinov.i + 1)+" / "+jami+" · töğri "+sinov.togri+"</p>";
     var qoldi = sinov.javob === null ? (sinov.muddatT - Date.now()) / 1000 : 0;
     h += '<div class="stime"><div class="yol"><i id="stbar"'+
       (qoldi > 0 && qoldi <= 5 ? ' class="oz"' : "")+' style="width:'+
@@ -3650,13 +3650,13 @@ main:focus{outline:none}
     }
     h += "</div>";
     if (sinov.javob === null) h += '<p class="sjav"></p>';
-    else if (sinov.javob === c.togri) h += '<p class="sjav yax">' + "Tög'ri!" + "</p>";
+    else if (sinov.javob === c.togri) h += '<p class="sjav yax">' + "Töğri!" + "</p>";
     else {
       var tj = c.tur === 1
         ? '<span class="sa" lang="ar" dir="rtl">'+esc(c.v[c.togri])+"</span>"
         : esc(c.v[c.togri]);
-      h += '<p class="sjav xat">'+(sinov.javob === -1 ? "Vaqt tugadi" : "Notög'ri")+
-           " — tög'ri javob: "+tj+"</p>";
+      h += '<p class="sjav xat">'+(sinov.javob === -1 ? "Vaqt tugadi" : "Notöğri")+
+           " — töğri javob: "+tj+"</p>";
     }
     return h;
   }
@@ -3673,7 +3673,7 @@ main:focus{outline:none}
 
   /* ================= 19. SOZLAMALAR =================
      Avval uç joyga tarqalgan edi: sarlavhadagi "Aa" va rejim tugmasi,
-     kitob içidagi "Köriniş" varag'i, pleyerdagi "1×" çipi. Endi bitta joyda. */
+     kitob içidagi "Köriniş" varaği, pleyerdagi "1×" çipi. Endi bitta joyda. */
   function renderSozlama(){
     var q = O();
     var h = '<button class="back" type="button" data-yol="darslar">'+ic.orqa+"Darslar</button>";
@@ -3729,7 +3729,7 @@ main:focus{outline:none}
     h += '<div class="ofl" id="inst2" hidden></div>';
     h += '<button class="btn sec" type="button" data-yangila="1">Yangilanişni tekşiriş</button>';
     h += '<button class="btn sec" type="button" data-ulash="ilova" style="margin-top:9px">'+
-         "Do‘stga tavsiya qiliş</button>";
+         "Döstga tavsiya qiliş</button>";
     h += "</div>";
     h += '<a class="nav" href="#xavfsizlik">'+ic2.qalqon+'<span><b>Maxfiylik va xavfsizlik</b>'+
          "<span>Ma’lumot qayerda turadi</span></span>"+CHEV+"</a>";
@@ -3995,12 +3995,12 @@ main:focus{outline:none}
     h += "</div>";
     var soni = q.qadamSoni(juz, n);
     if (soni === 4) {
-      h += '<p class="msg o" style="margin:12px 0 0">Bu dars tölig’i bilan bajarildi.</p>';
+      h += '<p class="msg o" style="margin:12px 0 0">Bu dars töliği bilan bajarildi.</p>';
       /* DARS OXIRIDA ÖZINI SINAŞ TAKLIFI.
          Sozlamadagi "Dars oxirida «özini sinaş» taklif qilinsin" tugmasi
          ham hiç narsani boşqarmasdi — taklifning özi yöq edi. Endi tört
          qadam ham belgilangach taklif çiqadi, tugma öçirilgan bölsa
-         çiqmaydi. Darsning lug'ati bölmasa taklif qilmaymiz: öquvçini
+         çiqmaydi. Darsning luğati bölmasa taklif qilmaymiz: öquvçini
          "Bu darsga test yöq" degan böş ekranga yubormaymiz. */
       if (q.sozlamaOl("sinovTaklif", true) && DB.lugat &&
           sinovSozlar(juz, n).length) {
@@ -4275,7 +4275,7 @@ main:focus{outline:none}
   window.addEventListener("orientationchange", function(){ setTimeout(hdOlch, 180); });
   setTimeout(hdOlch, 60);
 
-  /* ================= chizish va yo'l ================= */
+  /* ================= chizish va yöl ================= */
   var EKRAN={
     hisob:   [renderHisob, "Hisobingiz"],
     sozlama: [renderSozlama, "Sozlamalar"],
@@ -4560,7 +4560,7 @@ main:focus{outline:none}
       var olibmi=adg.hasAttribute("data-adolib");
       var kimI=el("adgkim"), mahI=el("adgmah");
       var kimV=kimI?kimI.value.trim():"", mahV=mahI?mahI.value:"";
-      if(!kimV){ FUI.xabar("Pochta yoki telefonni yozing.","info"); return; }
+      if(!kimV){ FUI.xabar("Poçta yoki telefonni yozing.","info"); return; }
       adg.disabled=true;
       F.adminBergin(kimV,mahV,olibmi).then(function(j){
         adg.disabled=false;
@@ -4611,7 +4611,7 @@ main:focus{outline:none}
     if(t.closest("[data-chiqish]")){ F.chiqish(); location.hash="#hisob"; chiz(); return; }
     if(t.closest("[data-ochir]")){
       var uO=F.foydalanuvchi();
-      /* Matn rejimga qarab o'zgaradi. Ilgari hamma holatda "şu
+      /* Matn rejimga qarab özgaradi. Ilgari hamma holatda "şu
          qurilmadan öçiriladi" deyilardi — server rejimida bu ALDOV
          edi: hisob serverdan butunlay ketadi va sotib olingan video
          darsliklar ham, pul ham qaytmaydi. Odam "boşqa telefonda
@@ -4905,7 +4905,7 @@ main:focus{outline:none}
             var net = nat.some(function(x){ return x && x.turi === "internet"; });
             var qism = nat.filter(function(x){ return x && x.turi === "qism"; }).length;
             if (joy) FUI.ogoh({ sarlavha:"Telefonda joy tugadi", belgi:"xato",
-              matn:"Hamma audio sig'madi. Keraksiz fayllarni öçirib yana urining — "+
+              matn:"Hamma audio siğmadi. Keraksiz fayllarni öçirib yana urining — "+
                    "saqlangan qism joyida qoladi." });
             else if (net) FUI.xabar("Internet uzildi — saqlangan qism joyida, keyin davom ettiring","xato",4600);
             else if (qism) FUI.xabar(qism+" ta kitobda ba'zi fayllar yuklanmadi — «Davom ettiriş» ni bosing","xato",4600);
@@ -5160,7 +5160,7 @@ main:focus{outline:none}
     }).catch(function(){status(false,"Oflayn rejim faqat https yoki örnatilgan ilovada işlaydi")});
   } else status(false,"Bu brauzerda oflayn rejim yöq");
 
-  /* ---------- o'rnatish ---------- */
+  /* ---------- örnatish ---------- */
   var deferred=null;
   var standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone;
   window.addEventListener("beforeinstallprompt",function(e){ e.preventDefault(); deferred=e; ornatish(); });

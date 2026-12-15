@@ -1,11 +1,11 @@
 /* Firdavs kitoblari — AI ustoz (mijoz tomoni ma'lumot qatlami).
-   Gemini kaliti BU YERDA YO'Q va bo'lmaydi ham: so'rovlar o'z
+   Gemini kaliti BU YERDA YÖQ va bölmaydi ham: sörovlar öz
    saytimizning /api/ai manziliga boradi (Vercel funksiyasi, api/ai.js),
-   kalit o'sha yerda, serverda turadi. CSP (connect-src 'self') ham
-   brauzerdan chetga chiqishga yo'l qo'ymaydi.
+   kalit ösha yerda, serverda turadi. CSP (connect-src 'self') ham
+   brauzerdan chetga chiqishga yöl qöymaydi.
 
    Suhbat tarixi va kunlik hisob telefon xotirasida (localStorage),
-   foydalanuvchiga bog'lab saqlanadi. */
+   foydalanuvchiga boğlab saqlanadi. */
 (function (W) {
   "use strict";
   var KUNLIK = 40;                      // har kuni shuncha savol (admin cheklanmaydi)
@@ -26,7 +26,7 @@
   }
 
   /* Server holati: kalit sozlanganmi (GET /api/ai — kalit qaytarilmaydi).
-     cache:"no-store" xizmatchini ham, brauzer keshini ham chetlab o'tadi. */
+     cache:"no-store" xizmatchini ham, brauzer keshini ham chetlab ötadi. */
   var holatP = null;
   function holat(yangila) {
     if (!holatP || yangila)

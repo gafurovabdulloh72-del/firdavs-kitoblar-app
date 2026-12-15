@@ -1,9 +1,9 @@
-/* Firdavs kitoblari — kitob audiolarini oflayn saqlash (kitob bo'yicha).
-   Audio o'rnatishda yuklanmaydi: o'quvchi kitob yonidagi «Oflayn saqlaş» ni bosadi, faqat o'sha kitobning
-   audiolari «firdavs-audio» keshiga tushadi. Bu kesh ilova yangilanganda o'chmaydi; oflayn xizmatchi (sw.js)
-   audio so'rovini avval shu yerdan beradi.
-   Ro'yxat: app/oflayn.json (tools/build.js yozadi) — { slug: { files: [[yo'l, xesh, bayt], ...], bytes } }.
-   Saqlanganlar: audio keshidagi __oflayn__.json — { yo'l: xesh }; xesh o'zgarsa — «yangilanish bor». */
+/* Firdavs kitoblari — kitob audiolarini oflayn saqlash (kitob böyicha).
+   Audio örnatishda yuklanmaydi: öquvchi kitob yonidagi «Oflayn saqlaş» ni bosadi, faqat ösha kitobning
+   audiolari «firdavs-audio» keshiga tushadi. Bu kesh ilova yangilanganda öchmaydi; oflayn xizmatchi (sw.js)
+   audio sörovini avval shu yerdan beradi.
+   Röyxat: app/oflayn.json (tools/build.js yozadi) — { slug: { files: [[yöl, xesh, bayt], ...], bytes } }.
+   Saqlanganlar: audio keshidagi __oflayn__.json — { yöl: xesh }; xesh özgarsa — «yangilanish bor». */
 (function () {
   var AUDIO = "firdavs-audio";
   var ROOT = new URL("../", document.currentScript ? document.currentScript.src : location.href);
@@ -51,7 +51,7 @@
     return h;
   }
 
-  /* yuklash: saqlanmagan yoki o'zgargan fayllar; uzilsa — keyin qolgan joyidan davom etadi.
+  /* yuklash: saqlanmagan yoki özgargan fayllar; uzilsa — keyin qolgan joyidan davom etadi.
      ÖLÇANGAN MUAMMOLAR VA YEÇIMI:
        1) Avval bitta fayl yuklanmasa butun kitob töxtardi (job.xato qöyilib,
           uçta işçining hammasi çiqib ketardi). Sekin mobil internetda 219 fayldan
@@ -65,7 +65,7 @@
           oxirigaça kelardi. Endi AbortController bilan haqiqatan uziladi.
        4) Oflaynda fetch TypeError bilan yiğiladi, navigator.onLine esa ba'zi
           telefonlarda "true" deb turadi — TypeError ham "internet" deb olinadi. */
-  var KETMA_XATO = 8;     /* ketma-ket şunça fayl yuklanmasa — tarmoq o'lgan */
+  var KETMA_XATO = 8;     /* ketma-ket şunça fayl yuklanmasa — tarmoq ölgan */
   function tarmoqXatosimi(e) {
     return (e && (e.name === "TypeError" || e instanceof TypeError)) || navigator.onLine === false;
   }
@@ -146,7 +146,7 @@
     if (j.ab) { try { j.ab.abort(); } catch (e) {} }
   }
 
-  /* Keşda qolib ketgan "egasiz" audio: ro'yxatdan çiqarilgan yoki
+  /* Keşda qolib ketgan "egasiz" audio: röyxatdan çiqarilgan yoki
      yarim öçirilgan fayllar. Joy band qiladi, lekin hech kimga kerak emas. */
   async function tozalaOrfan() {
     if (!ok()) return 0;
@@ -262,8 +262,8 @@
           .then(function (ha) { if (ha) ochir(slug); });
       }
       /* FUI har doim oflayn.js dan oldin yuklanadi (index.html ham, kitob
-         sahifalari ham). Bo'lmasa — brauzerning confirm() oynasini
-         ko'rsatmaymiz (professional emas), o'chirishni ham qilmaymiz. */
+         sahifalari ham). Bölmasa — brauzerning confirm() oynasini
+         körsatmaymiz (professional emas), öchirishni ham qilmaymiz. */
     } else {
       boshla(slug).then(function (x) {
         if (x && x.turi === "joy" && window.FUI)

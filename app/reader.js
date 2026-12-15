@@ -247,7 +247,7 @@
 
   /* ================= 4. Pastki panel ================= */
   var hasAudio = !!document.querySelector(".au[data-dur]");
-  /* Çiqiş: o'qiyotgan darsning sahifasiga qaytaradi, bo'lmasa kitoblar röyxatiga.
+  /* Çiqiş: öqiyotgan darsning sahifasiga qaytaradi, bölmasa kitoblar röyxatiga.
      Sahifa surilgan sari qayta hisoblanadi (pastda, xatHolat içida). */
   var JUZ = (/-(\d+)$/.exec(slug) || [])[1];
   function homeHash() {
@@ -490,9 +490,9 @@
   });
   bar.querySelector(".fk-view").addEventListener("click", setSheet);
 
-  /* ================= 5b. Ko'rinişga kirganda oçiladi (yengil animatsiya) =================
-     Faqat mazmun bloklari; o'lçam o'zgarmaydi (opacity + translateY), şuning uçun
-     saqlangan o'qiş joyi va audio tugmalarining joylaşuvi buzilmaydi. */
+  /* ================= 5b. Körinişga kirganda oçiladi (yengil animatsiya) =================
+     Faqat mazmun bloklari; ölçam özgarmaydi (opacity + translateY), şuning uçun
+     saqlangan öqiş joyi va audio tugmalarining joylaşuvi buzilmaydi. */
   (function () {
     if (!window.IntersectionObserver || !window.matchMedia) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -509,8 +509,8 @@
       }
     }, { rootMargin: "0px 0px -7% 0px", threshold: 0.02 });
     for (var k = 0; k < els.length; k++) io.observe(els[k]);
-    /* kuzatuvçi işlamasa — hammasi ko'rinib qolsin.
-       (Faqat EKRANDA turgani oçilmagan bo'lsa; pastdagilar hali navbatini kutadi.) */
+    /* kuzatuvçi işlamasa — hammasi körinib qolsin.
+       (Faqat EKRANDA turgani oçilmagan bölsa; pastdagilar hali navbatini kutadi.) */
     setTimeout(function () {
       var all = document.querySelectorAll(".kb-r"), i, r;
       for (i = 0; i < all.length; i++) {
