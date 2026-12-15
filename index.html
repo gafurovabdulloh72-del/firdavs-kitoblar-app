@@ -73,7 +73,11 @@ body{
   background:var(--paper); color:var(--ink); font-family:var(--ui);
   font-size:1rem; line-height:1.5; -webkit-font-smoothing:antialiased;
   -webkit-tap-highlight-color:transparent;
-  padding-bottom:calc(var(--tab) + env(safe-area-inset-bottom,0px));
+  /* Pastki bölimlar qatori position:fixed. Ilgari joy aynan var(--tab) edi —
+     qator ustidagi 1px çiziq bilan birga 73px bölib, sahifaning eng oxirgi
+     qatori qator tagiga kirib ketardi (masalan AI ustozdagi izoh). 16px
+     qöşimça joy — oxirgi matn hamma qurilmada qator tagidan çiqib turadi. */
+  padding-bottom:calc(var(--tab) + env(safe-area-inset-bottom,0px) + 16px);
 }
 [hidden]{display:none!important}
 svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
