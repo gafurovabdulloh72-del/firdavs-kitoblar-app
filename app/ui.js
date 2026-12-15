@@ -3,7 +3,7 @@
    saytning nomini körsatadi, uslubga tuşmaydi va telefonda xunuk.
 
    Hamma yerda işlaydi — ilova qobiği ham, kitob sahifalari ham.
-   Özining uslubini özi qöşadi, heç narsaga boğliq emas.
+   Özining uslubini özi qöşadi, hiç narsaga boğliq emas.
 
    Işlatiş:
      FUI.tasdiq({sarlavha:"...", matn:"...", ha:"Öçiriş", xavf:true})

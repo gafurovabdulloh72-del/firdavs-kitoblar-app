@@ -254,7 +254,7 @@
     return false;
   }
   function tikla(paket, qoshib) {
-    if (!paket || !paket.malumot || typeof paket.malumot !== "object") return { xato: "Fayl toğri emas." };
+    if (!paket || !paket.malumot || typeof paket.malumot !== "object") return { xato: "Fayl töğri emas." };
     var n = 0, xato = 0;
     /* HISOB va PAROL IZI faqat "töliq" zaxiradan tiklanadi. Ilgari har
        qanday fayl ularni yoza olardi: begona odam yuborgan "zaxira"

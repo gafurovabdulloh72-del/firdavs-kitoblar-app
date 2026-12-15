@@ -11,7 +11,7 @@
 
    Niqob «capture» fazasida işlaydi: kitobning özidagi saqlaş skripti
    (localStorage: madina-nrm / daftar-nv) keyin işga tuşadi, demak
-   u allaqaçon toğrilangan qiymatni saqlaydi. */
+   u allaqaçon töğrilangan qiymatni saqlaydi. */
 (function () {
   "use strict";
   var root = document.documentElement;
@@ -40,7 +40,7 @@
     for (var i = 0; i < d.length; i++) { if (i && i % 2 === 0) o += "."; o += d.charAt(i); }
     return o;
   }
-  /*  Soniya 59 dan oşmasin (maydonçadan çiqqanda toğrilanadi) */
+  /*  Soniya 59 dan oşmasin (maydonçadan çiqqanda töğrilanadi) */
   function tekis(v) {
     var m = /^(\d+):(\d\d)$/.exec(v);
     if (!m) return v;
