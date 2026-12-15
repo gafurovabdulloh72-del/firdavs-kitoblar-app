@@ -549,6 +549,7 @@
         '<button class="fk-t" type="button" data-fk><b data-fk></b><span data-fk></span></button>' +
         '<button class="fk-x" type="button" aria-label="Yopiş" data-fk>' + ic.close + "</button>" +
       "</div>" +
+      '<p class="fk-perr" data-fk role="status" aria-live="polite" hidden></p>' +
       '<div class="fk-p2" data-fk>' +
         '<span class="fk-time" data-fk>0:00</span>' +
         '<span class="fk-seek" data-fk><i data-fk><b data-fk></b></i></span>' +
@@ -557,6 +558,7 @@
         '<button class="fk-chip fk-chain on" type="button" aria-label="Ketma-ket" title="Ketma-ket öqiş" data-fk>' + ic.chain + "</button>" +
       "</div>";
     document.body.appendChild(card);
+    var errEl = card.querySelector(".fk-perr");
     var pp = card.querySelector(".fk-pp"), tEl = card.querySelector(".fk-t"),
         timeEl = card.querySelector(".fk-time"), seek = card.querySelector(".fk-seek"),
         fill = card.querySelector(".fk-seek b"), rateB = card.querySelector(".fk-rate"),
@@ -655,11 +657,23 @@
       set(KA, JSON.stringify({ n: A.i, t: Math.round((A.el && A.el.currentTime) || 0), at: now }));
     }
 
+    function xatoKor(matn) {
+      if (!errEl) return;
+      errEl.textContent = matn;
+      errEl.hidden = false;
+      show();
+    }
+    function xatoTozala() { if (errEl && !errEl.hidden) { errEl.hidden = true; errEl.textContent = ""; } }
     function paint() {
       var d = dur(), t = (A.el && A.el.currentTime) || 0;
       timeEl.textContent = fmt(t) + " / " + fmt(d);
       fill.style.width = (d ? Math.min(100, (t / d) * 100) : 0) + "%";
-      pp.innerHTML = A.el && !A.el.paused ? ic.pause : ic.play;
+      /* Belgi almaşadi-yu, aria-label "Tinglaş" bölib qolardi: ekran
+         öquvçi işlatadigan öquvçiga tugma öynayotganda ham "Tinglaş"
+         deb eşittirardi, aslida u "Töxtatiş" edi. Ikkisi birga özgarsin. */
+      var oynayapti = !!(A.el && !A.el.paused);
+      pp.innerHTML = oynayapti ? ic.pause : ic.play;
+      pp.setAttribute("aria-label", oynayapti ? "Töxtatiş" : "Tinglaş");
       if (navigator.mediaSession) navigator.mediaSession.playbackState = A.el && !A.el.paused ? "playing" : "paused";
       msPos(); saveAt();
     }
@@ -730,10 +744,22 @@
       var Hooked = function (src) {
         var a = arguments.length ? new Native(src) : new Native();
         a.addEventListener("play", function () {
-          if (A.pending) { A.btn = A.pending; A.pending = null; A.el = a; a.playbackRate = A.rate; a.loop = A.rep === -1; show(); }
+          if (A.pending) { A.btn = A.pending; A.pending = null; A.el = a; a.playbackRate = A.rate; a.loop = A.rep === -1; xatoTozala(); show(); }
           if (a === A.el) { msSec = -1; paint(); }
         });
         a.addEventListener("pause", function () { if (a === A.el) { paint(); saveAt(true); } });
+        /* AUDIO YUKLANMASA. Ilgari matndagi tugma faqat "xato" deb
+           yozilib qolardi, pleyer esa 0:00 da turardi: öquvçi nima
+           bölganini — interneti yöqmi, bu dars oflaynga saqlanmaganmi,
+           fayl yöqmi — bilmasdi. Endi sababini aytamiz. */
+        a.addEventListener("error", function () {
+          if (a !== A.el && A.pending === null) return;
+          var kod = (a.error && a.error.code) || 0;
+          xatoKor(kod === 4 || !navigator.onLine
+            ? "Audio eşittirilmadi. Internet yöq bölsa, bu kitobning audiosini "
+              + "oldindan «Oflayn markazi» dan saqlab qöying."
+            : "Audio yuklanmadi. Internetni tekşirib, qaytadan urinib köring.");
+        });
         a.addEventListener("timeupdate", function () { if (a === A.el) paint(); });
         a.addEventListener("ended", function () {
           if (a !== A.el) return;

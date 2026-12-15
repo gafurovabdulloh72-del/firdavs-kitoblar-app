@@ -702,6 +702,44 @@ TOPILGAN KAMCHILIKLAR (hammasi tuzatildi):
    ko'rsatilmasdi. «Mening o'sishim» ga «qadam belgilandi» ko'rsatkichi
    qo'shildi.
 
+2026-12-15 (kitob o'quvchisi sinovi): brauzerda 95 ta tekshiruv — asosiy
+oqim 19 ta, mundarija va audio 13 ta, pleyer boshqaruvi 10 ta, 12
+kitobning sweep'i 10 ta, qoida/daftar audiosi 12 ta, ko'rinish
+sozlamalari 11 ta, klaviatura va erishimlilik 7 ta, buzuq holatlar 8 ta,
+o'quvchi-ilova bog'lanishi 9 ta, audio xabari 7 ta.
+
+Ishlayotgani: 12 kitobda ham JS xatosi va 404 yo'q; o'qilgan joy
+saqlanib, qayta ochilganda aynan o'sha bo'limning o'sha nuqtasiga
+qaytadi (sahifa balandligi content-visibility tufayli boshqacha
+bo'lsa ham); xatchop ilovaning «Xatçöplar» ekranida ko'rinib, bosilganda
+aynan o'sha bo'limni ochadi; tungi rejim, harf kattaligi va qator
+oralig'i saqlanadi va chegarasi bor; mundarijada o'qilgan foiz
+ko'rinadi; audio haqiqiy mp3 bilan o'ynadi, ±5 soniya, tezlik, takror,
+ketma-ket va keyingi/oldingi ishlaydi; varaqlarda fokus tuzog'i bor,
+Escape yopadi va fokus ochgan tugmaga qaytadi; yo'q bo'limga ishora
+qilgan, buzuq va xotirasi to'lgan holatlarda ham o'quvchi ishlayveradi.
+
+Har kitob turi o'z audio tugmasini ishlatadi va uchchalasi ham sinaldi:
+madina-* `.au[data-dur]` (reader.js pleyeri), qoida-3 `[data-src]` (201
+ta), qoida-4 `.ins-au[data-au]` (11 ta), daftar-3 `.im-btn[data-act]`
+(15 ta).
+
+TOPILGAN KAMCHILIKLAR (hammasi tuzatildi):
+
+1. **Internetsiz holatda audio jimgina «xato» deb qolardi.** Matndagi
+   tugma faqat shu bir so'zni yozardi, pleyer esa 0:00 da turaverardi:
+   o'quvchi interneti yo'qmi, bu kitob oflaynga saqlanmaganmi, fayl
+   yo'qmi — bilmasdi. Endi pleyer ichida sabab aytiladi va «Oflayn
+   markazi» dan oldindan saqlab qo'yish maslahat beriladi; audio
+   ishlagach xabar o'zi yo'qoladi. Xabar `role=status` bilan ekran
+   o'quvchiga ham yetadi.
+
+2. **Tinglash tugmasi ekran o'quvchiga hamisha «Tinglaş» deb
+   eshittirardi.** Belgi pauza/ijro bo'lib almashardi, lekin
+   `aria-label` o'zgarmasdi — ko'zi ojiz o'quvchiga audio o'ynayotganda
+   ham tugma «Tinglaş» deb aytilardi, aslida u «Töxtatiş» edi. Endi
+   ikkisi birga o'zgaradi.
+
 ---
 
 ## 7. Hal qilinmagan savollar

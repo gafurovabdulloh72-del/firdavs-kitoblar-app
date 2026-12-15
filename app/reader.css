@@ -205,6 +205,12 @@ html { scroll-padding-top: calc(var(--fk-top) + env(safe-area-inset-top, 0px) + 
 }
 .fk-play.in { transform: none; }
 .fk-p1, .fk-p2 { display: flex; align-items: center; gap: 8px; }
+/* audio yuklanmagandagi sabab — pleyer ichida, qizil emas, öqişli */
+.fk-perr {
+  margin: 6px 0 2px; font-size: 0.76rem; line-height: 1.45;
+  color: var(--fk-ink); background: var(--fk-pap2, rgba(127,127,127,.09));
+  border: 1px solid var(--fk-line); border-radius: 9px; padding: 7px 9px;
+}
 .fk-p1 { gap: 6px; }
 .fk-pp {
   flex: none; width: 36px; height: 36px; border-radius: 50%; border: 0; cursor: pointer;
