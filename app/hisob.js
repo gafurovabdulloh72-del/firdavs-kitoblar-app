@@ -25,7 +25,7 @@
      daftar — BEPUL va hisobsiz ham oçiq.
      Sotiladigan narsa faqat bitta: VIDEO DARSLIKLAR.
 
-     Tölov — oylik obuna emas: her kitobning videosi alohida sotiladi,
+     Tölov — oylik obuna emas: har kitobning videosi alohida sotiladi,
      bir marta tölanadi va umrbod qoladi. Narxlar app/narx.json da,
      admin panelidan (#admin) tahrirlanadi.
      ============================================================ */
@@ -71,7 +71,7 @@
     sessiyaKun: 30,       /* sessiya necha kun yaşaydi */
     urinishMax: 5,        /* ketma-ket neça xato uriniş */
     harfShart: true,      /* parolda harf bölişi şart; false qilsangiz faqat raqam ham ötadi */
-    qulfSoniya: [30, 60, 300, 900],  /* her qulflaşda uzayib boradi */
+    qulfSoniya: [30, 60, 300, 900],  /* har qulflaşda uzayib boradi */
     pbkdf2: 600000,       /* parol hash takrorlari (eski hisoblar h.iter bilan işlaydi) */
     pbkdf2demo: 100000    /* demo hisoblar — paroli ekranda yozilgan, maxfiy emas */
   };
@@ -439,7 +439,7 @@
      6. RUXSAT
 
      Darslar hammasi bepul. Faqat video darsliklar sotiladi —
-     her kitobniki alohida yoki uçalasi to'plam bo'lib.
+     har kitobniki alohida yoki uçalasi to'plam bo'lib.
      ============================================================ */
   function sotibOlganlar() {
     var u = foydalanuvchi(); if (!u) return [];

@@ -115,7 +115,7 @@ body { padding-left: 16px; padding-right: 16px; }
   position: static !important; transform: none !important;
   display: flex !important; flex-direction: row; align-items: center;
   gap: 9px; width: max-content; max-width: 100%;
-  margin: 10px auto 0 0 !important;   /* her doim matn tagida, çap çetda */
+  margin: 10px auto 0 0 !important;   /* har doim matn tagida, çap çetda */
   padding: 5px 12px 5px 11px !important;
   border: 1px solid var(--kb-brd) !important; border-radius: 999px;
   background: var(--kb-a9); box-shadow: none !important;
@@ -751,7 +751,7 @@ html { scroll-behavior: auto !important; }
   .nv-card { min-width: 0 !important; }
 }
 
-/* ---- 27.9 lug'at tarjimasi her söz alohida qatorda va çapdan çiqib ketardi ---- */
+/* ---- 27.9 lug'at tarjimasi har söz alohida qatorda va çapdan çiqib ketardi ---- */
 @media (max-width: 500px) {
   .lg-item { grid-template-columns: 1.8em minmax(0,1fr) !important; row-gap: 2px; }
   .lg-item .lg-ar { grid-column: 1 / -1; text-align: end; }

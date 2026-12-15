@@ -1,6 +1,6 @@
 /* src/*.html dan lug'at, savol va atamalarni ajratib oladi.
    Çiqişi: app/lugat.json, app/savol.json, app/atama.json
-   build.js her safar çaqiradi. src ga tegilmaydi — faqat öqiladi. */
+   build.js har safar çaqiradi. src ga tegilmaydi — faqat öqiladi. */
 const fs = require("fs"), path = require("path");
 const ROOT = path.join(__dirname, "..");
 

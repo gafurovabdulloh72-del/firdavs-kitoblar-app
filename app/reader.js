@@ -581,7 +581,7 @@
       if (LIST) return LIST;
       LIST = allAu().map(function (b, i) {
         /* dars içidagi içki <section> mundarijada yöq — yuqoriga çiqib
-           mundarijada bor bölimni topamiz, aks holda her audio öziga
+           mundarijada bor bölimni topamiz, aks holda har audio öziga
            alohida guruh bölib qolardi. */
         var sec = b.closest ? b.closest("section[id]") : null;
         while (sec && !tocById[sec.id]) {

@@ -55,7 +55,7 @@
      ÖLÇANGAN MUAMMOLAR VA YEÇIMI:
        1) Avval bitta fayl yuklanmasa butun kitob töxtardi (job.xato qöyilib,
           uçta işçining hammasi çiqib ketardi). Sekin mobil internetda 219 fayldan
-          bittasi uzilişi oddiy hol. Endi her fayl 3 marta urinadi (0,4 s · 1,2 s),
+          bittasi uzilişi oddiy hol. Endi har fayl 3 marta urinadi (0,4 s · 1,2 s),
           keyin "ötib ketilgan" deb belgilanadi va qolganlari yuklanaveradi.
           Oxirida qança ötib ketilgani aytiladi — «Davom ettiriş» şularni oladi.
        2) Joy tugasa brauzer QuotaExceededError beradi — bu "internet yöq" emas,

@@ -256,7 +256,7 @@
   function tikla(paket, qoshib) {
     if (!paket || !paket.malumot || typeof paket.malumot !== "object") return { xato: "Fayl toğri emas." };
     var n = 0, xato = 0;
-    /* HISOB va PAROL IZI faqat "töliq" zaxiradan tiklanadi. Ilgari her
+    /* HISOB va PAROL IZI faqat "töliq" zaxiradan tiklanadi. Ilgari har
        qanday fayl ularni yoza olardi: begona odam yuborgan "zaxira"
        içiga söxta admin hisobini yoki özining sessiyasini solib qöyişi
        mumkin edi, odam esa buni bilmasdi. */
@@ -352,7 +352,7 @@
        · faqat ko'rinib turgan oyna sanaladi (visibilitychange);
        · tegiş/sçroll/tugma bölmasa 90 sekunddan keyin töxtaydi — telefon
          stolda qolib ketsa, soat aylanmaydi;
-       · her 20 sekundda yoziladi, demak brauzer yopilsa ham yöqolmaydi;
+       · har 20 sekundda yoziladi, demak brauzer yopilsa ham yöqolmaydi;
        · sozlamada öçirilsa (vaqtOlch=false) hech narsa yozilmaydi. */
   function olchovBoshla() {
     if (!W.document || !W.addEventListener) return;

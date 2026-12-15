@@ -1,6 +1,6 @@
 /* app/video.json ni mundarija böyiça tekişlaydi:
    yangi dars qöşilsa — böş yozuv qöşiladi, borlariga tegilmaydi.
-   build.js şuni her safar çaqiradi. */
+   build.js şuni har safar çaqiradi. */
 const fs = require("fs"), path = require("path");
 const ROOT = path.join(__dirname, "..");
 const FAYL = path.join(ROOT, "app", "video.json");

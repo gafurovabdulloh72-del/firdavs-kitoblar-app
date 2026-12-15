@@ -843,7 +843,7 @@ main:focus{outline:none}
 /* ======================================================================
    29. YANGI IMKONIYATLAR — KÖRINIŞ
    Hamma rang var(--…) dan olinadi, şuning uçun tungi rejim özi işlaydi.
-   Tegiş jöyi her yerda kamida 44px (Apple va Google tavsiyasi).
+   Tegiş jöyi har yerda kamida 44px (Apple va Google tavsiyasi).
    ====================================================================== */
 
 /* Fokus faqat e'lon uçun köçiriladi (fokusOl): sarlavha bosiladigan narsa
@@ -1179,7 +1179,7 @@ main:focus{outline:none}
 
 
 /* ---- 30. ÖLÇOVGA ASOSLANGAN TUZATIŞLAR ----
-   320px / 414px, kunduz va tungi, harf 0 va 2 — her ekran tekşirildi. */
+   320px / 414px, kunduz va tungi, harf 0 va 2 — har ekran tekşirildi. */
 
 /* Tabdagi yozuv kunduzgi rejimda yetarli emas edi (ölçandi):
      · tanlanmagan tab  var(--mut) #5E564D → 7,1:1  (yetarli)
@@ -1893,8 +1893,8 @@ main:focus{outline:none}
     var u=F.foydalanuvchi(), n=F.narxlar(), h="";
     h+='<button class="back" type="button" data-yol="video">'+ic.orqa+"Video</button>";
     h+='<div class="dh"><div class="r"><h1>Video darsliklar</h1></div>'+
-       '<span class="s">'+(DOKON?"Her kitob alohida darslik töplami"
-                                :"Her kitob alohida · bir marta tölanadi, oylik tölov yöq")+"</span></div>";
+       '<span class="s">'+(DOKON?"Har kitob alohida darslik töplami"
+                                :"Har kitob alohida · bir marta tölanadi, oylik tölov yöq")+"</span></div>";
     h+='<div id="xab"></div>';
     h+='<div class="msg o" style="margin-bottom:16px">Kitoblarning hammasi — matn, ustoz öqişi, '+
        "qoida şarhi va daftar — <b>bepul</b>. "+(DOKON
@@ -1928,7 +1928,7 @@ main:focus{outline:none}
         ? "Tölov Payme yoki Click orqali — tölov tasdiği serverda tekşiriladi va darslik özi oçiladi."
         : "Hozir tölov tizimi ulanmagan — tugma demo tariqasida darslikni oçadi.")+
        " Sotib olingan darslik muddatsiz qoladi, oylik tölov yöq. "+
-       'Her kitobda bitta <b>bepul namuna dars</b> bor — <a href="#video">Video</a> bölimidan körib körişingiz mumkin.</p>';
+       'Har kitobda bitta <b>bepul namuna dars</b> bor — <a href="#video">Video</a> bölimidan körib körişingiz mumkin.</p>';
     return h;
   }
 
@@ -2090,7 +2090,7 @@ main:focus{outline:none}
       }else{
         h+='<p class="aistat ok"><span class="nuq"></span>Işlayapti · model: '+esc(st.model||"")+"</p>";
         h+='<p class="pz" style="margin:0 0 10px">Video darslik olgan öquvçilarga va adminlarga oçiq. '+
-           "Her öquvçiga kuniga "+(window.FAI?FAI.KUNLIK:40)+" ta savol; serverda her IP uçun "+
+           "Har öquvçiga kuniga "+(window.FAI?FAI.KUNLIK:40)+" ta savol; serverda har IP uçun "+
            "daqiqasiga 10 ta çegara bor. Öçiriş: Vercel'da <code>AI_FAOL=0</code>.</p>";
         h+='<button class="adb" type="button" data-aisinov="1">Sinov savoli yuboriş</button>';
       }
@@ -2160,7 +2160,7 @@ main:focus{outline:none}
     var V=adminVideo||JSON.parse(JSON.stringify(VID));
     adminVideo=V;
     h+='<p class="sh">Video darsliklar · nusxa '+(V.versiya||0)+"</p>";
-    h+='<p class="pz" style="margin-top:-4px">Her darsga havola qöying: YouTube '+
+    h+='<p class="pz" style="margin-top:-4px">Har darsga havola qöying: YouTube '+
        "(<b>youtu.be/XXXX</b> yoki <b>youtube.com/watch?v=XXXX</b>), Vimeo havolasi yoki "+
        "<b>.mp4</b> manzili. Yuklangan video bir neça sifatda bölsa: "+
        "<b>480=https://… 720=https://…</b> deb böşliq bilan yozing — pleyerda sifat tanlagiçi çiqadi. "+
@@ -2383,7 +2383,7 @@ main:focus{outline:none}
         else if (r.qulf) xabar("e", "Kiriş " + r.qulf + " soniyaga qulflandi.");
         else if (r.xato === "notogri") xabar("e", "Pochta yoki parol töğri emas." +
           (r.qoldi <= 2 ? " Yana " + r.qoldi + " ta uriniş qoldi." : ""));
-        /* Boşqa her qanday xato — tarmoq üzilgan, server javob bermayapti,
+        /* Boşqa har qanday xato — tarmoq üzilgan, server javob bermayapti,
            sel to'siği — ÖZ matni bilan körsatiladi. Ilgari hammasiga
            "parol töğri emas" deyilardi: interneti yöq odam parolini
            qayta-qayta yozib, keyin qulflanib qolardi. */
@@ -2544,11 +2544,11 @@ main:focus{outline:none}
   /* ---------- 1b. VIDEO DARSLIKLAR ---------- */
   function renderVideoHub(){
     var h='<div class="dh"><div class="r"><h1>Video darsliklar</h1></div>'+
-      '<span class="s">Ustoz bilan — her darsning video şarhi</span></div>';
+      '<span class="s">Ustoz bilan — har darsning video şarhi</span></div>';
     h+='<div class="msg o" style="margin-bottom:16px">Kitob matni, ustoz öqişi, qoida şarhi '+
        "va daftar — <b>bepul</b>. "+(DOKON
          ? "Video darsliklar hisobingizga ulangan bölsa şu yerda oçiladi."
-         : "Video darsliklar her kitob uçun alohida sotiladi, bir marta tölanadi.")+"</div>";
+         : "Video darsliklar har kitob uçun alohida sotiladi, bir marta tölanadi.")+"</div>";
     BOSQ.forEach(function(B){
       var bq=B.n, L=vidRoyxat(bq), tay=tayyorSoni(bq), kor=korSoni(bq);
       var bor=F.videoOchiq(bq), m=F.mahsulot("video-"+bq);
@@ -2564,7 +2564,7 @@ main:focus{outline:none}
          '<span class="vb">'+(bor?"✓ Sizda bor":DOKON?"Hisob orqali":m&&m.holat==="tayyor"?som(m.narx):"Tayyorlanmoqda")+"</span>"+
          "</span>"+CHEV+"</a>";
     });
-    h+='<p class="pz">Bitta namuna dars her kitobda bepul — sotib olmasdan körib körişingiz mumkin.</p>';
+    h+='<p class="pz">Bitta namuna dars har kitobda bepul — sotib olmasdan körib körişingiz mumkin.</p>';
     return h;
   }
 
@@ -3086,7 +3086,7 @@ main:focus{outline:none}
     h += "</div>";
     h += '<div id="xat-izoh" hidden>';
     if (!ik.length) {
-      h += '<div class="xerr"><b>Hali izoh yöq</b><p>Her darsga öz izohingizni yozib '+
+      h += '<div class="xerr"><b>Hali izoh yöq</b><p>Har darsga öz izohingizni yozib '+
            "qöyişingiz mumkin — «ustoz boşqaça tuşuntirdi», «1-maşqni qaytariş kerak».</p>"+
            '<a class="btn" href="#darslar">Darslarga ötiş</a></div>';
     } else {
@@ -3375,7 +3375,7 @@ main:focus{outline:none}
   }
 
   /* ================= 18. ÖZINI SINAŞ (dars savollari) ================= */
-  /* Özini sinaş — 4 variantli test, her savolga vaqt.
+  /* Özini sinaş — 4 variantli test, har savolga vaqt.
      Material: şu darsning lug'ati (lugat.json). Daftardagi oçiq savollarning
      javobi yöq edi, şuning uçun avval «bildim/bilmadim» tarzida edi — endi
      javobi aniq söz boyligi testi: ar→uz va uz→ar, 3 ta çalg'ituvçi bilan. */
@@ -4092,7 +4092,7 @@ main:focus{outline:none}
       h += "</div>";
     }
     h += '<div class="adr" style="margin-top:10px">'+
-      '<button class="adb" type="button" data-bepultez="birinchi">Her kitobning 1-darsi bepul</button>'+
+      '<button class="adb" type="button" data-bepultez="birinchi">Har kitobning 1-darsi bepul</button>'+
       '<button class="adb" type="button" data-bepultez="hech">Hiçbiri bepul emas</button>'+
       "</div>";
     return h;
@@ -4374,7 +4374,7 @@ main:focus{outline:none}
     }
     tamom(s.textContent);
   }
-  /* Her ekran oxirida bajariladigan ışlar. Avval bu kod faqat chizIç()
+  /* Har ekran oxirida bajariladigan ışlar. Avval bu kod faqat chizIç()
      oxirida turardi — EKRAN[tab] tarmoği erta return qilgani uçun
      sozlamalar, hisob, oflayn kabi ekranlarda ulaniş banneri, nusxa
      raqami va ekran eloni yangilanmay qolardi. */
@@ -4681,7 +4681,7 @@ main:focus{outline:none}
   });
 
   /* ================= 28. YANGI IMKONIYATLAR — HODISALAR =================
-     Hammasi hujjat darajasida: her qayta çizişda tinglovçi qöşilmaydi,
+     Hammasi hujjat darajasida: har qayta çizişda tinglovçi qöşilmaydi,
      demak xotira oqmaydi (ölçandi: 120 ekran almaşuvida 21 → 21 tinglovçi). */
   document.addEventListener("click", function(e){
     var t = e.target; if (!t || !t.closest) return;
@@ -5186,7 +5186,7 @@ main:focus{outline:none}
       reg.addEventListener("updatefound",function(){track(reg.installing)});
       navigator.serviceWorker.addEventListener("controllerchange",function(){if(hadSW)location.reload()});
       reg.update().catch(function(){});
-      /* her 6 saatda va ilova ekranga qaytganda tekşiriladi */
+      /* har 6 saatda va ilova ekranga qaytganda tekşiriladi */
       setInterval(function(){ reg.update().catch(function(){}); }, 216e5);
       document.addEventListener("visibilitychange", function(){
         if(document.visibilityState==="visible") reg.update().catch(function(){});
