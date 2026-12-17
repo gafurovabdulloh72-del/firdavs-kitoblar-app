@@ -1,5 +1,67 @@
 # Ilovani doʻkonlarga chiqarish — yoʻriqnoma
 
+## 0. Android ilova — TAYYOR (Flutter, `ilova/`)
+
+Android ilovasi yigʻilgan: **Flutter** loyihasi `ilova/` papkasida.
+Ichida WebView bor, sayt esa ilovaning oʻzida — Flutter ichida kichik
+HTTP server koʻtariladi (`127.0.0.1:44318`) va bundagi fayllarni beradi.
+
+Nega shunday:
+- `file://` da `fetch()`, `localStorage` va xizmatchi (service worker)
+  ishlamaydi; `127.0.0.1` esa brauzer uchun «xavfsiz manba» — hammasi
+  oddiy saytdagidek ishlaydi;
+- port **qatʼiy** (44318): manba oʻzgarsa `localStorage` yoʻqoladi, yaʼni
+  oʻqilgan joy, daftar va soʻzlar ketib qolardi;
+- ilova ichida **yoʻq** fayl (audio, `api/...`) saytdan olib beriladi.
+  Shuning uchun apk ~50 MB: kitob, dars, lugʻat va shriftlar ichida,
+  181 MB audio esa kerak boʻlganda yuklanadi yoki «Oflayn markazi»
+  orqali saqlanadi.
+
+### Yigʻish
+
+```bash
+./tools/ilova.sh
+```
+
+```bash
+cd ilova && flutter build apk --release
+```
+
+Natija: `ilova/build/app/outputs/flutter-apk/app-release.apk`.
+Play Console uchun `flutter build appbundle --release` (`.aab`).
+Kichikroq apk kerak boʻlsa: `flutter build apk --release --split-per-abi`
+(har biri ~20 MB, lekin qaysi telefonga qaysi biri kerakligini bilish shart).
+
+### Imzo kaliti — ENG MUHIMI
+
+Kalit `ilova/android/key.properties` da koʻrsatiladi, omborga **tushmaydi**.
+Kalit faylining oʻzi (`firdavs.jks`) ham omborda emas.
+
+**Kalit yoʻqolsa, doʻkondagi ilovani boshqa hech qachon yangilab
+boʻlmaydi** — yangi kalit = yangi ilova. Shuning uchun `.jks` faylini va
+parolini ikki joyda saqlang (parol menejeri + tashqi disk).
+
+Hozirgi kalitning barmoq izi (SHA-256):
+
+```
+8A:04:3D:13:74:82:13:2B:A5:90:CB:F6:7C:2A:30:A3:A1:47:7B:E7:85:A5:EE:62:9C:C2:14:48:7D:9B:BD:85
+```
+
+### Sinovdan oʻtkazilgani
+
+Ilova ichidagi server mantigʻi aynan oʻsha koʻrinishda ishga tushirilib,
+haqiqiy brauzerda tekshirildi: 12 ta ekran ochildi, kitob oʻquvchisi va
+62 ta audio tugmasi joyida, `localStorage` qayta ochilgandan keyin ham
+saqlanib qoldi, hisobga kirish `api/` orqali ishladi, audio esa haqiqiy
+saytdan (`firdavs-kitoblar-app.vercel.app`) Range soʻrovi bilan chalindi.
+JS xatosi va 4xx/5xx javob boʻlmadi.
+
+**Halol chegara:** apk haqiqiy Android telefonda hali ishga tushirilmagan —
+bu konteynerda emulyator yoʻq (KVM yoʻq). Telefonda birinchi marta
+oʻzingiz ochib koʻring.
+
+---
+
 Sayt PWA (oʻrnatiladigan veb-ilova) boʻlib tayyor: manifest, xizmatchi (sw.js),
 ikonkalar, skrinshotlar, oflayn rejim bor. Doʻkonga chiqishning ikki yoʻli bor,
 ikkalasi ham shu saytni oʻziga oʻraydi — kod ikki marta yozilmaydi.

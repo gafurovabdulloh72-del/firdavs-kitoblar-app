@@ -1,0 +1,28 @@
+name: firdavs_kitoblar
+description: "Firdavs kitoblari — Madina kitobi boyicha arab tili ilovasi"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+  webview_flutter: ^4.14.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/web/
+    - assets/web/app/
+    - assets/web/brand/
+    - assets/web/fonts/
+    - assets/web/icons/
+    - assets/web/icons/muqova/
+    - assets/web/kitob/
